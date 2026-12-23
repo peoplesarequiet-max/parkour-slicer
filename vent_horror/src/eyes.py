@@ -6,13 +6,14 @@ LASHES = [(u + _R.uniform(-.035, .035), _R.uniform(.075, .135), _R.uniform(-.05,
 LID = np.array((.030, .014, .012))                                          # warm near-black, not a black screen
 
 
-def lids(rgb, open_, tilt=.03):
-    """HxWx3 uint8 -> same. open_: 1 = wide open (lids out of frame), .35 = a slit. Never less than .22."""
+def lids(rgb, open_, tilt=.03, look=(0, 0)):
+    """HxWx3 uint8 -> same. open_: 1 = wide open (lids out of frame), .35 = a slit. Never less than .22.
+    look: degrees the eyes are turned (left, up) in a still head: the lids stay with the head, so they slide the other way."""
     o = max(.22, open_)
     a = rgb.astype(np.float32) / 255
     h, w = a.shape[:2]
     y, x = np.mgrid[0:h, 0:w]
-    u, v = (x / w - .5) * 2, y / h
+    u, v = (x / w - .5) * 2 - look[0] / 60 * 2 * h / w, y / h - look[1] / 60 * .6      # 60 degrees = the height of the picture
     half = .62 * o
     mid = .50 + .05 * (1 - o)                                               # the upper lid does most of the travelling
     top = mid - half * (1 - .11 * u ** 2) + tilt * u * (1 - o)

@@ -48,7 +48,7 @@ Timeline (approved):
 | 13-14 | It shoots out of view to the right | Taps racing up the wall |
 | 14-17 | The room is empty | Total silence |
 | 17-18.5 | Dust falls past the face from above | Hum creeps back |
-| 18.5-21 | Slow look up: it is flat on the ceiling, in the striped light. Only its head turns | Low drone |
+| 18.5-21 | Dust gets in the eyes, quick fade, and the eyes open on the ceiling: it is flat up there, in the striped light. Only its head turns | Low drone |
 | 21-26 | It comes down the wall beside the pillow in 3 bursts, each freeze closer | Fast hand taps |
 | 26-29 | Its face slides in upside down, inches away, half in shadow, and tilts | Total silence |
 | 29-31 | A glance at the pillow (the view of the hook): its hand comes down, finger by finger. One finger taps | One tap |
@@ -68,7 +68,9 @@ Timeline (approved):
 - PS1 horror, vertical 1080x1920, 30 fps, Blender (Eevee) driven by Python.
 - One small bedroom at night, built to the user's floor plan: bed, side table, door with the vent above it, dresser with TV
   and a clock at 3:07, chair with clothes, poster, rug. Keep the layout and the models.
-- The camera is the narrator lying still in bed. In part 1 it only breathes and turns the head slowly; no zooms.
+- The camera is the narrator lying still in bed; no zooms. In part 1 it breathes and turns the head slowly. **From part 2 on the head never
+  turns: it lies still and only the eyes follow the creature**, in small quick jumps that then hold (`HEADS`, `EYES`, `gaze` in `film2.py`).
+  A new head position is only allowed in the black of a fade, and the picture must already be still when it fades in.
 - Sound is generated in Python: AC hum, metal banging, crash, hand taps, one low drone. No music. Real silence before the scares.
 - Text is short, large, centred and clear of the app buttons at the bottom and right.
 - Each short opens with a hook, ends on a question to the viewer and loops cleanly into its start.

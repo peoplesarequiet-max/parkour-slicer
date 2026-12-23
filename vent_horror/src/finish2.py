@@ -17,7 +17,7 @@ def one(job):
     t = f / film2.FPS
     a = np.array(Image.open(os.path.join(raw, 'f%04d.png' % src)).convert('RGB'))
     k, (ex, vig) = film2.fade(t), film2.grade(t)
-    im = ps1.ps1_post(eyes.lids(a, film2.eyes_open(t)), exposure=ex * k, vignette=vig, scale=1)
+    im = ps1.ps1_post(eyes.lids(a, film2.eyes_open(t), look=(0, 0) if film2.pillow_view(t) else film2.gaze(t)), exposure=ex * k, vignette=vig, scale=1)
     im = np.array(Image.fromarray(im).resize((width, width * 16 // 9), Image.NEAREST))
     for i, (t0, t1, s, cy, size) in enumerate(film2.TEXTS):
         if t0 <= t < t1:

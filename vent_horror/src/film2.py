@@ -44,10 +44,22 @@ def keys(t, table):
     return np.array(table[-1][1:], float)
 
 
-# ---------------------------------------------------------------- camera and eyes: breathing and slow head turns only
-GAZES = [(HOOK_END, [(2.5, 12, -8), (5.2, 12, -8), (7.4, 4, -7), (9.6, 2, -5)]),                                      # one list per scene, joined by the fades
-         (LOOKUP, [(18.5, 4, 38), (20.4, 4, 57), (21.2, 4, 57), (22.5, -13, 51), (23.5, -20, 43), (24.8, -23, 33)]),
-         (AWAY, [(26.7, 6, 0), (28.2, -5, 5)]), (BACK, [(31.0, -5, 2), (38.0, -4, 1)])]
+# ---------------------------------------------------------------- camera: the head never turns. It lies still and breathes; only the eyes follow
+HEADS = [(HOOK_END, 3, -6), (LOOKUP, -12, 48), (AWAY, -4, 3), (BACK, -4.5, 1.5)]                      # one still head position per scene, changed only in the black
+EYES = [(2.5, 3, -1), (7.92, 1, 0), (10.55, 0, 1), (13.20, -4, 2), (14.85, 3, 1), (15.95, -1, 0), (17.22, 0, 5),           # jumps (time, degrees left, degrees up), then locked
+        (18.5, 3, 2), (21.34, 0, 0), (22.74, -2, -2), (23.62, -5, -5), (25.23, 0, 0), (27.32, 0, 2), (31.04, 0, 0)]
+
+
+def gaze(t):
+    """Where the eyes point relative to the still head. Real eyes jump in under a tenth of a second and then hold."""
+    y = p = 0.0
+    for t0, a, b in EYES:
+        if t >= t0:
+            k = 1.0 if t0 in (HOOK_END, LOOKUP, AWAY, BACK) else k_(t, t0, t0 + .085)
+            y, p = y + (a - y) * k, p + (b - p) * k
+    return y, p
+
+
 OPEN = [(2.5, .76), (5.0, .82), (11.0, .82), (12.2, .72), (13.0, .70), (14.2, .82), (24.9, .84), (25.7, .76), (26.5, .76), (27.8, .86)]    # no black screens: never under .70
 LOOK = [(2.5, 1.12, .40), (11.0, 1.12, .40), (12.2, 1.34, .34), (14.0, 1.34, .34), (15.5, 1.12, .40), (18.5, 1.12, .40), (18.6, 1.12, .52), (21.3, 1.12, .52), (22.6, 1.22, .48), (25.0, 1.22, .48), (25.9, 1.45, .34), (27.0, 1.45, .34), (27.9, 1.0, .60), (31.0, 1.0, .60), (33.0, 1.08, .55)]                    # exposure, darker edges
 
@@ -70,8 +82,9 @@ def camera(t):
     br = math.sin(2 * math.pi * .27 * t) * hold
     if pillow_view(t):
         return A(.33, .30, 1.03 + .003 * br), 72 + .2 * math.sin(t * 1.3), -8 + .25 * br
-    yaw, pitch = keys(t, [g for a, g in GAZES if t >= a][-1])
-    return CAM + (0, 0, .005 * br), yaw + .12 * math.sin(t * 1.1) * hold, pitch + .26 * br
+    _, yaw, pitch = [h for h in HEADS if t >= h[0]][-1]
+    ey, ep = gaze(t)
+    return CAM + (0, 0, .005 * br), yaw + ey, pitch + ep + .22 * br
 
 
 def eyes_open(t):
