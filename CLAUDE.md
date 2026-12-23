@@ -11,5 +11,5 @@ and update the file when a part is finished.
 
 In short: parts 1 and 2 are done. In part 1 a pale, six-limbed creature crawled out of the bedroom vent to the foot of the
 bed. In part 2 ("act like you're asleep") it climbed over the bed, came down from the ceiling and now hangs upside down with
-its face inches from the viewer's. It ended on a choice for the viewer: scream for help, or keep pretending. Part 3 is not
-decided yet.
+its face inches from the viewer's. It ended on a choice for the viewer: scream for help, or keep pretending. The viewers
+chose to scream; part 3 is being made step by step, its story and status are in `SERIES.md`.

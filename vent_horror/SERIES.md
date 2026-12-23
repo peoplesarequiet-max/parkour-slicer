@@ -60,6 +60,31 @@ Timeline (approved):
 | 29-31 | A glance at the pillow (the view of the hook): its hand comes down, finger by finger. One finger taps | One tap |
 | 31-38 | The face keeps staring. "What would you do next?" "Scream for help" or "Keep pretending". Cuts to the tapping hand of the hook | Whisper |
 
+## Part 3 (in progress): "Scream for help"
+
+Decided by the user: the vote was **scream for help** (2 voters). You scream for help in a neutral voice, run out into the hallway, and the creature
+chases you over the walls, moving as in part 1. The hallway is long, with white walls, a wooden floor, modern white light, paintings, and one room on
+each side. It turns right into the living room: big, with a couch and open stairs to the second floor. You turn round and the creature is gone. Then
+you remember mom, asleep, who it might attack. Choice: **get out of the house**, or **wake up and help mom**. The viewer is the character.
+Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
+Status: step 1 (stills of the new rooms, floor plan) and the timeline below are sent, waiting for the OK.
+
+Timeline (not approved yet; * = Claude's own additions):
+
+| Time | What happens | Heard |
+|---|---|---|
+| 0-2 | Where part 2 ended: its face upside down, inches away. Text: "You chose to scream for help." | Whisper: the same line |
+| 2-4 | Text: "HELP!" Its head snaps back* | The scream, then silence for a moment* |
+| 4-7 | Out of bed, across the dark room, through the door | Bare feet, panting, hands slamming on the wall behind you |
+| 7-10 | The bright white hallway. You run | Footsteps on wood |
+| 10-12 | You look back: it comes out of the dark bedroom and onto the wall. The ceiling lights go out one by one as it passes under them* | Fast hand taps |
+| 12-17 | You run on, the dark catches up*. A second look back: on the wall, then the ceiling, much closer | Taps right behind you |
+| 17-19 | Round the corner to the right, into the living room | One last slam |
+| 19-24 | You stop and turn round. The hallway is empty; the lights come back on one by one*. Nothing there | Total silence |
+| 24-27 | Your eyes stop on the portrait at the end of the hallway*: mom | Whisper: "Mom is still asleep upstairs." |
+| 27-31 | You look up the open stairs. Her door stands ajar* | Low drone |
+| 31-40 | Front door and stairs in one picture. "What would you do next?" "Get out of the house" or "Wake up mom". In the last second pale fingers close round mom's door from inside* | Whisper |
+
 ## Decided: characters
 
 - **The creature.** Pale humanoid, long thin segmented torso, 6 long limbs ending in human-like hands, human-like head,
@@ -77,16 +102,18 @@ Timeline (approved):
   and a clock at 3:07, chair with clothes, poster, rug. Keep the layout and the models.
 - The camera is the narrator lying still in bed; no zooms. In part 1 it breathes and turns the head slowly. **From part 2 on the head never
   turns: it lies still and only the eyes follow the creature**, in small quick jumps that then hold (`HEADS`, `EYES`, `gaze` in `film2.py`).
-  A new head position is only allowed in the black of a fade, and the picture must already be still when it fades in.
+  A new head position is only allowed in the black of a fade, and the picture must already be still when it fades in. In part 3 the viewer
+  leaves the bed and runs, so there the head does turn (the user's story asks for it).
+- The house (`house.py`): the bedroom door opens into the near end of the hallway; mom's bedroom is upstairs, off the gallery over the living room;
+  the front door is under that gallery. Mom's portrait hangs at the end of the hallway. The hallway is bright, so the creature stays in the dark part.
 - Sound is generated in Python: AC hum, metal banging, crash, hand taps, one low drone. No music. Real silence before the scares.
 - Text is short, large, centred and clear of the app buttons at the bottom and right.
 - Each short opens with a hook, ends on a question to the viewer and loops cleanly into its start.
 
 ## Open
 
-- What happens in part 3: the viewer's choice between screaming for help and keeping up the act is not made yet.
+- What happens after part 3.
 - The name of the series and of the creature, where it came from, how many parts there are.
-- If the narrator ever runs, the camera leaves the bed for the first time, and any space behind the door must be built.
 
 ## How the user likes to work
 

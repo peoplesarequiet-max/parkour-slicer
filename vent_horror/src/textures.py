@@ -250,3 +250,121 @@ def face():
     for k in range(-4, 5):
         spot(k * .0185, .262, .008, .013, (.62, .56, .42), .9, .3)          # teeth
     return a
+
+
+# ---------------------------------------------------------------- part 3: the hallway and the living room
+def plaster():
+    """Clean white wall: only a little roller texture and a few faint marks."""
+    h, w = 64, 64
+    a = flat(h, w, (.83, .83, .81)) * (.94 + .08 * noise(h, w, 4, 50))[..., None]
+    return a * (1 + rng(51).normal(0, .016, (h, w, 1)))
+
+
+def oak():
+    """Modern light wooden floor, boards along v."""
+    h, w = 128, 128
+    a, r = np.zeros((h, w, 3)), rng(52)
+    for i in range(8):
+        off = r.integers(0, 128)
+        g = np.roll(np.repeat(noise(h, 16, 4, 60 + i, 2)[::4], 4, 0), off, 0)
+        a[:, i * 16:i * 16 + 16] = np.array((.56, .385, .235)) * r.uniform(.84, 1.10) * (.80 + .36 * g)[..., None]
+        a[off:off + 1, i * 16:i * 16 + 16] *= .5
+    a[:, ::16] *= .52
+    return a
+
+
+def night():
+    """What the windows show: a street-lit garden at three in the morning."""
+    h, w = 128, 64
+    y, x = np.mgrid[0:h, 0:w]
+    a = flat(h, w, (.045, .065, .125)) * (1.25 - .5 * y / h)[..., None]
+    edge = 70 + 9 * np.sin(x / 7.0) + 5 * np.sin(x / 2.9 + 1) + 3 * np.sin(x / 1.3)
+    a[y > edge] = (.016, .024, .034)
+    a[np.hypot(x - 45, y - 24) < 5] = (.62, .68, .74)
+    return a * (.85 + .3 * noise(h, w, 4, 53))[..., None]
+
+
+def painting(kind):
+    """Six framed pictures, 64 x 64 texels, row 0 = top."""
+    n = 64
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    v, u = y / n, x / n
+    a = np.zeros((n, n, 3))
+    mix = lambda c, d, t: np.array(c) * (1 - t[..., None]) + np.array(d) * t[..., None]
+    if kind == 'sea':
+        a = mix((.50, .62, .70), (.86, .80, .66), np.clip(v / .55, 0, 1))
+        s = v > .55
+        a[s] = (np.array((.13, .31, .42)) * (.8 + .5 * noise(n, n, 8, 71))[..., None])[s]
+        a[(np.abs(u - .5) < .17) & (v > .60) & (v < .66 - np.abs(u - .5) * .1)] = (.24, .12, .08)
+        a[(u > .51) & (u < .51 + (v - .18) * .42) & (v > .18) & (v < .57)] = (.93, .91, .84)
+        a[(u < .48) & (u > .48 - (v - .26) * .34) & (v > .26) & (v < .57)] = (.80, .32, .22)
+    elif kind == 'hills':
+        a = mix((.82, .55, .34), (.93, .80, .55), np.clip(v / .5, 0, 1))
+        a[np.hypot(u - .68, v - .30) < .10] = (.97, .92, .74)
+        for k, c in enumerate(((.50, .42, .50), (.32, .32, .42), (.16, .22, .22))):
+            a[v > .46 + .15 * k + .07 * np.sin(u * (7 + 3 * k) + k * 2) + .03 * np.sin(u * 23 + k)] = c
+    elif kind == 'blocks':
+        a[:] = (.88, .86, .80)
+        for x0, y0, x1, y1, c in ((.08, .10, .52, .46, (.72, .20, .14)), (.58, .10, .92, .30, (.10, .12, .15)), (.58, .36, .92, .62, (.86, .62, .16)), (.08, .52, .30, .92, (.12, .27, .44)), (.36, .68, .92, .92, (.62, .60, .56))):
+            a[(u > x0) & (u < x1) & (v > y0) & (v < y1)] = c
+    elif kind == 'flowers':
+        a = mix((.23, .28, .27), (.36, .38, .32), v)
+        a[v > .80] = (.34, .22, .14)
+        for i, (px, py) in enumerate(((.34, .30), (.52, .20), (.68, .32), (.44, .42), (.60, .46), (.26, .46))):
+            a[np.abs((u - .5) - (px - .5) * np.clip((.62 - v) / (.62 - py), 0, 1)) + (v < py) + (v > .62) < .014] = (.20, .36, .18)
+            d = np.hypot(u - px, v - py)
+            a[d < .078 + .018 * np.sin(6 * np.arctan2(v - py, u - px))] = ((.84, .30, .28), (.92, .78, .42), (.88, .86, .82))[i % 3]
+            a[d < .024] = (.30, .18, .08)
+        a[(np.abs(u - .5) < .10 + .07 * np.sin((v - .58) / .28 * np.pi)) & (v > .58) & (v < .86)] = (.70, .74, .76)
+    elif kind == 'birches':
+        a = mix((.20, .30, .30), (.44, .52, .42), v)
+        a[v > .80] = (.40, .34, .16)
+        for i, cx in enumerate((.10, .24, .43, .58, .77, .91)):
+            t = np.abs(u - cx - .02 * np.sin(v * 5 + i)) < (.022, .035, .028, .040, .026, .034)[i]
+            a[t & (v < .84)] = (.88, .87, .82)
+            for k in range(4):                                               # a few dark scars in the bark
+                a[t & (np.abs(v - (.10 + .19 * k + .043 * ((i * 3 + k) % 4))) < .012)] = (.16, .15, .15)
+    elif kind == 'tower':                                                    # lighthouse
+        a = mix((.10, .16, .27), (.42, .46, .52), np.clip(v / .7, 0, 1))
+        a[(np.abs(v - .245 - (u - .62) * .16) < .012 + np.abs(u - .62) * .10) & (u < .60)] = (.80, .76, .52)
+        a[v > .74] = (.08, .17, .24)
+        a[v > .70 + .16 * np.abs(u - .64) ** .7 + .02 * np.sin(u * 40)] = (.10, .10, .11)
+        t = np.abs(u - .64) < .045 + .05 * (v - .30)
+        a[t & (v > .30) & (v < .74)] = (.88, .86, .82)
+        a[t & (((v > .38) & (v < .48)) | ((v > .58) & (v < .68)))] = (.66, .17, .13)
+        a[(np.abs(u - .64) < .040) & (v > .20) & (v < .29)] = (.98, .92, .62)
+        a[(np.abs(u - .64) < .055) & (v > .16) & (v < .205)] = (.14, .12, .13)
+    elif kind == 'cat':
+        a = mix((.58, .36, .24), (.44, .25, .18), v)
+        a[v > .84] = (.22, .13, .10)
+        c = (.075, .075, .085)
+        a[(np.hypot((u - .5) / .20, (v - .70) / .22) < 1) & (v < .88)] = c
+        a[np.hypot((u - .5) / .145, (v - .40) / .125) < 1] = c
+        for s in (-1, 1):
+            a[(np.abs(u - .5 - s * .095) < (v - .20) * .42) & (v > .20) & (v < .36)] = c
+            a[np.hypot((u - .5 - s * .062) / .026, (v - .39) / .024) < 1] = (.86, .78, .24)
+            a[(np.abs(u - .5 - s * .062) < .008) & (np.abs(v - .39) < .022)] = (.02, .02, .02)
+    elif kind == 'pears':
+        a = mix((.30, .33, .40), (.40, .42, .46), v)
+        a[v > .68] = (.74, .70, .62)
+        for px, c in ((.30, (.62, .66, .22)), (.55, (.78, .60, .20)), (.77, (.56, .60, .20))):
+            d = np.minimum(np.hypot((u - px) / .115, (v - .66) / .13), np.hypot((u - px) / .065, (v - .50) / .11))
+            a[d < 1] = c
+            a[(d < 1) & (u > px + .045)] = np.array(c) * .68
+            a[(np.abs(u - px - (.40 - v) * .2) < .010) & (v > .33) & (v < .41)] = (.20, .12, .06)
+    elif kind == 'mom':                                                      # who sleeps upstairs
+        a = mix((.30, .36, .37), (.18, .22, .24), v) * (.85 + .3 * noise(n, n, 4, 73))[..., None]
+        hair, skin_, coat = (.26, .15, .09), (.80, .61, .49), (.50, .17, .16)
+        a[(np.hypot((u - .5) / .235, (v - .39) / .29) < 1) | ((np.abs(u - .5) < .225) & (v > .39) & (v < .70))] = hair
+        a[(v > .74 + .9 * (np.abs(u - .5) - .10) ** 2 * 3) & (np.abs(u - .5) < .42)] = coat
+        a[(np.abs(u - .5) < .065) & (v > .54) & (v < .77)] = np.array(skin_) * .80
+        a[np.hypot((u - .5) / .145, (v - .41) / .195) < 1] = skin_
+        a[(np.hypot((u - .5) / .145, (v - .41) / .195) < 1) & (u > .56)] = np.array(skin_) * .82
+        a[(v < .31 + .20 * np.abs(u - .43)) & (np.hypot((u - .5) / .17, (v - .39) / .235) < 1)] = hair
+        for ex in (.438, .562):
+            a[(np.abs(u - ex) < .031) & (np.abs(v - .410) < .012)] = (.86, .82, .78)
+            a[(np.abs(u - ex) < .013) & (np.abs(v - .410) < .012)] = (.16, .12, .10)
+            a[(np.abs(u - ex) < .034) & (np.abs(v - .378) < .007)] = np.array(skin_) * .55
+        a[(np.abs(u - .505) < .012) & (v > .42) & (v < .475)] = np.array(skin_) * .72
+        a[(np.abs(u - .5) < .046) & (np.abs(v - .522 + 2.2 * (u - .5) ** 2) < .009)] = (.58, .24, .21)
+    return a * (.92 + .14 * noise(n, n, 8, 74))[..., None]
