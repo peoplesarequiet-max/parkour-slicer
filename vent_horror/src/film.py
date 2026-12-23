@@ -23,9 +23,10 @@ TEXTS = [(.10, HOOK_END, 'Something|was in|my vent.', .205), (30.25, 31.75, 'Wha
 F = lambda x, y: (x, 2 * W + H - y)                                         # floor point -> unfolded plane
 WAY = [(X, W + 2.6), (X, W + 1.6), (X, W + .7), (X, W - .05), (X - .06, W - .52), (X - .32, W - .98), (X - .78, W - 1.30),
        (X - 1.28, W - 1.42), (X - 1.68, W - 1.26), (X - 1.76, W - .86), (X - 1.50, W - .44), (X - 1.20, W), (X - 1.08, W + .42),
-       (X - 1.05, W + 1.0), (X - 1.06, W + 1.7), (X - 1.12, W + 2.2), F(3.24, W - .05), F(3.14, 2.12), F(2.98, 1.62), F(2.70, 1.14),
-       F(2.34, .80), F(1.90, .62), F(1.30, .54), F(.80, .52), F(.42, .52), F(.05, .52)]
-_kw = dict(vent=float(VC[2]), low=(2 * W + H - 1.75, 2 * W + H - 1.05), width=lambda q: 1.0 if q < W else (.86 if q < W + H + 1.1 else .62))
+       (X - 1.05, W + 1.0), (X - 1.06, W + 1.7), (X - 1.12, W + 2.2), F(3.24, W - .05), F(3.14, 2.12), F(2.98, 1.62), F(2.86, 1.14),
+       F(2.62, .74), F(2.25, .55), F(1.80, .52), F(1.30, .52), F(.80, .52), F(.42, .52), F(.05, .52)]
+BED_X, BED_Y, BED_Z = room.BED_AT[0] + room.BED[2], room.BED_AT[1] + room.BED[1], room.BED[3]
+_kw = dict(bed=(BED_X, BED_Y), vent=float(VC[2]), low=(2 * W + H - 1.45, 2 * W + H - .80), width=lambda q: 1.0 if q < W else (.86 if q < W + H + 1.1 else .62))
 _p = Crawl(room, WAY, 2.0, [(0, 1, .1), (1, 2, .1)], 2, **_kw)
 
 
@@ -199,8 +200,23 @@ def dust(t):
 
 
 # ---------------------------------------------------------------- checks
+def bed_report(b):
+    """How far any arm or the body shows through the top or the open side of the bed."""
+    d = 0.0
+    for name, p, q, r in b.caps:
+        s = p + (q - p) * np.linspace(0, 1, 40)[:, None]
+        inside = (s[:, 0] < BED_X - .01) & (s[:, 1] < BED_Y)
+        if (inside & (s[:, 2] > BED_Z)).any():
+            d = max(d, float((s[inside][:, 2] - BED_Z).max()))
+        cross = np.where(np.diff((s[:, 1] < BED_Y).astype(int)) != 0)[0]
+        for c in cross:
+            if s[c, 0] < BED_X - .01 and .16 < s[c, 2] < BED_Z:             # below .16 it is under the blanket's hem
+                d = max(d, .02 + float(max(s[:, 1].max() - BED_Y, 0)))
+    return d
+
+
 def check(t0=17.0, t1=GONE):
-    prev, slide, reach, bad, clips, vis = None, 0, 0, {}, {}, []
+    prev, slide, reach, bad, clips, bed = None, 0, 0, {}, {}, {}
     for f in range(int(t0 * FPS), int(t1 * FPS)):
         t = f / FPS
         b, rep = creature.build(crawl.pose(t, camera(t)[0]))
@@ -214,11 +230,15 @@ def check(t0=17.0, t1=GONE):
         n, d = creature.wall_report(b, room)
         if n:
             bad[round(t, 2)] = (n, round(d, 3))
+        q = bed_report(b)
+        if q:
+            bed[round(t, 2)] = round(q, 3)
         for a_, b_, d_ in creature.clip_report(b):
             if min(b.shoulder[int(q[3])][1] if q.startswith('arm') else 0 for q in (a_, b_)) < W - .02 and t < 26.7:
                 clips.setdefault((a_, b_), []).append((round(t, 2), d_))
     print('planted hands: max movement %.6f m | max arm reach %.2f' % (slide, reach))
     print('in walls/ceiling/floor {time: (vertices, metres)}:', bad)
+    print('through the bed {time: metres}:', bed)
     print('self-clipping:', {k: '%d frames from %.2fs, max %.3f m' % (len(v), v[0][0], max(d for _, d in v)) for k, v in clips.items()})
     print('speeds m/s:', [round(d / (b - a), 2) for a, b, d, *_ in MOVES], '| freezes s:', [round(b - a, 2) for a, b in FREEZES])
 

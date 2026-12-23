@@ -36,10 +36,13 @@ def ik(shoulder, wrist, pole):
     return shoulder + ax * a + ortho(pole, ax) * math.sqrt(max(0, L1 * L1 - a * a)), reach
 
 
-def arm_pole(h, n, u, out, f):
-    """Which way the elbow points. low: 0 = arched up, 1 = splayed flat; pole/mix: override (used inside the duct)."""
+def arm_pole(h, n, u, out, f, axis):
+    """Which way the elbow points. low: 0 = arched up, 1 = folded flat; pole/mix: override (used inside the duct)."""
     c, w = h.get('low', 0.0), h.get('mix', 0.0)
-    p = unit(unit(n + u) * .75 * (1 - c) + out * (.55 + .5 * c) - f * .15)
+    p = unit(unit(n + u) * .75 + out * .55 - f * .15)
+    if c > 0:                                                               # parallel to the floor, trailing behind
+        q = unit(np.cross(n, axis))
+        p = unit(p * (1 - c) + q * (1 if np.dot(q, out * .3 - f) > 0 else -1) * c)
     return p if w == 0 else unit(p * (1 - w) + np.asarray(h['pole'], float) * w)
 
 
@@ -223,7 +226,7 @@ def build(pose):
         at, n = np.asarray(h['at'], float), unit(np.asarray(h['nrm'], float))
         hf_ = ortho(np.asarray(h['fwd'], float), n)
         wr = at - hf_ * .012 + n * .040
-        el, reach = ik(sh, wr, arm_pole(h, n, u, r * side, f))
+        el, reach = ik(sh, wr, arm_pole(h, n, u, r * side, f, unit(wr - sh)))
         report.append(reach)
         b.caps += [('arm%d upper' % i, sh, el, .018), ('arm%d fore' % i, el, wr, .016), ('arm%d hand' % i, at + n * .02, at + n * .02 + hf_ * .19, .018)]
         d1, d2 = unit(el - sh), unit(wr - el)

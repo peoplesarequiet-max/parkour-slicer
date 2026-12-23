@@ -15,6 +15,7 @@ STRIDE, SWING = .52, .115                       # metres per arm cycle, seconds 
 BODY_H, FILLET = .165, .21                      # spine height over the surface, rounding in corners
 WAVE = .30                                      # delay between arm pairs, front to back (in cycles)
 WIDTH, FORE = (.47, .50, .47), (.24, .05, -.04)
+BED_IN, BED_Y = .20, .18
 GATE, MIX = .13, (.40, .35)                    # leaving the vent: shoulder clearance, when the elbow swings out
 HAND = .205                                     # heel of the palm to fingertip
 AIR = np.array((-14., -30., -34.))
@@ -31,12 +32,13 @@ def ease(x):
 
 
 class Crawl:
-    def __init__(self, room, way, s0, bursts, end, seed=3, width=lambda q: 1.0, vent=None, low=None, stares=None, lip=()):
+    def __init__(self, room, way, s0, bursts, end, seed=3, width=lambda q: 1.0, vent=None, low=None, stares=None, lip=(), bed=None):
         """way: (x, q) points. bursts: (t0, t1, metres[, 'slow']). s0: path position of the front of the spine at t = 0.
         vent: centre height of the duct if the path starts inside it (q > W there means "behind the wall").
         low: (q0, q1) floor stretch over which it flattens to slip under the bed. stares: extra (on, off) head turns.
         lip: (time, arm) pairs: front hands that hook over the edge of the vent before it comes out."""
         self.vent, self.low, self.stares, self.lip, self.L = vent, low, stares or [], dict((a, t) for t, a in lip), room.L
+        self.bed = bed                                                      # (x of the foot, y of the open side)
         self.vent_x, self.vent_z0, self.vent_z1 = (room.VENT[0] + room.VENT[1]) / 2, room.VENT[2], room.VENT[3]
         self.W, self.H, self.s0, self.bursts, self.end, self.width = room.W, room.H, s0, bursts, end, width
         way = np.asarray(way, float)
@@ -161,6 +163,8 @@ class Crawl:
                         p[1] = min(p[1], self.W - .05)                      # onto the ceiling, not back into the wall
                     p[0] = min(self.L - .06, max(.06, p[0]))
                     p[1] = min(2 * self.W + self.H - .19, p[1])
+                    if self.bed and p[1] > self.W + self.H and p[0] < self.bed[0] + BED_IN:         # stay under the bed, not through its side
+                        p[1] = max(p[1], 2 * self.W + self.H - self.bed[1] + BED_Y)
                     h = self.fold(p, d) + (self.flat(p[1]),)
                     gap = min([creature.seg_dist(h[0], h[0] + h[1] * HAND, o[0], o[0] + o[1] * HAND, 7) for o in others] + [9])
                     cost = abs(dw) + abs(ds) + 12 * max(0, .19 - gap)
@@ -246,6 +250,8 @@ class Crawl:
         ax = unit(ax)
         hf, hu = rot(f, ax, ang * g), rot(ortho(u, f), ax, ang * g)
         hands = [self.hand(i, t) for i in range(6)]
+        for i, (h, _) in enumerate(hands):                                  # elbows fold as soon as the shoulder is low
+            h['low'] = max(h.get('low', 0.0), self.flat(self.at(self.uv, S - PAIRS[i // 2] * TORSO)[1]))
         self.planted = [p for _, p in hands]
         self.neck_angle = math.degrees(ang * g)
         return dict(spine=P, ups=U, head_pos=base + hf * .045, head_fwd=hf, head_up=hu, hands=[h for h, _ in hands])
