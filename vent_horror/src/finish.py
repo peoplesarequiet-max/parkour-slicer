@@ -74,7 +74,9 @@ def main(raw, wav, out, scale):
         if p is None:
             h, w = img.shape[:2]
             p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (w, h), '-r', str(film.FPS),
-                                  '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p',
+                                  '-i', '-', '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+                                  '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p',
+                                  '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
                                   '-c:a', 'aac', '-b:a', '256k', '-t', str(film.LEN), '-movflags', '+faststart', out], stdin=subprocess.PIPE)
         p.stdin.write(img.tobytes())
     p.stdin.close()
