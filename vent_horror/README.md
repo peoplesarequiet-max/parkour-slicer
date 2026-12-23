@@ -27,7 +27,7 @@ The room follows the user's floor plan (`src/room.py`); the creature mesh and ar
 
 Its film clock starts at -2 s, so frames before zero have negative numbers. Lines: `p2_*` in `src/voice.py`, times: `SAY` in `src/film2.py`.
 
-## Part 3 (in progress)
+## Part 3
 
     .venv/bin/python src/film3.py check                               # sliding, reach, clipping, walls: the scream and the chase
     .venv/bin/python src/film3.py render RAWDIR 6 640 0:1200          # all frames (480 instead of 640 for a preview)

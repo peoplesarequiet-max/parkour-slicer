@@ -3,15 +3,16 @@
 The memory of this series. Read it before working on any episode, and update it when an episode is finished.
 "Decided" means the user asked for it or approved it. "Open" means nobody has decided yet: ask, don't assume.
 
-## Where the story stands (end of part 2)
+## Where the story stands (end of part 3)
 
-Still 3:07 at night. After part 1 the viewer chose **act like you're asleep** (over jumping out of bed and running). The thing climbed over the
-foot of the bed, stared, shot out of sight, and came down from the ceiling along the wall beside the pillow. It now hangs from that wall with its
-face upside down, inches from the viewer's, and one of its hands lies on the pillow, tapping. It is checking whether the viewer is asleep. The
-viewer has not moved or made a sound. The viewer was asked to choose:
+Still 3:07 at night. The viewer chose **scream for help**. They screamed in its face, fell out of bed and ran down the long white hallway with the
+thing behind them on walls and ceiling, the lights dying as it passed. In the living room they turned round: it was gone, and the lights came back.
+Only the paintings it knocked down are left on the floor. Then they saw mom's portrait. **She is still asleep upstairs, and her door stands ajar.**
+The viewer stands in the living room, behind the couch, with the front door and the stairs in front of them. What they may not have noticed: the lamp over
+mom's door flickers, and pale fingers come round it from the inside and push it further open. **It is already in her room.** The viewer was asked to choose:
 
-- **Scream for help**, or
-- **Keep pretending**
+- **Get out of the house**, or
+- **Wake up mom**
 
 ## Part 1 (finished, `out/final.mp4`, 37.5 s)
 
@@ -60,17 +61,14 @@ Timeline (approved):
 | 29-31 | A glance at the pillow (the view of the hook): its hand comes down, finger by finger. One finger taps | One tap |
 | 31-38 | The face keeps staring. "What would you do next?" "Scream for help" or "Keep pretending". Cuts to the tapping hand of the hook | Whisper |
 
-## Part 3 (in progress): "Scream for help"
+## Part 3 (finished, `out/part3/final.mp4`, 40 s): "Scream for help"
 
 Decided by the user: the vote was **scream for help** (2 voters). You scream for help in a neutral voice, run out into the hallway, and the creature
 chases you over the walls, moving as in part 1. The hallway is long, with white walls, a wooden floor, modern white light, paintings, and one room on
 each side. It turns right into the living room: big, with a couch and open stairs to the second floor. You turn round and the creature is gone. Then
 you remember mom, asleep, who it might attack. Choice: **get out of the house**, or **wake up and help mom**. The viewer is the character.
 Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
-Status: step 1 (stills of the new rooms, floor plan) and the timeline below are approved, Claude's additions included. Step 2 (creature stills `out/part3/step2_*.png`: the scream, on
-the wall, on the ceiling, fingers round mom's door) is approved. Step 3, the movement test of the chase (`out/part3/step3_motion.mp4`, film time 7.0 to
-24.6 s, no sound), is approved ("beautiful"). Step 4, the low-res preview of all 40 s with sound (`out/part3/step4_preview.mp4`), is approved, with scream take 1.
-Step 5, the whispered narration (`out/part3/step5_narration.mp4`), is sent, waiting for the OK. Next: step 6, the final 1080x1920 render and the posting instructions.
+Steps 1 to 5 are approved, Claude's additions to the timeline included; step 6 is the final render. The previews and stills of each step are in `out/part3/`.
 The whisper: "You chose to scream for help." | "Mom is" (at the portrait) ... "still asleep upstairs." (at her door) | "What would you do next?" | "Get out of the house?" | "Or, wake up mom?".
 Silent from the scream until the creature is gone. A whisper is always quieter than the scream.
 Step 4 in short: `film3.py` now holds the whole film in three sets: the bed (`film_bed`), the way out through a real bedroom door (`film_out`, `room.DOORWAY`),
@@ -103,6 +101,9 @@ Timeline (approved; * = Claude's own additions):
 | 27-31 | You look up the open stairs. Her door stands ajar* | Low drone |
 | 31-40 | Front door and stairs in one picture. "What would you do next?" "Get out of the house" or "Wake up mom". In the last second pale fingers close round mom's door from inside* | Whisper |
 
+The approved film differs from the table in two small things: the whisper is split ("Mom is" at the portrait, "still asleep upstairs." when you see her
+door), and the fingers take the last two seconds.
+
 ## Decided: characters
 
 - **The creature.** Pale humanoid, long thin segmented torso, 6 long limbs ending in human-like hands, human-like head,
@@ -130,7 +131,8 @@ Timeline (approved; * = Claude's own additions):
 
 ## Open
 
-- What happens after part 3.
+- What happens after part 3: the viewers' vote decides (get out of the house, or wake up mom).
+- How it got into mom's room, and whether mom is all right. Never shown, never explained.
 - The name of the series and of the creature, where it came from, how many parts there are.
 
 ## How the user likes to work
@@ -143,9 +145,11 @@ Timeline (approved; * = Claude's own additions):
 ## Making the next part
 
 - Reuse `src/`: `room.py`, `creature.py`, `crawl.py` (movement), `film.py` (timeline), `sound.py`, `voice.py`, `finish.py`.
-  Commands are in `README.md`. Copy the timeline for a new part (`film2.py`, `sound2.py`, `finish2.py` are
-  the newest and have the still head, eye jumps, eyelids and fades) so the older parts can still be rebuilt.
-- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes, and part 2's 1200 frames about 55 minutes.
+  Commands are in `README.md`. Copy the timeline for a new part so the older parts can still be rebuilt. `film3.py`, `sound3.py`, `finish3.py` are
+  the newest (running, the house, three sets in one film); `film2.py` has the still head, eye jumps and eyelids for scenes in bed.
+- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes, part 2's 1200 frames about 55 minutes, part 3's a bit over an hour.
+- Before the final render, check the camera of all frames for single steps out of line with their neighbours, not only at the joins: part 3 had a jerk of
+  45 degrees for four frames that nobody noticed in two previews.
 - The pixel font in `finish.py` only holds the letters used so far: a new text may need a new letter drawn.
 - Nobody can hear the sound in a cloud session: check levels, true silence and the words with a speech recogniser, and ask
   the user to listen.

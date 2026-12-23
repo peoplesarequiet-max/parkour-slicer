@@ -43,7 +43,7 @@ def main(raw, wav, out, width):
         last = f if f in have else last
         jobs.append((raw, f, last, width))
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (width, width * 16 // 9), '-r', '30', '-i', '-',
-                          '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium' if width > 600 else 'veryfast', '-crf', '17',
+                          '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium' if width > 600 else 'veryfast', '-crf', '20',        # 17 makes a 111 MB file, and GitHub takes no more than 100
                           '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
                           '-c:a', 'aac', '-b:a', '256k', '-t', str(film3.LEN - film3.START), '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     dark = []

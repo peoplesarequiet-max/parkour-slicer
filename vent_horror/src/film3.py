@@ -124,6 +124,8 @@ def camera(t):
 
 def run(t):
     d, v, p, way = you(t)
+    if t < RUN0:                                                            # the path begins here: before it, its direction would flip backwards
+        way = you(RUN0)[3]
     ph, k = float(np.interp(t, _t, _step)) * math.pi, min(1, abs(v) / 3.6)
     if t < TURN:
         y, pitch = keys(t, GAZE)
