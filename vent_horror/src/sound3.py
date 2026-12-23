@@ -19,6 +19,7 @@ import sound2 as s2                                                         # it
 
 s1.N, s1.T, s1.R = N, T, R                                                  # sound2 set them for part 2
 at = lambda t: int(t * SR)
+CRY, GASP = .62, .26                                                         # how loud your scream is, and the breaths around it
 db = lambda x: 10 ** (x / 20)
 
 
@@ -81,7 +82,7 @@ def frame_hits():
     return y
 
 
-def breath(dur, out, voice=.0):
+def breath(dur, out, voice=.0, R=R):
     """One panting breath through an open mouth."""
     n = int(dur * SR)
     x = np.linspace(0, 1, n)
@@ -208,6 +209,10 @@ def build():
         add(small if t < 6.7 else hall, t, foot(), .66 * g, .10 * (-1) ** i)
     # ---- your breath
     pn = np.zeros((N, 2))
+    own = np.random.default_rng(12)                                         # its own dice, so that nothing else in the film changes
+    add(pn, S - .33, breath(.31, False, .06, own), GASP, 0)                      # you suck in the air for the scream ...
+    y = breath(film.SILENT[0][0] - (S + .84), True, .10, own)
+    add(pn, S + .84, y * (1 + .45 * np.sin(2 * np.pi * 9 * np.arange(len(y)) / SR)), GASP * 1.1, 0)                        # ... and what is left of it trembles out
     for t, d, out, g, v in pant():
         add(pn, t, breath(d, out, v), .155 * g, 0)
     add(pn, 24.95, breath(.55, False), .05, 0)
@@ -249,9 +254,9 @@ def build():
     mix = dry + small * .95 + verb(small, .38, 180, 3600, 5) * .26 + hall * .92 + verb(hall, 1.05, 180, 5200, 6) * .34 + pn + verb(pn, .7, 400, 4000, 7) * .12 + up * .8 + verb(up, 1.3, 200, 3800, 8) * .45
     # everything steps back under the scream
     duck = np.clip(np.convolve(((T > S - .02) & (T < 3.12)).astype(float), np.hanning(1600) / np.hanning(1600).sum(), 'same'), 0, 1)
-    mix = np.tanh(mix * 1.55 * (1 - .45 * duck)[:, None])
+    mix = np.tanh(mix * 1.55 * (1 - .62 * duck)[:, None])
     mix *= .70 / np.abs(mix).max()
-    mix += cry * 1.06 + verb(cry, .42, 250, 5200, 9) * .20
+    mix += (cry + verb(cry, .42, 250, 5200, 9) * .19) * CRY
     # ---- silence is really silence
     gate = np.ones(N)
     for a, b in film.SILENT:

@@ -73,8 +73,11 @@ the wall, on the ceiling, fingers round mom's door) is approved. Step 3, the mov
 Step 4 in short: `film3.py` now holds the whole film in three sets: the bed (`film_bed`), the way out through a real bedroom door (`film_out`, `room.DOORWAY`),
 and the house (`film_house`). It opens on exactly the pose part 2 ended on. You fall out of bed, kick away the vent cover from part 1 and throw the door open.
 "Mom is" stands over the portrait and "still asleep upstairs." under her door, so it works without sound. At the end the lamp over mom's door flickers, then
-two hands come round it and push it further open. `sound3.py` makes the sound, `finish3.py` the texts, `scream.py` the scream: a voice that is half a
-woman's and half a man's, so the viewer can be anyone (takes to choose from: `out/part3/step4_scream_takes.mp3`; take 1 is in the film).
+two hands come round it and push it further open. `sound3.py` makes the sound, `finish3.py` the texts, `scream.py` the scream.
+**The scream, corrected by the user ("more human, less loud"):** the first one was distorted and held a flat tone, and sounded like a machine. Now the real
+voice stays intact, rises and falls in one arc, stays under about 300 Hz, and is about 7 dB quieter; you gasp before it and a shaky breath comes after. No distortion, no
+artificial roughness, never the loudest thing in the film. The voice is half a woman's and half a man's, so the viewer can be anyone (three takes:
+`out/part3/step4_scream_takes.mp3`; take 1 is in the film).
 `src/film3.py` holds the timeline: your run (`SPEED`, `GAZE`, `STEPS` = when a foot lands), the lights (`OUT`, `ON`), the two crawls (`FIRST`, `SECOND`) and
 the paintings (`HIT` = when each one is knocked off). The chase uses part 1's crawl turned along the hallway (`src/chase.py`), with longer steps.
 The hallway became 30 m, because at a running speed 22 m was over too soon for two looks back. A look back is one quick turn, then the view holds still and
