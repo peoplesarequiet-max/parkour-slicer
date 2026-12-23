@@ -18,6 +18,15 @@ Headless Linux also needs `libegl1 libegl-mesa0 mesa-vulkan-drivers`.
 Frames render at 360x640 and are scaled exactly 3x with 15-bit dithering (`src/ps1.py`).
 The room follows the user's floor plan (`src/room.py`); the creature mesh and arm IK live in `src/creature.py`.
 
+## Part 2
+
+    .venv/bin/python src/film2.py check 2.5 29                        # sliding, reach, clipping, bed and walls
+    .venv/bin/python src/film2.py render RAWDIR 6 640 -60:1140        # all frames (480 instead of 640 for a preview)
+    .venv/bin/python src/sound2.py sound2.wav                         # soundtrack, timed from film2.py
+    .venv/bin/python src/finish2.py RAWDIR sound2.wav out/part2/final.mp4 1080
+
+Its film clock starts at -2 s, so frames before zero have negative numbers. Lines: `p2_*` in `src/voice.py`, times: `SAY` in `src/film2.py`.
+
 ## Narration
 
 Six whispered lines, spoken by Kokoro-82M (open model, Apache-2.0, voice `af_nicole`) and turned into a true whisper by

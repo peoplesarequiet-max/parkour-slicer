@@ -9,6 +9,7 @@ This repository holds two separate things:
 `vent_horror/SERIES.md` first.** It is the storyline and the rules of the series. Continue that story, don't restart it,
 and update the file when a part is finished.
 
-In short: part 1 is done. A pale, six-limbed creature crawled out of the bedroom vent and is now at the foot of the bed,
-one hand gripping the mattress. It ended on a choice for the viewer: jump out of bed and start running, or act like you're
-asleep. Part 2 follows "act like you're asleep" and is being made step by step; its timeline and status are in `SERIES.md`.
+In short: parts 1 and 2 are done. In part 1 a pale, six-limbed creature crawled out of the bedroom vent to the foot of the
+bed. In part 2 ("act like you're asleep") it climbed over the bed, came down from the ceiling and now hangs upside down with
+its face inches from the viewer's. It ended on a choice for the viewer: scream for help, or keep pretending. Part 3 is not
+decided yet.

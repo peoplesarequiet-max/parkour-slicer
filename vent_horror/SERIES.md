@@ -3,15 +3,15 @@
 The memory of this series. Read it before working on any episode, and update it when an episode is finished.
 "Decided" means the user asked for it or approved it. "Open" means nobody has decided yet: ask, don't assume.
 
-## Where the story stands (end of part 1)
+## Where the story stands (end of part 2)
 
-It is 3:07 at night. The narrator is lying in bed, awake and silent. The thing from the vent has crawled out, crossed
-the ceiling, the wall and the floor, and slipped out of sight at the foot of the bed. One pale hand has come up and is
-gripping the mattress. The vent is an open black hole and its cover lies on the floor by the door. The narrator has not
-moved. The viewer was asked to choose:
+Still 3:07 at night. After part 1 the viewer chose **act like you're asleep** (over jumping out of bed and running). The thing climbed over the
+foot of the bed, stared, shot out of sight, and came down from the ceiling along the wall beside the pillow. It now hangs from that wall with its
+face upside down, inches from the viewer's, and one of its hands lies on the pillow, tapping. It is checking whether the viewer is asleep. The
+viewer has not moved or made a sound. The viewer was asked to choose:
 
-- **Jump out of bed and start running**, or
-- **Act like you're asleep**
+- **Scream for help**, or
+- **Keep pretending**
 
 ## Part 1 (finished, `out/final.mp4`, 37.5 s)
 
@@ -27,7 +27,7 @@ moved. The viewer was asked to choose:
 | 27.4-30 | Gone at the foot of the bed; one hand rises and grips the mattress | Total silence |
 | 30-37.5 | Black. "What would you do next?" and the two choices appear as they are spoken | Whisper, then the hum returns for the loop |
 
-## Part 2 (in progress): "Don't let it know"
+## Part 2 (finished, `out/part2/final.mp4`, 40 s): "Don't let it know"
 
 Decided: follows **act like you're asleep**; as tense as possible; a strong hook that opens straight on the picture, never on black;
 **quick fades to black (about half a second) at the scene changes**, because hard cuts looked weird to the user; no long black screens. The eyes only narrow,
@@ -36,7 +36,7 @@ they never fully close (`OPEN` in `film2.py` stays at .70 or more, lower blacks 
 Status: timeline, step 1 (room stills) and step 2 (creature stills) approved. Step 3 (movement test) approved. Step 4 (`out/part2/step4_preview.mp4`,
 whole short with sound, no whisper yet) approved. Step 5 (`out/part2/step5_narration.mp4`, whispered narration) approved,
 with two lines changed afterwards at the user's request: "It's at the foot of your bed. It's checking if you're asleep." In part 2 the
-whisper speaks to the viewer as "you". Step 6, the final 1080x1920 render, is being made. Timing, movement and fades: `src/film2.py`;
+whisper speaks to the viewer as "you". Step 6, the final 1080x1920 render, is made and sent. Timing, movement and fades: `src/film2.py`;
 sound: `src/sound2.py`; text and encoding: `src/finish2.py`.
 
 It opens with "You chose to act asleep." (the user's idea) so viewers know there is a first part. That line was added in front of time 0
@@ -84,7 +84,7 @@ Timeline (approved):
 
 ## Open
 
-- What happens after part 2.
+- What happens in part 3: the viewer's choice between screaming for help and keeping up the act is not made yet.
 - The name of the series and of the creature, where it came from, how many parts there are.
 - If the narrator ever runs, the camera leaves the bed for the first time, and any space behind the door must be built.
 
@@ -98,7 +98,9 @@ Timeline (approved):
 ## Making the next part
 
 - Reuse `src/`: `room.py`, `creature.py`, `crawl.py` (movement), `film.py` (timeline), `sound.py`, `voice.py`, `finish.py`.
-  Commands are in `README.md`. Copy `film.py` for a new part so part 1 can still be rebuilt.
-- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes.
+  Commands are in `README.md`. Copy the timeline for a new part (`film2.py`, `sound2.py`, `finish2.py` are
+  the newest and have the still head, eye jumps, eyelids and fades) so the older parts can still be rebuilt.
+- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes, and part 2's 1200 frames about 55 minutes.
+- The pixel font in `finish.py` only holds the letters used so far: a new text may need a new letter drawn.
 - Nobody can hear the sound in a cloud session: check levels, true silence and the words with a speech recogniser, and ask
   the user to listen.
