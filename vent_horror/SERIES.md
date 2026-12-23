@@ -35,7 +35,8 @@ they never fully close (`OPEN` in `film2.py` stays at .70 or more, lower blacks 
 `out/part2/`.
 Status: timeline, step 1 (room stills) and step 2 (creature stills) approved. Step 3 (movement test) approved. Step 4 (`out/part2/step4_preview.mp4`,
 whole short with sound, no whisper yet) approved. Step 5 (`out/part2/step5_narration.mp4`, whispered narration) approved,
-with one line changed afterwards to "It's checking if you're asleep." (the user's wording). Step 6, the final 1080x1920 render, is being made. Timing, movement and fades: `src/film2.py`;
+with two lines changed afterwards at the user's request: "It's at the foot of your bed. It's checking if you're asleep." In part 2 the
+whisper speaks to the viewer as "you". Step 6, the final 1080x1920 render, is being made. Timing, movement and fades: `src/film2.py`;
 sound: `src/sound2.py`; text and encoding: `src/finish2.py`.
 
 It opens with "You chose to act asleep." (the user's idea) so viewers know there is a first part. That line was added in front of time 0
@@ -47,7 +48,7 @@ Timeline (approved):
 |---|---|---|
 | -2-0 | Head on the pillow. A pale hand is already there, inches away, tapping one finger at a time. Text: "You chose to act asleep." | Whisper: the same line |
 | 0-2.5 | The same view, the tapping goes on. Text: "Don't let it know you're awake." | Whisper: the same line |
-| 2.5-6.5 | View from the bed through half-closed eyes. The hand from part 1 grips the mattress, then slides out of sight | "It's at the foot of my bed. It's checking if you're asleep." |
+| 2.5-6.5 | View from the bed through half-closed eyes. The hand from part 1 grips the mattress, then slides out of sight | "It's at the foot of your bed. It's checking if you're asleep." |
 | 6.5-11 | Hand after hand comes over the foot of the bed. The head rises last and turns to the viewer | Creaking bed. The narrator goes quiet |
 | 11-13 | It freezes and stares. The eyes narrow to a slit | The breathing stops |
 | 13-14 | It shoots out of view to the right | Taps racing up the wall |
@@ -65,7 +66,8 @@ Timeline (approved):
   hollow dark eyes. Mostly in shadow, never fully lit. It has no name.
 - **How it moves.** Like a centipede: limbs move in a wave from front to back, the body bends side to side, planted hands
   never slide. Fast bursts, then sudden random freezes of 0.3-1 s, and in a freeze only the head turns to the camera.
-- **The narrator.** The person in the bed, never seen. A basic, genuine whisper in the first person and short sentences.
+- **The narrator.** The person in the bed, never seen. A basic, genuine whisper in short sentences. Part 1 says "I" and "my";
+  from part 2 on, after the viewer has chosen, it says "you" and "your" (don't mix the two in one part).
   Speaks at the start to explain what is happening, stays silent once the creature is moving, and comes back at the end.
 
 ## Decided: look and sound
