@@ -55,6 +55,12 @@ def ceiling():
     return a * (1 - ring[..., None] * np.array((.22, .32, .42)))
 
 
+def ceiling_plain():
+    h, w = 128, 128
+    a = flat(h, w, (.50, .50, .475)) * (.86 + .22 * noise(h, w, 16, 3))[..., None]
+    return a * (1 + rng(4).normal(0, .07, (h, w, 1)))
+
+
 def planks():
     h, w = 128, 128
     a = np.zeros((h, w, 3))
@@ -191,3 +197,56 @@ def poster():
 
 def cloth(c, seed):
     return flat(32, 32, c) * (.68 + .55 * noise(32, 32, 4, seed))[..., None]
+
+
+def skin(seed=40):
+    h = w = 64
+    a = flat(h, w, (.80, .76, .70)) * (.80 + .28 * noise(h, w, 4, seed))[..., None]
+    n = noise(h, w, 3, seed + 1)
+    vein = np.exp(-((n - .5) / .012) ** 2)[..., None]                       # thin bluish veins
+    a = a * (1 - .42 * vein) + .42 * vein * np.array((.36, .38, .46))
+    blot = np.clip((noise(h, w, 5, seed + 2) - .62) * 5, 0, 1)[..., None]
+    return a * (1 - blot * np.array((.22, .34, .36)))
+
+
+def torso_skin():
+    """One body segment per tile: v = along the segment, u = around (0.5 = spine)."""
+    a = skin(50)
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    v, u = y / h, x / w
+    side = np.abs(u - .5) * 2                                               # 0 spine .. 1 belly
+    crease = np.exp(-(np.minimum(v, 1 - v) / .07) ** 2)
+    a *= (1 - .72 * crease)[..., None]
+    for k in (.34, .66):                                                    # ribs, slanting off the spine
+        rib = np.exp(-((v - k - .10 * side) / .035) ** 2) * ((side > .16) & (side < .80))
+        a *= (1 - .45 * rib)[..., None]
+        hi = np.exp(-((v - k + .07 - .10 * side) / .035) ** 2) * ((side > .16) & (side < .80))
+        a *= (1 + .14 * hi)[..., None]
+    a *= (1 - .40 * np.exp(-((side - .13) / .05) ** 2))[..., None]          # grooves beside the spine
+    return a
+
+
+def face():
+    """Cylindrical head map: u = .5 is straight ahead, row 0 = crown."""
+    a = skin(60) * .96
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    u, v = (x + .5) / w - .5, 1 - (y + .5) / h                              # v: 0 chin .. 1 crown
+
+    def spot(cu, cv, ru, rv, c, k=1.0, soft=.55):
+        nonlocal a
+        d = np.sqrt(((u - cu) / ru) ** 2 + ((v - cv) / rv) ** 2)
+        m = (np.clip((1 - d) / soft, 0, 1) * k)[..., None]
+        a = a * (1 - m) + np.array(c) * m
+    for s in (-1, 1):
+        spot(s * .080, .575, .088, .125, (.20, .13, .13), .85, .5)          # bruised rim
+        spot(s * .080, .575, .058, .082, (.0, .0, .0), 1, .25)              # hollow
+        spot(s * .078, .43, .012, .13, (.12, .07, .07), .75, .8)            # streak under the eye
+        spot(s * .014, .405, .012, .022, (.05, .03, .03), 1, .4)            # nostril
+        spot(s * .125, .33, .05, .13, (.34, .29, .28), .65, .9)             # sunken cheek
+        spot(s * .055, .74, .05, .012, (.45, .39, .37), .6, .8)             # brow crease
+    spot(0, .245, .105, .036, (.02, .0, .0), 1, .3)                         # mouth, slightly open
+    for k in range(-4, 5):
+        spot(k * .0185, .262, .008, .013, (.62, .56, .42), .9, .3)          # teeth
+    return a

@@ -4,6 +4,9 @@ PS1-style vertical horror short (1080x1920, 30 fps, ~32 s), built entirely from 
 
     python3 -m venv .venv && .venv/bin/pip install bpy==5.2.6 numpy scipy pillow   # Python 3.13
     .venv/bin/python src/step1_room.py 24      # -> out/step1_room.png
+    .venv/bin/python src/step2_creature.py 24 /tmp/raw.png bed        # or: closeup
+    .venv/bin/python src/plan_check.py /tmp/plan.png                  # top-down view of the layout
 
 Headless Linux also needs `libegl1 libegl-mesa0 mesa-vulkan-drivers`.
 Frames render at 360x640 and are scaled exactly 3x with 15-bit dithering (`src/ps1.py`).
+The room follows the user's floor plan (`src/room.py`); the creature mesh and arm IK live in `src/creature.py`.

@@ -1,4 +1,4 @@
-"""The bedroom. Metres. Bed head at y=0, door wall at y=D, camera lies on the pillow."""
+"""The bedroom. Metres. The camera lies on the pillow and never leaves the bed."""
 import math
 import bpy
 import numpy as np
@@ -6,17 +6,29 @@ from mathutils import Vector, Euler
 import ps1
 import textures as T
 
-W2, D, H = 1.42, 4.30, 2.50                 # half width, depth, height
-DOOR = (-0.40, 0.40, 2.00)                  # x0, x1, top
-VENT = (-0.27, 0.27, 2.10, 2.37)            # x0, x1, z0, z1
-BED = (-0.86, 0.24, 2.02, 0.41)             # x0, x1, foot y, mattress top
-CAM = Vector((-0.31, 0.30, 1.03))
-VFOV = math.radians(70)
+# Layout follows the user's floor plan. X = plan right, Y = plan up, so (0, 0) is the bed corner.
+PLAN = 5.30 / 690                           # metres per pixel of the drawing (room = 690 x 337 px)
+L, W, H = 690 * PLAN, 337 * PLAN, 2.50      # 5.30 x 2.59 x 2.50 m
+
+
+def plan(px, py):
+    return (px - 61) * PLAN, (683 - py) * PLAN
+
+
+DOOR_X = plan(639.5, 0)[0]                  # door centre on the long far wall (y = W)
+DOOR = (DOOR_X - .43, DOOR_X + .43, 2.00)   # x0, x1, top
+VENT = (DOOR_X - .28, DOOR_X + .28, 2.10, 2.38)   # x0, x1, z0, z1
+BED_AT = Vector((.10, .53, 0))              # middle of the headboard, bed runs towards +x
+BED = (-0.45, 0.45, 1.95, 0.41)             # local: half widths, length, mattress top
+CAM = Vector((.42, .53, 1.03))              # on the pillow
+VFOV = math.radians(60)
+LOOK = (20.0, 3.5)                         # resting gaze: degrees left of the bed axis, degrees up
+WIN = (2.30, 3.15, .85, 2.05)              # x0, x1, z0, z1 in the wall y = 0
 
 
 def corner_shade(p):
     """PS1-style baked vertex darkening towards the room corners."""
-    d = [p[0] + W2, W2 - p[0], D - p[1], p[2], H - p[2]]
+    d = [p[0], L - p[0], p[1], W - p[1], p[2], H - p[2]]
     s = 1.0
     for v in d:
         s *= .66 + .34 * min(1.0, max(0.0, v) / .40) ** .7
@@ -89,7 +101,7 @@ class Mesh:
 
 def build_room():
     M = {}
-    for n, f in dict(wall=T.wallpaper, ceil=T.ceiling, floor=T.planks, door=T.door, metal=T.metal, duct=T.duct,
+    for n, f in dict(wall=T.wallpaper, ceil=T.ceiling, ceil2=T.ceiling_plain, floor=T.planks, door=T.door, metal=T.metal, duct=T.duct,
                      plaid=T.plaid, sheet=T.sheet, drawers=T.drawers, wood=T.wood, tv=T.tv, poster=T.poster).items():
         M[n] = ps1.material(n, ps1.image(n, f()))
     M['trim'] = ps1.material('trim', ps1.image('trim', T.cloth((.50, .47, .41), 30)))
@@ -106,8 +118,8 @@ def build_room():
 
     # ---- shell. The door wall is built around the vent hole, so the duct behind it is real.
     r = Mesh('Room')
-    t = 1.0                                         # wallpaper tile = 1 m (64 texels/m)
     vx0, vx1, vz0, vz1 = VENT
+    e = .06                                         # planes overlap past the corners to hide snap cracks
 
     def cuts(marks, cell):
         out = [marks[0]]
@@ -115,55 +127,60 @@ def build_room():
             n = max(1, round((c - a) / cell))
             out += [a + (c - a) * (i + 1) / n for i in range(n)]
         return out
-    e = .06                                         # planes overlap past the corners to hide snap cracks
-    xs, zs = cuts([-W2 - e, vx0, vx1, W2 + e], .27), cuts([-e, vz0, vz1, H + e], .27)
-    for xa, xb in zip(xs, xs[1:]):
-        for za, zb in zip(zs, zs[1:]):
-            if not (xa > vx0 - .01 and xb < vx1 + .01 and za > vz0 - .01 and zb < vz1 + .01):
-                r.grid((xa, D, za), (xb - xa, 0, 0), (0, 0, zb - za), M['wall'], 9, (xa * t, za * t, xb * t, zb * t), cs)
-    r.grid((-W2, 0, 0), (2 * W2, 0, 0), (0, 0, H), M['wall'], .5, (0, 0, 2 * W2, H), cs)
-    r.grid((W2, 0, -e), (0, D + e, 0), (0, 0, H + 2 * e), M['wall'], .3, (0, 0, D, H), cs)
-    # left wall with a window opening (never in shot; the moon comes through it)
-    wy0, wy1, wz0, wz1 = 1.20, 2.25, .85, 2.05
-    for y0, y1, z0, z1 in ((0, wy0, -e, H + e), (wy1, D + e, -e, H + e), (wy0, wy1, 0, wz0), (wy0, wy1, wz1, H)):
-        r.grid((-W2, y0, z0), (0, y1 - y0, 0), (0, 0, z1 - z0), M['wall'], .3, (y0, z0, y1, z1), cs)
-    r.grid((-W2 - e, 0, 0), (2 * W2 + 2 * e, 0, 0), (0, D + e, 0), M['floor'], .3, (0, 0, W2, D / 2), cs)
-    r.grid((-W2 - e, 0, H), (2 * W2 + 2 * e, 0, 0), (0, D + e, 0), M['ceil'], .3, (0, 0, 1, 1), cs)
-    # baseboards
-    for x0, x1 in ((-W2, DOOR[0] - .08), (DOOR[1] + .08, W2)):
-        r.box((x0, D - .02, 0), (x1, D, .10), M['trim'], .5, 2, shade=.8)
-    r.box((-W2, 0, 0), (-W2 + .02, D, .10), M['trim'], .5, 2, shade=.8)
-    r.box((W2 - .02, 0, 0), (W2, D, .10), M['trim'], .5, 2, shade=.8)
-    # duct behind the vent, bending up into black
+
+    def wall(at, us, vs, mat, hole):
+        """One continuous grid with a hole: no T-junctions, so no cracks when vertices snap."""
+        for a, a2 in zip(us, us[1:]):
+            for z, z2 in zip(vs, vs[1:]):
+                if not (a > hole[0] - .01 and a2 < hole[1] + .01 and z > hole[2] - .01 and z2 < hole[3] + .01):
+                    r.grid((a, at, z), (a2 - a, 0, 0), (0, 0, z2 - z), mat, 9, (a, z, a2, z2), cs)
+    wall(W, cuts([-e, vx0, vx1, L + e], .27), cuts([-e, vz0, vz1, H + e], .27), M['wall'], VENT)
+    # window in the wall beside the bed (never in shot; the moon comes through it)
+    wall(0, cuts([-e, WIN[0], WIN[1], L + e], .3), cuts([-e, WIN[2], WIN[3], H + e], .3), M['wall'], WIN)
+    for x in (0, L):
+        r.grid((x, -e, -e), (0, W + 2 * e, 0), (0, 0, H + 2 * e), M['wall'], .27, (0, 0, W, H), cs)
+    r.grid((-e, -e, 0), (L + 2 * e, 0, 0), (0, W + 2 * e, 0), M['floor'], .27, (0, 0, L / 2, W / 2), cs)
+    # ceiling texture is authored with its top row at the vent, stain in the middle
+    r.grid((DOOR_X - 1.5, W + e, H), (L + e - DOOR_X + 1.5, 0, 0), (0, -W - 2 * e, 0), M['ceil'], .27,
+           (0, 1, (L + e - DOOR_X + 1.5) / 2.75, .35), cs)
+    r.grid((DOOR_X - 1.5, W + e, H), (-(DOOR_X - 1.5) - e, 0, 0), (0, -W - 2 * e, 0), M['ceil2'], .27,
+           (0, 0, 2, 1), cs)
+    bb = M['trim']
+    r.box((0, W - .02, 0), (DOOR[0] - .08, W, .10), bb, .5, 2, shade=.8)
+    r.box((DOOR[1] + .08, W - .02, 0), (L, W, .10), bb, .5, 2, shade=.8)
+    r.box((L - .02, 0, 0), (L, W, .10), bb, .5, 2, shade=.8)
+    r.box((0, 0, 0), (L, .02, .10), bb, .5, 2, shade=.8)
+    # duct behind the vent, fading to black
     dl = 1.6
-    for o, u, v in (((vx0, D, vz0), (vx1 - vx0, 0, 0), (0, dl, 0)), ((vx0, D, vz1), (vx1 - vx0, 0, 0), (0, dl, 0)),
-                    ((vx0, D, vz0), (0, dl, 0), (0, 0, vz1 - vz0)), ((vx1, D, vz0), (0, dl, 0), (0, 0, vz1 - vz0))):
-        r.grid(o, u, v, M['duct'], .27, (0, 0, 2, 4), lambda p: max(.0, .55 - (p.y - D) * .9))
-    r.grid((vx0, D + dl, vz0), (vx1 - vx0, 0, 0), (0, 0, vz1 - vz0), M['dark'])
+    for o, u, v in (((vx0, W, vz0), (vx1 - vx0, 0, 0), (0, dl, 0)), ((vx0, W, vz1), (vx1 - vx0, 0, 0), (0, dl, 0)),
+                    ((vx0, W, vz0), (0, dl, 0), (0, 0, vz1 - vz0)), ((vx1, W, vz0), (0, dl, 0), (0, 0, vz1 - vz0))):
+        r.grid(o, u, v, M['duct'], .27, (0, 0, 2, 4), lambda p: max(.0, .55 - (p.y - W) * .9))
+    r.grid((vx0, W + dl, vz0), (vx1 - vx0, 0, 0), (0, 0, vz1 - vz0), M['dark'])
     r.build()
 
     # window blinds: the slats cut the moonlight into stripes
     b = Mesh('Blinds')
     for i in range(17):
-        z = wz0 + .02 + i * .072
-        b.grid((-W2 - .05, wy0, z), (0, wy1 - wy0, 0), (.028, 0, .034), M['dark'], 9)
-    b.box((-W2 - .06, (wy0 + wy1) / 2 - .007, wz0), (-W2 - .02, (wy0 + wy1) / 2 + .007, wz1), M['dark'])
+        z = WIN[2] + .02 + i * .072
+        b.grid((WIN[0], -.05, z), (WIN[1] - WIN[0], 0, 0), (0, .028, .034), M['dark'], 9)
+    wc = (WIN[0] + WIN[1]) / 2
+    b.box((wc - .007, -.06, WIN[2]), (wc + .007, -.02, WIN[3]), M['dark'])
     b.build()
 
     # ---- door
     d = Mesh('Door')
     x0, x1, top = DOOR
-    d.box((x0, D - .035, .025), (x1, D - .005, top), M['wood'], .3, 2, front=M['door'])
+    d.box((x0, W - .035, .025), (x1, W - .005, top), M['wood'], .3, 2, front=M['door'])
     for a, c, z0, z1 in ((x0 - .08, x0, 0, top + .08), (x1, x1 + .08, 0, top + .08), (x0, x1, top, top + .08)):
-        d.box((a, D - .05, z0), (c, D, z1), M['trim'], .4, 2)
-    d.grid((x0, D - .012, .0), (x1 - x0, 0, 0), (0, 0, .024), M['gap'], .2)
-    k = Vector((x1 - .07, D - .075, .97))
+        d.box((a, W - .05, z0), (c, W, z1), M['trim'], .4, 2)
+    d.grid((x0, W - .012, .0), (x1 - x0, 0, 0), (0, 0, .024), M['gap'], .2)
+    k = Vector((x1 - .07, W - .075, .97))
     d.box(k - Vector((.028, .025, .028)), k + Vector((.028, .025, .028)), M['brass'])
     d.box(k - Vector((.012, -.02, .012)), k + Vector((.012, .045, .012)), M['brass'])
     d.build()
 
     # ---- vent cover: separate object, origin at its centre, so it can shake and break off later
-    vc = Vector(((vx0 + vx1) / 2, D - .012, (vz0 + vz1) / 2))
+    vc = Vector(((vx0 + vx1) / 2, W - .012, (vz0 + vz1) / 2))
     hw, hh, fr = (vx1 - vx0) / 2 + .035, (vz1 - vz0) / 2 + .035, .05
     v = Mesh('VentCover')
     for a, c in (((-hw, -hh), (hw, -hh + fr)), ((-hw, hh - fr), (hw, hh)),
@@ -183,9 +200,9 @@ def build_room():
     bx0, bx1, by, bz = BED
     b.box((bx0, .02, .06), (bx1, by - .02, .20), M['wood'], .4, 2)
     b.box((bx0, .02, .20), (bx1, by, bz), M['sheet'], .22, 2)
-    b.build()
+    place(b.build(), BED_AT, -90)
 
-    legs = ((-.47, 1.60), (-.17, 1.53))                 # x, toe y
+    legs = ((-.13, 1.55), (.16, 1.48))                 # x, toe y
 
     def drape(p):
         x, y = p.x, p.y
@@ -203,7 +220,7 @@ def build_room():
             return (p.x, y, p.z)
         return (x, y, z)
     q = Mesh('Blanket')
-    ye = 1.80
+    ye = 1.74
 
     def edge(x):
         return ye + .035 * math.sin(x * 8 + 1)
@@ -212,40 +229,50 @@ def build_room():
     q.grid((bx1, .55, .16), (0, edge(bx1) - .55, 0), (0, 0, bz + .02 - .16), M['plaid'], .14, (0, 0, 2.5, .55), .8,
            lambda p: (p.x + .035 * (1 + math.sin(p.y * 14)) * (bz - p.z) * 3, p.y, p.z))
     q.grid((bx0, .55, .16), (0, edge(bx0) - .55, 0), (0, 0, bz + .02 - .16), M['plaid'], .14, (0, 0, 2.5, .55), .8)
-    q.build(smooth=True)
+    place(q.build(smooth=True), BED_AT, -90)
 
-    # ---- dresser with an old TV and the clock (right of the door)
+    # ---- the block on the far wall of the plan: dresser with the old TV and the clock, facing the bed
+    x0, y1 = plan(641, 450)
+    x1, y0 = plan(740, 667)
+    dw, dd, dh = y1 - y0, (x1 - x0) * .80, .80
+    at = Vector((L - .04 - dd, (y0 + y1) / 2, 0))
     f = Mesh('Dresser')
-    f.box((.62, D - .47, .04), (1.36, D - .04, .74), M['wood'], .4, 2, front=M['drawers'])
-    f.box((.60, D - .49, .74), (1.38, D - .03, .775), M['wood'], .4, 2)
-    f.build()
-    a = -.22
-    ctr = Vector((1.05, D - .26, 0))
-
-    def rot(p):
-        q_ = p - ctr
-        return (ctr.x + q_.x * math.cos(a) - q_.y * math.sin(a), ctr.y + q_.x * math.sin(a) + q_.y * math.cos(a), p.z)
+    for i in (0, 1):
+        a = -dw / 2 + i * dw / 2
+        f.box((a, 0, .04), (a + dw / 2, dd, dh - .035), M['wood'], .4, 2, front=M['drawers'])
+    f.box((-dw / 2 - .02, -.02, dh - .035), (dw / 2 + .02, dd, dh), M['wood'], .4, 2)
+    place(f.build(), at, -90)
     tv = Mesh('TV')
-    tv.box((.83, D - .45, .785), (1.27, D - .24, 1.13), M['plastic'], 9, None, front=M['tv'], xf=rot)
-    tv.box((.90, D - .24, .82), (1.20, D - .10, 1.06), M['plastic'], 9, xf=rot)
-    tv.box((1.205, D - .455, .815), (1.222, D - .449, .832), M['led'], xf=rot)
+    tv.box((-.24, 0, .01), (.24, .24, .385), M['plastic'], 9, None, front=M['tv'])
+    tv.box((-.17, .24, .05), (.17, .38, .30), M['plastic'], 9)
+    tv.box((.165, -.006, .035), (.183, 0, .053), M['led'])
     for s in (-1, 1):                                                       # rabbit ears
-        tv.grid((1.05, D - .28, 1.13), (.010, 0, 0), (s * .15, 0, .27), M['metal'], 9)
-    tv.build()
+        tv.grid((0, .15, .385), (.010, 0, 0), (s * .15, 0, .27), M['metal'], 9)
+    place(tv.build(), at + Vector((.10, .12, dh)), -90 - 9)
     c = Mesh('Clock')
-    c.box((.635, D - .47, .778), (.815, D - .39, .858), M['dark'], 9, front=M['clock'])
-    c.build()
+    c.box((-.10, 0, .003), (.10, .08, .093), M['dark'], 9, front=M['clock'])
+    place(c.build(), at + Vector((.03, .56, dh)), -90 + 4)
 
-    # ---- chair with clothes on it (left of the door), poster above
+    # ---- table beside the bed
+    x0, y1 = plan(96, 373)
+    x1, y0 = plan(218, 548)
+    tb = Mesh('Table')
+    tb.box((x0, y0, .70), (x1, y1, .74), M['wood'], .25, 2)
+    for x in (x0 + .03, x1 - .08):
+        for y in (y0 + .03, y1 - .08):
+            tb.box((x, y, 0), (x + .05, y + .05, .70), M['wood'], .4, 2)
+    tb.box((x0 + .05, y0 + .045, .60), (x1 - .05, y0 + .06, .70), M['wood'], .4, 2)
+    tb.build()
+
+    # ---- chair with clothes on it, pulled up to the table
     ch = Mesh('Chair')
-    cx0, cx1, cy0, cy1 = -1.28, -.88, D - .56, D - .14
+    cx0, cx1, cy0, cy1 = -.20, .20, -.21, .21
     for x in (cx0, cx1 - .035):
         ch.box((x, cy0, 0), (x + .035, cy0 + .035, .44), M['wood'])
         ch.box((x, cy1 - .035, 0), (x + .035, cy1, .92), M['wood'], .4)
     ch.box((cx0, cy0, .44), (cx1, cy1, .475), M['wood'], .4, 2)
     for z in (.62, .82):
         ch.box((cx0, cy1 - .03, z), (cx1, cy1 - .01, z + .08), M['wood'], .4, 2)
-    ch.build()
     cl = Mesh('Clothes')
 
     def lump(p):
@@ -253,16 +280,22 @@ def build_room():
         return (p.x + k_, p.y - abs(k_), p.z + k_ * .8)
     cl.box((cx0 - .02, cy1 - .06, .54), (cx1 + .02, cy1 + .02, .955), M['shirt'], .11, 3, xf=lump)
     cl.box((cx0 + .02, cy0 - .02, .47), (cx1 - .05, cy1 - .07, .57), M['jeans'], .11, 3, xf=lump)
-    cl.box((cx0 + .06, cy0 - .035, .22), (cx0 + .20, cy0 - .005, .50), M['jeans'], .11, 3, xf=lump)
-    cl.build(smooth=True)
+    for o in (ch.build(), cl.build(smooth=True)):
+        place(o, Vector((x1 + .20, y1 - .32, 0)), -90)
+
     p = Mesh('Poster')
-    p.grid((-1.24, D - .006, 1.18), (.46, .0, .012), (-.012, 0, .68), M['poster'], .17)
-    p.build()
-    # rug in the open floor area
+    p.grid((-.24, -.006, 0), (.48, .0, .012), (-.012, 0, .71), M['poster'], .17)
+    place(p.build(), Vector((L, at.y + .42, 1.36)), -90)
     g = Mesh('Rug')
-    g.grid((-.52, 2.75, .008), (1.04, 0, 0), (0, .95, 0), M['rug'], .25, (0, 0, 3, 3))
+    g.grid((2.75, .85, .008), (1.15, 0, 0), (0, .95, 0), M['rug'], .25, (0, 0, 3, 3))
     g.build()
     return M
+
+
+def place(o, loc, deg):
+    o.location = loc
+    o.rotation_euler = (0, 0, math.radians(deg))
+    return o
 
 
 def lights():
@@ -276,14 +309,16 @@ def lights():
         o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         bpy.context.scene.collection.objects.link(o)
         return o
-    # moon through the blinds, landing on the door and the wall right of it
-    light('Moon', 'SPOT', (-3.55, -1.55, 2.02), (.10, D, 1.02), 2100, (.55, .72, 1.0),
+    # moon through the blinds, landing on the door and the wall beside it
+    wc = Vector(((WIN[0] + WIN[1]) / 2, 0, (WIN[2] + WIN[3]) / 2))
+    hit = Vector((DOOR_X - .28, W, 1.02))
+    light('Moon', 'SPOT', wc + (wc - hit) * 1.25, hit, 2100, (.55, .72, 1.0),
           spot_size=math.radians(34), spot_blend=.2, shadow_soft_size=.012)
     # weak sky glow from the window side, so shapes read on a phone
-    light('Sky', 'AREA', (-1.2, 1.5, 1.75), (.7, D, 1.2), 27, (.44, .58, 1.0), size=1.0)
-    light('Fill', 'AREA', (.3, .5, 2.2), (.1, D, 1.3), 10, (.46, .56, .95), size=1.6)
+    light('Sky', 'AREA', (2.2, .25, 1.75), (4.6, 1.7, 1.2), 27, (.44, .58, 1.0), size=1.0)
+    light('Fill', 'AREA', (.8, 1.0, 2.2), (4.4, 1.5, 1.2), 10, (.46, .56, .95), size=1.6)
     # hall light leaking under the door
-    light('Hall', 'AREA', (0, D - .06, .03), (0, D - 1.2, .0), 1.1, (1.0, .58, .25),
+    light('Hall', 'AREA', (DOOR_X, W - .06, .03), (DOOR_X, W - 1.2, 0), 1.1, (1.0, .58, .25),
           shape='RECTANGLE', size=.78, size_y=.03)
     w = bpy.data.worlds.new('Night')
     w.use_nodes = True
@@ -299,7 +334,7 @@ def camera():
     c.clip_start = .03
     o = bpy.data.objects.new('BedCam', c)
     o.location = CAM
-    o.rotation_euler = Euler((math.radians(90 + 4.5), math.radians(.8), math.radians(-4.2)))
+    o.rotation_euler = Euler((math.radians(90 + LOOK[1]), math.radians(.8), math.radians(-90 + LOOK[0])))
     bpy.context.scene.collection.objects.link(o)
     bpy.context.scene.camera = o
     return o
