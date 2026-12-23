@@ -203,6 +203,7 @@ def build(pose):
            [(.6, .56, .56)] + [(.82, .78, .78)] * 5, 0, 1.2)
     head(b, hp, hr, hf, hu)
     # ---- arms
+    b.hand_at = []                              # first vertex of each hand, for the sliding check
     report, b.caps = [], [('head', hp - hu * .05, hp + hu * .06, .075)]
     b.caps += [('body%d' % k, P[k], P[k + 1], .055) for k in range(NSEG)]
     for i, h in enumerate(pose['hands']):
@@ -212,7 +213,7 @@ def build(pose):
         at, n = np.asarray(h['at'], float), unit(np.asarray(h['nrm'], float))
         hf_ = ortho(np.asarray(h['fwd'], float), n)
         wr = at - hf_ * .012 + n * .040
-        el, reach = ik(sh, wr, h.get('pole', n * .75 + r * side * .55 - f * .15))
+        el, reach = ik(sh, wr, h.get('pole', unit(n + u) * .75 + r * side * .55 - f * .15))
         report.append(reach)
         b.caps += [('arm%d upper' % i, sh, el, .018), ('arm%d fore' % i, el, wr, .016), ('arm%d hand' % i, at + n * .02, at + n * .02 + hf_ * .19, .018)]
         d1, d2 = unit(el - sh), unit(wr - el)
@@ -228,6 +229,7 @@ def build(pose):
         rad = A(.034, .029, .0165, .027, .021, .026, .0125, .017) * k
         g = [(.8, .76, .76), (1, 1, 1), (.9, .86, .86), (.66, .56, .56), (.95, .92, .92), (1, 1, 1), (.85, .81, .81), (.76, .71, .71)]
         b.tube(c, fa, fb, rad, rad, 0, 6, g, 0, 2.2)
+        b.hand_at.append(len(b.v))
         hand(b, at, hf_, n, -side, h.get('curl', FLAT), h.get('spread', 1.0))
     return b, report
 
@@ -292,3 +294,20 @@ def path_pose(points, normals, s_head, footholds, look_at, bend=.10, reach=.10):
     hands = [footholds(i, cs(at(min(arc[-1], s_head - TORSO * PAIRS[i // 2] + fo))), unit(cs(at(s_head - TORSO * PAIRS[i // 2]), 1)),
                        (-1 if i % 2 == 0 else 1)) for i, fo in enumerate((.30, .12, -.06, .16, .10, -.14))]
     return dict(spine=P, ups=U, head_pos=hp, head_fwd=f, head_up=U[0], hands=hands)
+
+
+def update_object(o, pose):
+    """Re-pose the mesh for a new frame (topology never changes)."""
+    b, rep = build(pose)
+    o.data.vertices.foreach_set('co', np.asarray(b.v, np.float32).ravel())
+    o.data.update()
+    return b, rep
+
+
+def wall_report(b, room):
+    """Vertices that ended up inside a wall, the ceiling or the floor (the vent hole is allowed)."""
+    v, e = np.asarray(b.v), .008
+    x0, x1, z0, z1 = room.VENT
+    hole = (v[:, 0] > x0) & (v[:, 0] < x1) & (v[:, 2] > z0) & (v[:, 2] < z1)
+    d = np.max([v[:, 2] - room.H, -v[:, 2], -v[:, 0], v[:, 0] - room.L, -v[:, 1], np.where(hole, -1, v[:, 1] - room.W)], 0)
+    return int((d > e).sum()), float(d.max())
