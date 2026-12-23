@@ -30,8 +30,11 @@ moved. The viewer was asked to choose:
 ## Part 2 (in progress): "Don't let it know"
 
 Decided: follows **act like you're asleep**; as tense as possible; a strong hook; **no black screens**. The eyes only narrow,
-they never fully close, and the end question sits over the picture. Work files: `src/room2.py`, `src/eyes.py`, `out/part2/`.
-Timeline (sent to the user with the step 1 stills, waiting for the OK):
+they never fully close, and the end question sits over the picture. Work files: `src/room2.py`, `src/eyes.py`, `src/closehand.py`, `src/p2_step*.py`,
+`out/part2/`.
+Status: timeline and step 1 (room stills) approved. Step 2 (creature stills) sent, waiting for the OK. Next: step 3, movement test.
+
+Timeline (approved):
 
 | Time | What happens | Heard |
 |---|---|---|
