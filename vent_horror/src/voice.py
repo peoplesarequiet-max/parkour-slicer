@@ -21,7 +21,7 @@ LINES = {'1_vent': ("Something was in my vent.", 1.0),
          'p2_chose': ("You chose to act asleep.", 1.0),
          'p2_awake': ("Don't let it know you're awake.", .90),
          'p2_foot': ("It's at the foot of my bed.", 1.0),
-         'p2_check': ("It's checking if I'm asleep.", 1.0),
+         'p2_check': ("It's checking if you're asleep.", 1.0),
          'p2_scream': ("Scream, for help?", .70),                           # slow, or "scream" is heard as "screen"
          'p2_keep': ("Or, keep pretending?", 1.0)}
 
