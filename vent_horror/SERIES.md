@@ -1,0 +1,69 @@
+# Vent horror series: storyline and rules
+
+The memory of this series. Read it before working on any episode, and update it when an episode is finished.
+"Decided" means the user asked for it or approved it. "Open" means nobody has decided yet: ask, don't assume.
+
+## Where the story stands (end of part 1)
+
+It is 3:07 at night. The narrator is lying in bed, awake and silent. The thing from the vent has crawled out, crossed
+the ceiling, the wall and the floor, and slipped out of sight at the foot of the bed. One pale hand has come up and is
+gripping the mattress. The vent is an open black hole and its cover lies on the floor by the door. The narrator has not
+moved. The viewer was asked to choose:
+
+- **Jump out of bed and start running**, or
+- **Act like you're asleep**
+
+## Part 1 (finished, `out/final.mp4`, 37.5 s)
+
+| Time | What happens | Heard |
+|---|---|---|
+| 0-1.8 | Close-up of the vent, pale fingers push through the slats. Text: "Something was in my vent." Cut to black | Whisper: "Something was in my vent." |
+| 2-6 | View from the bed, dark still room | AC hum. "I woke up at three a.m. I think it's still in there." |
+| 6-13 | The vent shakes, dust falls | Metal banging, faint, then loud and close. The narrator goes quiet |
+| 13-14 | The cover breaks off and hits the floor | Crash |
+| 14-17 | Only the black hole | Total silence |
+| 17-20 | A head slides out upside down and turns to the viewer | Low drone |
+| 20-27.4 | It crawls over the ceiling, down the wall, over the floor, with 4 sudden freezes (0.35-0.8 s) | Fast hand taps |
+| 27.4-30 | Gone at the foot of the bed; one hand rises and grips the mattress | Total silence |
+| 30-37.5 | Black. "What would you do next?" and the two choices appear as they are spoken | Whisper, then the hum returns for the loop |
+
+## Decided: characters
+
+- **The creature.** Pale humanoid, long thin segmented torso, 6 long limbs ending in human-like hands, human-like head,
+  hollow dark eyes. Mostly in shadow, never fully lit. It has no name.
+- **How it moves.** Like a centipede: limbs move in a wave from front to back, the body bends side to side, planted hands
+  never slide. Fast bursts, then sudden random freezes of 0.3-1 s, and in a freeze only the head turns to the camera.
+- **The narrator.** The person in the bed, never seen. A basic, genuine whisper in the first person and short sentences.
+  Speaks at the start to explain what is happening, stays silent once the creature is moving, and comes back at the end.
+
+## Decided: look and sound
+
+- PS1 horror, vertical 1080x1920, 30 fps, Blender (Eevee) driven by Python.
+- One small bedroom at night, built to the user's floor plan: bed, side table, door with the vent above it, dresser with TV
+  and a clock at 3:07, chair with clothes, poster, rug. Keep the layout and the models.
+- The camera is the narrator lying still in bed. In part 1 it only breathes and turns the head slowly; no zooms.
+- Sound is generated in Python: AC hum, metal banging, crash, hand taps, one low drone. No music. Real silence before the scares.
+- Text is short, large, centred and clear of the app buttons at the bottom and right.
+- Each short opens with a hook, ends on a question to the viewer and loops cleanly into its start.
+
+## Open
+
+- **Which choice part 2 follows.** Suggested, not confirmed: let the comments decide.
+- The name of the series and of the creature, where it came from, how many parts there are.
+- If the narrator runs, the camera has to leave the bed for the first time, and any space behind the door must be built.
+- If the narrator pretends to sleep, it can stay in this room and use darkness, breathing and sound.
+
+## How the user likes to work
+
+- In steps, showing each one and waiting for an OK: still of the room, still of the creature, short motion test, low-res
+  preview of the whole video, narration, final render.
+- A notification whenever a long step or render is done.
+- Check every render for clipping, sliding hands and shots too dark to read on a phone.
+
+## Making the next part
+
+- Reuse `src/`: `room.py`, `creature.py`, `crawl.py` (movement), `film.py` (timeline), `sound.py`, `voice.py`, `finish.py`.
+  Commands are in `README.md`. Copy `film.py` for a new part so part 1 can still be rebuilt.
+- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes.
+- Nobody can hear the sound in a cloud session: check levels, true silence and the words with a speech recogniser, and ask
+  the user to listen.
