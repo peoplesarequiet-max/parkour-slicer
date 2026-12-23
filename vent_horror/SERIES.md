@@ -27,6 +27,27 @@ moved. The viewer was asked to choose:
 | 27.4-30 | Gone at the foot of the bed; one hand rises and grips the mattress | Total silence |
 | 30-37.5 | Black. "What would you do next?" and the two choices appear as they are spoken | Whisper, then the hum returns for the loop |
 
+## Part 2 (in progress): "Don't let it know"
+
+Decided: follows **act like you're asleep**; as tense as possible; a strong hook; **no black screens**. The eyes only narrow,
+they never fully close, and the end question sits over the picture. Work files: `src/room2.py`, `src/eyes.py`, `out/part2/`.
+Timeline (sent to the user with the step 1 stills, waiting for the OK):
+
+| Time | What happens | Heard |
+|---|---|---|
+| 0-2.5 | Head on the pillow. A pale hand is already there, inches away, tapping one finger at a time. Text: "Don't let it know you're awake." Straight cut | Whisper: the same line |
+| 2.5-6.5 | View from the bed through half-closed eyes. The hand from part 1 grips the mattress, then slides out of sight | "It's at the foot of my bed. It's checking if I'm asleep." |
+| 6.5-11 | Hand after hand comes over the foot of the bed. The head rises last and turns to the viewer | Creaking bed. The narrator goes quiet |
+| 11-13 | It freezes and stares. The eyes narrow to a slit | The breathing stops |
+| 13-14 | It shoots out of view to the right | Taps racing up the wall |
+| 14-17 | The room is empty | Total silence |
+| 17-18.5 | Dust falls past the face from above | Hum creeps back |
+| 18.5-21 | Slow look up: it is flat on the ceiling, in the striped light. Only its head turns | Low drone |
+| 21-26 | It comes down the wall beside the pillow in 3 bursts, each freeze closer | Fast hand taps |
+| 26-29 | Its face slides in upside down, inches away, half in shadow, and tilts | Total silence |
+| 29-31 | Its hand comes down on the pillow. One finger taps | One tap |
+| 31-38 | The face keeps staring. "What would you do next?" "Scream for help" or "Keep pretending". Cuts to the tapping hand of the hook | Whisper |
+
 ## Decided: characters
 
 - **The creature.** Pale humanoid, long thin segmented torso, 6 long limbs ending in human-like hands, human-like head,
@@ -48,10 +69,9 @@ moved. The viewer was asked to choose:
 
 ## Open
 
-- **Which choice part 2 follows.** Suggested, not confirmed: let the comments decide.
+- What happens after part 2.
 - The name of the series and of the creature, where it came from, how many parts there are.
-- If the narrator runs, the camera has to leave the bed for the first time, and any space behind the door must be built.
-- If the narrator pretends to sleep, it can stay in this room and use darkness, breathing and sound.
+- If the narrator ever runs, the camera leaves the bed for the first time, and any space behind the door must be built.
 
 ## How the user likes to work
 
