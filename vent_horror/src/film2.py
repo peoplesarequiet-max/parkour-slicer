@@ -11,6 +11,7 @@ import numpy as np
 from mathutils import Vector
 from scipy.interpolate import CubicSpline
 import closehand, creature, ps1, room, room2
+import film as part1
 import p2_step2_creature as still
 from crawl import AIR, Crawl, ease, rot
 from creature import NSEG, PAIRS, TORSO, ortho, unit
@@ -19,6 +20,13 @@ FPS, LEN = 30, 38.0
 A, W, H, CAM = still.A, room.W, room.H, np.array(room.CAM)
 UP, DN, SEG = still.UP, still.DN, TORSO / NSEG
 HOOK_END, STARE, SHOOT, EMPTY, LOOKUP, SLIDE = 2.5, 11.0, 13.0, 14.0, 18.5, 26.2
+AWAY, PILLOW, BACK = 25.23, 29.07, 31.04                                      # looks away | glances at the pillow | back to the face
+SILENT = [(14.0, 17.0), (26.0, 29.80)]
+# quick fades through black at the scene changes: (starts to fade, black, still black, picture is back). The hook opens on the picture.
+FADES = [(2.28, 2.46, 2.56, 2.86), (18.28, 18.46, 18.58, 18.92), (25.02, 25.18, 25.30, 25.62), (28.86, 29.03, 29.11, 29.36), (30.84, 31.00, 31.08, 31.32), (37.70, 37.95, 39, 40)]
+# (from, to, lines, centre height, size of one letter pixel at 1080 wide)
+TEXTS = [(0, 2.5, "Don't let|it know|you're|awake.", .215, 13), (31.35, LEN, 'What would|you do|next?', .185, 13),
+         (33.30, LEN, 'Scream|for help', .600, 9), (35.35, LEN, 'or', .678, 9), (35.50, LEN, 'Keep|pretending', .755, 9)]
 FLAT5 = np.array([creature.FLAT] * 5, float)
 
 
@@ -37,28 +45,41 @@ def keys(t, table):
 
 
 # ---------------------------------------------------------------- camera and eyes: breathing and slow head turns only
-GAZE = [(2.5, 12, -8), (5.2, 12, -8), (7.4, 4, -7), (9.6, 2, -5), (17.2, 2, -5), (17.3, 2, -5), (20.4, 4, 57), (21.2, 4, 57), (22.5, -13, 51),
-        (23.5, -20, 43), (24.8, -23, 33), (25.1, -23, 33), (26.4, 6, 0), (26.7, 6, 0), (28.2, -5, 5)]
+GAZES = [(HOOK_END, [(2.5, 12, -8), (5.2, 12, -8), (7.4, 4, -7), (9.6, 2, -5)]),                                      # one list per scene, joined by the fades
+         (LOOKUP, [(18.5, 4, 38), (20.4, 4, 57), (21.2, 4, 57), (22.5, -13, 51), (23.5, -20, 43), (24.8, -23, 33)]),
+         (AWAY, [(26.7, 6, 0), (28.2, -5, 5)]), (BACK, [(31.0, -5, 2), (38.0, -4, 1)])]
 OPEN = [(2.5, .76), (5.0, .82), (11.0, .82), (12.2, .72), (13.0, .70), (14.2, .82), (24.9, .84), (25.7, .76), (26.5, .76), (27.8, .86)]    # no black screens: never under .70
-LOOK = [(2.5, 1.12, .40), (11.0, 1.12, .40), (12.2, 1.34, .34), (14.0, 1.34, .34), (15.5, 1.12, .40), (18.5, 1.12, .40), (20.4, .92, .60), (21.3, .92, .60), (22.6, 1.22, .48), (25.0, 1.22, .48), (25.9, 1.45, .34), (27.0, 1.45, .34), (27.9, 1.0, .60)]                    # exposure, darker edges
+LOOK = [(2.5, 1.12, .40), (11.0, 1.12, .40), (12.2, 1.34, .34), (14.0, 1.34, .34), (15.5, 1.12, .40), (18.5, 1.12, .40), (20.4, .92, .60), (21.3, .92, .60), (22.6, 1.22, .48), (25.0, 1.22, .48), (25.9, 1.45, .34), (27.0, 1.45, .34), (27.9, 1.0, .60), (31.0, 1.0, .60), (33.0, 1.08, .55)]                    # exposure, darker edges
+
+
+def pillow_view(t):
+    return t < HOOK_END or PILLOW <= t < BACK
+
+
+def fade(t):
+    """1 = picture, 0 = black."""
+    for a, b, c, d in FADES:
+        if a <= t <= d:
+            return 1 - ease((t - a) / (b - a)) if t < b else (0.0 if t < c else ease((t - c) / (d - c)))
+    return 1.0
 
 
 def camera(t):
     """-> position, yaw, pitch"""
     hold = 1 - .85 * k_(t, 10.9, 11.4) + .85 * k_(t, 14.4, 16) - .8 * k_(t, 25.9, 26.4)          # the breath is held while it looks
     br = math.sin(2 * math.pi * .27 * t) * hold
-    if t < HOOK_END:
+    if pillow_view(t):
         return A(.33, .30, 1.03 + .003 * br), 72 + .2 * math.sin(t * 1.3), -8 + .25 * br
-    yaw, pitch = keys(t, GAZE)
+    yaw, pitch = keys(t, [g for a, g in GAZES if t >= a][-1])
     return CAM + (0, 0, .005 * br), yaw + .12 * math.sin(t * 1.1) * hold, pitch + .26 * br
 
 
 def eyes_open(t):
-    return .88 if t < HOOK_END else float(keys(t, OPEN)[0])
+    return .88 if pillow_view(t) else float(keys(t, OPEN)[0])
 
 
 def grade(t):
-    return (.92, .60) if t < HOOK_END else tuple(keys(t, LOOK))
+    return (.92, .60) if pillow_view(t) else tuple(keys(t, LOOK))
 
 
 WALL_RIM = ((.24, 1.20, 1.30), (1.05, .20, 1.80), 6.5, .20)
@@ -66,7 +87,7 @@ WALL_RIM = ((.24, 1.20, 1.30), (1.05, .20, 1.80), 6.5, .20)
 
 def rim(t):
     """The one weak light that only touches the creature: position, target, energy, size."""
-    if t < HOOK_END:
+    if pillow_view(t):
         return still.RIM['hand']
     if t < 16:
         return still.RIM['foot']
@@ -75,6 +96,7 @@ def rim(t):
 
 
 # ---------------------------------------------------------------- 1. the hook: fingers tap one at a time
+LAND, LAST_TAP = (29.86, 29.98, 30.05, 30.11, 30.16), (30.56, 0)                # the hand comes back: heel and fingers touch down, then one tap
 TAPS = [(.40, 0), (.74, 1), (1.02, 2), (1.24, 3), (2.02, 0)]                 # (contact, finger)
 _rest = {}
 
@@ -83,11 +105,45 @@ def hook_hand(t):
     if not _rest:
         _rest.update(still.tapping(0.0))
     h, up = dict(_rest), np.zeros(5)
-    for tc, f in TAPS:
+    for tc, f in TAPS + [LAST_TAP]:
         rise = 1.0 if tc == TAPS[0][0] else k_(t, tc - .30, tc - .09)       # the first finger is already raised on frame one
         up[f] = max(up[f], rise * (1 - ease((t - tc + .06) / .06)))
     h['curl'] = _rest['curl'] + up[:, None] * np.array((40, 6, 14))
+    if t > PILLOW:                                                          # the second visit: it comes down slowly, finger by finger
+        e = 1 - k_(t, 29.0, LAND[0])
+        d = A(.17, .05, .21) * e
+        h['at'], h['elbow'] = h['at'] + d, h['elbow'] + d * 1.25
+        g = np.array([k_(t, a - .22, a) for a in LAND[1:] + (LAND[1],)])[:, None]
+        h['curl'] = h['curl'] * g + np.array([(30, 0, -12)] * 4 + [(12, 4, -8)], float) * (1 - g)
     return h
+
+
+def grip_hand(t):
+    """The hand part 1 ended on: grips the mattress, flexes once, then lets go and slides out of sight."""
+    flex = .10 * (k_(t, 3.6, 3.75) - k_(t, 3.95, 4.3))
+    return part1.hand_builder(part1.bed_hand(29.95 - flex - 1.95 * ease((t - 4.85) / 1.25)), True)
+
+
+# ---------------------------------------------------------------- dust shaken off the ceiling, falling past the face
+def _dust():
+    r, out = np.random.default_rng(9), []
+    for t0, n in ((16.99, 34), (17.30, 14), (17.62, 26), (18.0, 16)):
+        for _ in range(n):
+            x = r.uniform(.72, 1.75)
+            out.append((t0 + r.uniform(0, .22), A(x, .53 + r.uniform(-.34, .36) * (x - .42), 1.03 + (x - .42) * .50), r.uniform(.55, 1.15), r.uniform(.0022, .0050) * (.6 + .5 * x), r.uniform(0, 6)))
+    return out
+
+
+DUST = _dust()
+
+
+def dust(t):
+    P, Z = np.zeros((len(DUST), 3)) - 5, np.zeros(len(DUST))
+    for i, (t0, p, v, size, ph) in enumerate(DUST):
+        a = t - t0
+        if 0 <= a < 1.6 and t < 18.6:
+            P[i], Z[i] = p + A(.012 * math.sin(a * 3 + ph), .014 * math.cos(a * 2.6 + ph), -v * a), size
+    return P, Z
 
 
 # ---------------------------------------------------------------- hands that are planted, then swing to the next hold
@@ -327,7 +383,8 @@ def wall_pose(t, eye):
         hp = hp * (1 - e) + FACE_AT * e + A(.04, -.05, 0) * math.sin(math.pi * e)
         look = unit(np.asarray(eye, float) - hp)
         hf = unit(hf * (1 - e) + look * e)
-        a = math.radians(24) * k_(t, 28.0, 28.7)                            # the slow tilt
+        a = math.radians(24 * k_(t, 28.0, 28.7) - 40 * k_(t, 31.9, 35.6))    # the slow tilt, and at the end the other way
+        hp = hp + A(-.045, .002, -.012) * k_(t, 34.5, 37.6)                 # closer
         hu = ortho(hu * (1 - e) + A(.10, -.20, -1) * e, hf)
         hu = rot(hu, hf, a)
     return dict(spine=P, ups=U, head_pos=hp, head_fwd=hf, head_up=hu, hands=hands), planted
@@ -335,7 +392,9 @@ def wall_pose(t, eye):
 
 def thing(t, eye):
     """(pose, which hands are planted) or None when it is not in the room to be seen."""
-    if HOOK_END <= t < SHOOT:
+    if pillow_view(t):
+        return None
+    if t < SHOOT:
         return foot_pose(t, eye)
     if SHOOT <= t < 13.92:
         return shoot_pose(t, eye)
@@ -392,16 +451,16 @@ def check(t0, t1):
 
 
 # ---------------------------------------------------------------- render
-def hand_object(b):
-    me = bpy.data.meshes.new('Hand')
+def hand_object(b, name='Hand', mat=None):
+    me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(p) for p in b.v], [], b.f)
     me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(b.uv, np.float32).ravel())
     c = np.ones((len(b.v), 4), np.float32)
     c[:, :3] = b.c
     me.color_attributes.new('shade', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', c.ravel())
-    me.materials.append(ps1.material('skin', ps1.image('skin', creature.T.skin()), (.53, .56, .58)))
-    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
-    o = bpy.data.objects.new('Hand', me)
+    me.materials.append(mat or ps1.material('skin', ps1.image('skin', creature.T.skin()), (.53, .56, .58)))
+    me.polygons.foreach_set('use_smooth', [mat is None] * len(me.polygons))
+    o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
     return o
 
@@ -414,20 +473,36 @@ def render(raw, samples, height, frames):
     hand = hand_object(closehand.build(hook_hand(0)))
     for o in (body, hand):
         still.shade_it(o, 'foot')
+    grip = hand_object(grip_hand(3), 'Grip', ps1.material('pale', ps1.image('pale', creature.T.skin()), (.92, .90, .87)))
+    d = creature.Builder()
+    d.v, d.f = [np.zeros(3)] * (4 * len(DUST)), [(4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3) for i in range(len(DUST))]
+    d.uv, d.c = [(0, 0)] * len(d.v), [(1, 1, 1)] * len(d.v)
+    motes = hand_object(d, 'Dust', ps1.material('dust', color=(.115, .12, .135), emit=1.0))
+    motes.visible_shadow = False
     light = bpy.data.objects['Rim']
+
+    def move(o, v):
+        o.data.vertices.foreach_set('co', np.asarray(v, np.float32).ravel())
+        o.data.update()
     ps1.add_snap(bpy.data.node_groups['PS1_Snap'])
     for f in frames:
         t = f / FPS
         loc, yaw, pitch = camera(t)
         room2.aim(cam, yaw, pitch, loc=loc)
-        hand.hide_render = t >= HOOK_END
-        r = None if t < HOOK_END else thing(t, loc)
-        body.hide_render = r is None
+        r = thing(t, loc)
+        hand.hide_render, body.hide_render, grip.hide_render = not pillow_view(t), r is None, not HOOK_END <= t < 6.15
         if r:
             creature.update_object(body, r[0])
-        else:
-            hand.data.vertices.foreach_set('co', np.asarray(closehand.build(hook_hand(t)).v, np.float32).ravel())
-            hand.data.update()
+        if pillow_view(t):
+            move(hand, closehand.build(hook_hand(t)).v)
+        if not grip.hide_render:
+            move(grip, grip_hand(t).v)
+        P, Z = dust(t)
+        motes.hide_render = not Z.any()
+        if Z.any():                                                         # little squares that face the camera
+            m = np.array(cam.rotation_euler.to_matrix())
+            q = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) / 2
+            move(motes, (P[:, None] + Z[:, None, None] * (q[:, :1] * m[:, 0] + q[:, 1:] * m[:, 1])[None]).reshape(-1, 3))
         at, to, light.data.energy, light.data.size = rim(t)
         light.location, light.rotation_euler = at, (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
         s.render.filepath = os.path.join(raw, 'f%04d.png' % f)
