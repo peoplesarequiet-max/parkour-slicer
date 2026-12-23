@@ -17,6 +17,7 @@ from crawl import AIR, Crawl, ease, rot
 from creature import NSEG, PAIRS, TORSO, ortho, unit
 
 FPS, LEN = 30, 38.0
+START = -2.0                                                                 # the film opens here: "You chose to act asleep." was added in front, all other times stayed
 A, W, H, CAM = still.A, room.W, room.H, np.array(room.CAM)
 UP, DN, SEG = still.UP, still.DN, TORSO / NSEG
 HOOK_END, STARE, SHOOT, EMPTY, LOOKUP, SLIDE = 2.5, 11.0, 13.0, 14.0, 18.5, 26.2
@@ -24,9 +25,11 @@ AWAY, PILLOW, BACK = 25.23, 29.07, 31.04                                      # 
 SILENT = [(14.0, 17.0), (26.0, 29.80)]
 # quick fades through black at the scene changes: (starts to fade, black, still black, picture is back). The hook opens on the picture.
 FADES = [(2.28, 2.46, 2.56, 2.86), (18.28, 18.46, 18.58, 18.92), (25.02, 25.18, 25.30, 25.62), (28.86, 29.03, 29.11, 29.36), (30.84, 31.00, 31.08, 31.32), (37.70, 37.95, 39, 40)]
+# whispered narration (voice/NAME.wav): silent from the first hand on the bed until the question
+SAY = [('p2_chose', START + .08), ('p2_awake', .10), ('p2_foot', 2.74), ('p2_check', 4.70), ('4_next', 31.40), ('p2_scream', 33.40), ('p2_keep', 35.62)]
 # (from, to, lines, centre height, size of one letter pixel at 1080 wide)
-TEXTS = [(0, 2.5, "Don't let|it know|you're|awake.", .215, 13), (31.35, LEN, 'What would|you do|next?', .185, 13),
-         (33.30, LEN, 'Scream|for help', .600, 9), (35.35, LEN, 'or', .678, 9), (35.50, LEN, 'Keep|pretending', .755, 9)]
+TEXTS = [(START, 0, 'You chose|to act|asleep.', .185, 13), (0, 2.5, "Don't let|it know|you're|awake.", .215, 13), (31.40, LEN, 'What would|you do|next?', .185, 13),
+         (33.42, LEN, 'Scream|for help', .600, 9), (35.64, LEN, 'or', .678, 9), (35.92, LEN, 'Keep|pretending', .755, 9)]
 FLAT5 = np.array([creature.FLAT] * 5, float)
 
 
@@ -110,7 +113,7 @@ def rim(t):
 
 # ---------------------------------------------------------------- 1. the hook: fingers tap one at a time
 LAND, LAST_TAP = (29.86, 29.98, 30.05, 30.11, 30.16), (30.56, 0)                # the hand comes back: heel and fingers touch down, then one tap
-TAPS = [(.40, 0), (.74, 1), (1.02, 2), (1.24, 3), (2.02, 0)]                 # (contact, finger)
+TAPS = [(-1.58, 0), (-1.16, 1), (-.80, 2), (-.50, 3), (.40, 0), (.74, 1), (1.02, 2), (1.24, 3), (2.02, 0)]                 # (contact, finger)
 _rest = {}
 
 

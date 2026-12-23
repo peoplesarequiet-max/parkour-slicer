@@ -16,7 +16,14 @@ LINES = {'1_vent': ("Something was in my vent.", 1.0),
          '3_still': ("I think it's still in there.", .92),
          '4_next': ("What would you do next?", .92),
          '5_run': ("Jump out of bed, and start running?", 1.1),
-         '6_sleep': ("Or act like you're asleep?", .80)}
+         '6_sleep': ("Or act like you're asleep?", .80),
+         # part 2 (its question is '4_next', the same recording: the line that marks the series)
+         'p2_chose': ("You chose to act asleep.", 1.0),
+         'p2_awake': ("Don't let it know you're awake.", .90),
+         'p2_foot': ("It's at the foot of my bed.", 1.0),
+         'p2_check': ("It's checking if I'm asleep.", 1.0),
+         'p2_scream': ("Scream, for help?", .70),                           # slow, or "scream" is heard as "screen"
+         'p2_keep': ("Or, keep pretending?", 1.0)}
 
 
 def speak(session, tok, voice, text, speed):
@@ -92,6 +99,8 @@ if __name__ == '__main__':
     v = np.fromfile(voice, '<f4').reshape(-1, 1, 256)
     os.makedirs(out, exist_ok=True)
     for name, (text, speed) in LINES.items():
+        if os.path.exists(os.path.join(out, name + '.wav')):                # delete a WAV to record that line again
+            continue
         raw = speak(s, tok, v, text, speed)
         y = polish(whisper(raw))
         save(os.path.join(out, name + '.wav'), y)

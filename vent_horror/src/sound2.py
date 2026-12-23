@@ -1,18 +1,28 @@
 """Part 2: everything you hear, synthesised and timed by film2.py -> 48 kHz stereo WAV. No music.   sound2.py OUT.wav
 
 Finger taps, the narrator's breath, creaking bed, hands on mattress, floor, wall and ceiling, dust, AC hum, one low drone.
-Digital silence in film2.SILENT. The whisper is added in step 5 (film2.SAY, if it exists)."""
+The whispered lines (film2.SAY) come from voice/, made by voice.py. Digital silence in film2.SILENT."""
 import os, sys, wave
+from types import SimpleNamespace
 import numpy as np
 from scipy.signal import resample_poly
 import film2 as film
 import sound as s1
-from sound import SR, add, env, filt, loop_noise, modes, verb
+from sound import SR, env, filt, loop_noise, modes, verb
 
-N = s1.N = int(film.LEN * SR)
-T = s1.T = np.arange(N) / SR
+OFF = -film.START                                                           # the film opens before time 0
+N = s1.N = int((film.LEN + OFF) * SR)
+T = s1.T = np.arange(N) / SR - OFF
 R = s1.R = np.random.default_rng(22)
 CAM = film.CAM
+
+
+def add(mix, t, y, gain=1.0, pan=0.0):
+    s1.add(mix, t + OFF, y, gain, pan)
+
+
+def at(t):
+    return int((t + OFF) * SR)
 
 
 def pat(size=1.0, cloth=1.0, nail=0.0):
@@ -86,17 +96,17 @@ def events():
 
 
 def build():
-    L, mix = film.LEN, np.zeros((N, 2))
+    L, whole, mix = film.LEN, film.LEN + OFF, np.zeros((N, 2))
     # ---- AC hum: whole cycles in the film, so it runs straight through the loop. It thins out while the thing stares.
     hum = sum(a * np.sin(2 * np.pi * f * T + p) for f, a, p in ((60, .55, 0), (120, 1, 1), (180, .35, 2), (240, .5, .5), (360, .22, 3), (480, .10, 1)))
-    hum *= 1 + .10 * np.sin(2 * np.pi * 6 / L * T) + .05 * np.sin(2 * np.pi * 37 / L * T)
+    hum *= 1 + .10 * np.sin(2 * np.pi * 6 / whole * T) + .05 * np.sin(2 * np.pi * 37 / whole * T)
     h = env([(0, 1), (10.6, 1), (11.5, .42), (13.0, .42), (13.9, .30), (14, 0), (17.0, 0), (18.4, .8), (20.5, .55), (25.0, .5), (25.9, .35), (26, 0), (31.0, 0), (33.5, .7), (L, 1)])
     for c in (0, 1):
         mix[:, c] += (hum * .022 + loop_noise(160, 900) * .013) * h
     # ---- one low drone
     dr = np.zeros(N)
     for f, a in ((41, 1), (43.5, .8), (82, .8), (87, .6), (123.03, .5), (164, .35), (174, .34), (246.06, .34), (261, .30), (328, .24), (348.03, .20), (492, .09)):
-        dr += a * np.sin(2 * np.pi * round(f * L) / L * T + 1.7 * np.sin(2 * np.pi * 5 / L * T))
+        dr += a * np.sin(2 * np.pi * round(f * whole) / whole * T + 1.7 * np.sin(2 * np.pi * 5 / whole * T))
     mix += (dr * .055 * env([(0, .5), (2.0, .95), (2.46, .9), (2.62, 0), (9.0, 0), (10.8, .22), (12.9, .42), (13.0, 0), (18.4, 0), (19.6, .55), (21.0, .7), (24.0, .95), (25.9, 1),
                              (26, 0), (31.0, 0), (31.8, .40), (36.5, .75), (L, .5)]))[:, None]
     # ---- the narrator breathing through the nose, in step with the camera; it stops when the thing looks
@@ -106,11 +116,13 @@ def build():
     shaky = 1 + .35 * np.sin(2 * np.pi * 7.3 * T) * env([(0, .4), (18, .4), (18.5, 1), (L, 1)])
     for lo, hi, w in ((900, 2600, np.clip(c, 0, 1) ** 1.3), (450, 1500, .85 * np.clip(-c, 0, 1) ** 1.1)):
         br += loop_noise(lo, hi) * w
-    mix += (br * g * shaky * .020)[:, None]
+    s1.film = SimpleNamespace(HERE=film.HERE, SAY=[(n, t + OFF) for n, t in film.SAY])
+    voice, duck = s1.narration()
+    mix += (br * g * shaky * .020 * (1 - np.clip(duck * 1.3, 0, 1)))[:, None]                    # nobody breathes and whispers at once
     # ---- the hook, and the same finger again at the end
     close = np.zeros((N, 2))
     for i, (t, f) in enumerate(film.TAPS):
-        add(close, t - .004, pat(1 + .10 * f, .8, .55), (.80, .62, .60, .56, 1.0)[i], .10 - .12 * f)
+        add(close, t - .004, pat(1 + .10 * f, .8, .55), (.80, .62, .60, .56, .80, .62, .60, .56, 1.0)[i], .10 - .12 * f)
     # ---- the hand from part 1 lets go
     add(mix, 3.60, creak(.30, 26, 34), .10, -.1)
     add(mix, 4.85, rub(1.15, 500, 3000, 13), .055, -.12)
@@ -138,20 +150,17 @@ def build():
     mix *= .78 / np.abs(mix).max()
     gate = np.ones(N)
     for a, b in film.SILENT:
-        gate[int(a * SR):int(b * SR)] = 0
+        gate[at(a):at(b)] = 0
         k = int(.018 * SR)
-        gate[int(a * SR) - k:int(a * SR)] *= np.linspace(1, 0, k)
+        gate[at(a) - k:at(a)] *= np.linspace(1, 0, k)
     mix *= gate[:, None]
     # ---- in the silence: heel and fingers settle on the pillow, then one tap. Nothing else.
     last = np.zeros((N, 2))
     for i, t in enumerate(film.LAND):
         add(last, t, pat(1.5 if i == 0 else 1.1, 1.2, 0 if i == 0 else .15), .20 if i == 0 else .11, .15 - .08 * i)
-    add(last, film.LAST_TAP[0] - .004, pat(1.0, .8, .6), .62, .1)
+    add(last, film.LAST_TAP[0] - .004, pat(1.0, .8, .6), .57, .1)
     mix += last + verb(last, .22, 300, 4000, 8) * .10
-    if hasattr(film, 'SAY'):
-        s1.film = film
-        v, duck = s1.narration()
-        mix = mix * (1 - .62 * duck)[:, None] + v[:, None]
+    mix = mix * (1 - .62 * duck)[:, None] + voice[:, None]
     return np.clip(mix, -.84, .84)
 
 
@@ -162,11 +171,11 @@ def write(path):
         w.writeframes((x * 32767).astype('<i2').tobytes())
     m = x.mean(1)
     phone = filt(m, 'highpass', 350)                                        # roughly what a phone speaker leaves over
-    db = lambda y, a, b: 20 * np.log10(np.sqrt((y[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)
-    for n, a, b in (('hook', 0, 2.3), ('breath+hum', 2.9, 4.8), ('hand slides', 4.9, 6), ('climb', 6.6, 9.8), ('head rises', 9.9, 10.9), ('stare', 11.2, 12.9), ('bolts', 13, 13.95),
+    db = lambda y, a, b: 20 * np.log10(np.sqrt((y[at(a):at(b)] ** 2).mean()) + 1e-9)
+    for n, a, b in (('you chose', film.START, 0), ('hook', 0, 2.3), ('breath+hum', 2.9, 4.8), ('hand slides', 4.9, 6), ('climb', 6.6, 9.8), ('head rises', 9.9, 10.9), ('stare', 11.2, 12.9), ('bolts', 13, 13.95),
                     ('SILENCE', 14, 17), ('dust', 17, 18.4), ('look up', 18.6, 21), ('wall', 21.1, 24), ('last freeze', 24, 25.8), ('SILENCE 2', 26, 29.8), ('hand lands', 29.82, 30.3),
                     ('one tap', 30.5, 30.8), ('question', 31.3, 37.9)):
-        print('%-12s %6.1f dB | on a phone %6.1f dB | peak %.2f' % (n, db(m, a, b), db(phone, a, b), np.abs(x[int(a * SR):int(b * SR)]).max()))
+        print('%-12s %6.1f dB | on a phone %6.1f dB | peak %.2f' % (n, db(m, a, b), db(phone, a, b), np.abs(x[at(a):at(b)]).max()))
     print('loop jump %.4f | clipped samples %d | hands heard: %d' % (np.abs(x[0] - x[-1]).max(), (np.abs(x) >= .8399).sum(), len(events())))
 
 

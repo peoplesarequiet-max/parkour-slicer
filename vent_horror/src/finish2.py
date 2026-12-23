@@ -30,14 +30,15 @@ def one(job):
 
 
 def main(raw, wav, out, width):
-    have, jobs, last = {int(n[1:5]) for n in os.listdir(raw) if n.endswith('.png')}, [], 0
-    for f in range(int(film2.LEN * film2.FPS)):
+    have, jobs, last = {int(n[1:5]) for n in os.listdir(raw) if n.endswith('.png')}, [], round(film2.START * film2.FPS)
+    first = round(film2.START * film2.FPS)                                  # frames before time 0 have negative numbers: f-060.png
+    for f in range(first, round(film2.LEN * film2.FPS)):
         last = f if f in have else last
         jobs.append((raw, f, last, width))
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (width, width * 16 // 9), '-r', '30', '-i', '-',
                           '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium' if width > 600 else 'veryfast', '-crf', '17',
                           '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-                          '-c:a', 'aac', '-b:a', '256k', '-t', str(film2.LEN), '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+                          '-c:a', 'aac', '-b:a', '256k', '-t', str(film2.LEN - film2.START), '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     dark = []
     with Pool(3) as pool:
         for im in pool.imap(one, jobs, 6):
@@ -46,7 +47,7 @@ def main(raw, wav, out, width):
             p.stdin.write(im.tobytes())
     p.stdin.close()
     assert p.wait() == 0
-    d, k = np.array(dark), np.array([film2.fade(f / 30) for f in range(len(dark))])
+    d, k = np.array(dark), np.array([film2.fade(f / 30 + film2.START) for f in range(len(dark))])
     i, j = np.where(k == 1, d[:, 0], 999).argmin(), np.where(k == 1, d[:, 1], 0).argmax()
     print('%d frames | outside the fades: darkest %.1f at %.2f s, most black %.0f%% at %.2f s | fades: %.2f s under half brightness in total, longest %.2f s'
           % (len(d), d[i, 0], i / 30, 100 * d[j, 1], j / 30, (k < .5).sum() / 30, max(len(r) for r in ''.join('x' if q < .5 else ' ' for q in k).split()) / 30))

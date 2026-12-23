@@ -34,14 +34,19 @@ Decided: follows **act like you're asleep**; as tense as possible; a strong hook
 they never fully close (`OPEN` in `film2.py` stays at .70 or more, lower blacks out too much), and the end question sits over the picture. Work files: `src/room2.py`, `src/eyes.py`, `src/closehand.py`, `src/p2_step*.py`,
 `out/part2/`.
 Status: timeline, step 1 (room stills) and step 2 (creature stills) approved. Step 3 (movement test) approved. Step 4 (`out/part2/step4_preview.mp4`,
-whole short with sound, no whisper yet) sent, waiting for the OK. Next: step 5, whispered narration. Timing, movement and fades: `src/film2.py`;
+whole short with sound, no whisper yet) approved. Step 5 (`out/part2/step5_narration.mp4`, whispered narration) sent, waiting for the OK.
+Next: step 6, the final 1080x1920 render. Timing, movement and fades: `src/film2.py`;
 sound: `src/sound2.py`; text and encoding: `src/finish2.py`.
+
+It opens with "You chose to act asleep." (the user's idea) so viewers know there is a first part. That line was added in front of time 0
+(`START` in `film2.py`), so the finished file is 40 s long and everything in the table is heard 2 s later in it.
 
 Timeline (approved):
 
 | Time | What happens | Heard |
 |---|---|---|
-| 0-2.5 | Head on the pillow. A pale hand is already there, inches away, tapping one finger at a time. Text: "Don't let it know you're awake." Straight cut | Whisper: the same line |
+| -2-0 | Head on the pillow. A pale hand is already there, inches away, tapping one finger at a time. Text: "You chose to act asleep." | Whisper: the same line |
+| 0-2.5 | The same view, the tapping goes on. Text: "Don't let it know you're awake." | Whisper: the same line |
 | 2.5-6.5 | View from the bed through half-closed eyes. The hand from part 1 grips the mattress, then slides out of sight | "It's at the foot of my bed. It's checking if I'm asleep." |
 | 6.5-11 | Hand after hand comes over the foot of the bed. The head rises last and turns to the viewer | Creaking bed. The narrator goes quiet |
 | 11-13 | It freezes and stares. The eyes narrow to a slit | The breathing stops |
