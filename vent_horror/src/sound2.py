@@ -125,7 +125,7 @@ def build():
         add(heavy, t, creak(d, a, b), g_, .05)
     for t in (10.02, 10.21, 10.33, 10.55, 10.70, 10.79):                    # the neck, as the head comes up and turns
         add(heavy, t, crack(), .17, .05)
-    for t in (19.42, 19.61, 19.93, 20.12, 21.95, 22.10, 23.10, 24.05, 24.22, 24.41):
+    for t in (19.55, 19.72, 19.98, 20.17, 21.95, 22.10, 23.10, 24.05, 24.22, 24.41):
         add(heavy, t, crack(), .12 if t < 21 else .17, .2)
     add(heavy, 13.0, rub(.8, 300, 2600, 21), .10, .35)
     # ---- dust: grains ticking down on blanket and pillow
@@ -134,7 +134,7 @@ def build():
         add(close, t0 + .62 / v, filt(R.normal(0, 1, n), 'bandpass', (2600, 7500)) * np.exp(-np.arange(n) / (.0009 * SR)), R.uniform(.05, .15), R.uniform(-.6, .6))
     mix += hands * .95 + verb(hands, .38, 160, 3800, 5) * .28 + heavy + verb(heavy, .40, 200, 3000, 6) * .30 + close + verb(close, .22, 300, 4000, 7) * .10
     # ---- levels, then hard gates so silence is really silence
-    mix = np.tanh(mix * .95)
+    mix = np.tanh(mix * 1.75)
     mix *= .78 / np.abs(mix).max()
     gate = np.ones(N)
     for a, b in film.SILENT:

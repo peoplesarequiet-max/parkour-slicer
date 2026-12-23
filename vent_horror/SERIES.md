@@ -29,11 +29,13 @@ moved. The viewer was asked to choose:
 
 ## Part 2 (in progress): "Don't let it know"
 
-Decided: follows **act like you're asleep**; as tense as possible; a strong hook; **no black screens**. The eyes only narrow,
+Decided: follows **act like you're asleep**; as tense as possible; a strong hook that opens straight on the picture, never on black;
+**quick fades to black (about half a second) at the scene changes**, because hard cuts looked weird to the user; no long black screens. The eyes only narrow,
 they never fully close (`OPEN` in `film2.py` stays at .70 or more, lower blacks out too much), and the end question sits over the picture. Work files: `src/room2.py`, `src/eyes.py`, `src/closehand.py`, `src/p2_step*.py`,
 `out/part2/`.
-Status: timeline, step 1 (room stills) and step 2 (creature stills) approved. Step 3 (movement test, `out/part2/step3_motion.mp4`) sent,
-waiting for the OK. Next: step 4, low-res preview of the whole short with sound. All timing and movement: `src/film2.py`.
+Status: timeline, step 1 (room stills) and step 2 (creature stills) approved. Step 3 (movement test) approved. Step 4 (`out/part2/step4_preview.mp4`,
+whole short with sound, no whisper yet) sent, waiting for the OK. Next: step 5, whispered narration. Timing, movement and fades: `src/film2.py`;
+sound: `src/sound2.py`; text and encoding: `src/finish2.py`.
 
 Timeline (approved):
 
@@ -49,7 +51,7 @@ Timeline (approved):
 | 18.5-21 | Slow look up: it is flat on the ceiling, in the striped light. Only its head turns | Low drone |
 | 21-26 | It comes down the wall beside the pillow in 3 bursts, each freeze closer | Fast hand taps |
 | 26-29 | Its face slides in upside down, inches away, half in shadow, and tilts | Total silence |
-| 29-31 | Its hand comes down on the pillow. One finger taps | One tap |
+| 29-31 | A glance at the pillow (the view of the hook): its hand comes down, finger by finger. One finger taps | One tap |
 | 31-38 | The face keeps staring. "What would you do next?" "Scream for help" or "Keep pretending". Cuts to the tapping hand of the hook | Whisper |
 
 ## Decided: characters

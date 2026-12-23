@@ -49,7 +49,7 @@ GAZES = [(HOOK_END, [(2.5, 12, -8), (5.2, 12, -8), (7.4, 4, -7), (9.6, 2, -5)]),
          (LOOKUP, [(18.5, 4, 38), (20.4, 4, 57), (21.2, 4, 57), (22.5, -13, 51), (23.5, -20, 43), (24.8, -23, 33)]),
          (AWAY, [(26.7, 6, 0), (28.2, -5, 5)]), (BACK, [(31.0, -5, 2), (38.0, -4, 1)])]
 OPEN = [(2.5, .76), (5.0, .82), (11.0, .82), (12.2, .72), (13.0, .70), (14.2, .82), (24.9, .84), (25.7, .76), (26.5, .76), (27.8, .86)]    # no black screens: never under .70
-LOOK = [(2.5, 1.12, .40), (11.0, 1.12, .40), (12.2, 1.34, .34), (14.0, 1.34, .34), (15.5, 1.12, .40), (18.5, 1.12, .40), (20.4, .92, .60), (21.3, .92, .60), (22.6, 1.22, .48), (25.0, 1.22, .48), (25.9, 1.45, .34), (27.0, 1.45, .34), (27.9, 1.0, .60), (31.0, 1.0, .60), (33.0, 1.08, .55)]                    # exposure, darker edges
+LOOK = [(2.5, 1.12, .40), (11.0, 1.12, .40), (12.2, 1.34, .34), (14.0, 1.34, .34), (15.5, 1.12, .40), (18.5, 1.12, .40), (18.6, 1.12, .52), (21.3, 1.12, .52), (22.6, 1.22, .48), (25.0, 1.22, .48), (25.9, 1.45, .34), (27.0, 1.45, .34), (27.9, 1.0, .60), (31.0, 1.0, .60), (33.0, 1.08, .55)]                    # exposure, darker edges
 
 
 def pillow_view(t):
@@ -346,7 +346,7 @@ _p = Crawl(room, WAY, 1.8, [(0, 1, .1), (1, 2, .1)], 2)
 near = lambda x, q: float(_p.s[np.argmin(((_p.uv - (x, q)) ** 2).sum(1))])
 STOPS = [near(*C_(1.17, .60)), near(*D_(1.05, 2.30)), near(*D_(1.24, 1.93)), near(*D_(1.00, 1.53))]
 BURSTS = [(21.10, 21.72), (22.55, 22.93), (23.38, 23.92)]
-down = Crawl(room, WAY, STOPS[0], [(a, b, q - p) for (a, b), p, q in zip(BURSTS, STOPS, STOPS[1:])], 27, seed=16)
+down = Crawl(room, WAY, STOPS[0], [(a, b, q - p) for (a, b), p, q in zip(BURSTS, STOPS, STOPS[1:])], 27, seed=16, stares=[(19.35, 21.10, 1.0)])     # on the ceiling only the head turns, slowly, to the bed
 FACE_AT, LEAN_AT = A(.775, .515, 1.075), A(.99, .30, 1.36)
 
 
@@ -368,9 +368,7 @@ def wall_pose(t, eye):
     hands = [dict(p['hands'][i ^ 1]) for i in range(6)]
     for h in hands:
         h['at'], h['fwd'], h['nrm'] = flip(h['at'], W), flip(h['fwd']), flip(h['nrm'])
-    hp, hf, g = flip(p['head_pos'], W), flip(p['head_fwd']), down.stare(t) if t > 20 else 1.0
-    if t < 21:                                                              # only the head turns on the ceiling
-        g = k_(t, 19.3, 20.5) if t > LOOKUP else 0.0
+    hp, hf, g = flip(p['head_pos'], W), flip(p['head_fwd']), down.stare(t)
     hu = ortho(flip(p['head_up']) * (1 - g) + DN * g, hf)                    # on the wall the head twists until it hangs upside down
     e = k_(t, SLIDE, 27.9)
     if e > 0:                                                               # hands stay on the wall, the body peels off it
