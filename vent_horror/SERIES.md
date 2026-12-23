@@ -69,7 +69,7 @@ you remember mom, asleep, who it might attack. Choice: **get out of the house**,
 Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
 Status: step 1 (stills of the new rooms, floor plan) and the timeline below are approved, Claude's additions included. Step 2 (creature stills `out/part3/step2_*.png`: the scream, on
 the wall, on the ceiling, fingers round mom's door) is approved. Step 3, the movement test of the chase (`out/part3/step3_motion.mp4`, film time 7.0 to
-24.6 s, no sound), is being rendered. Next: step 4, the low-res preview with sound.
+24.6 s, no sound), is sent, waiting for the OK. Next: step 4, the low-res preview with sound.
 `src/film3.py` holds the timeline: your run (`SPEED`, `GAZE`, `STEPS` = when a foot lands), the lights (`OUT`, `ON`), the two crawls (`FIRST`, `SECOND`) and
 the paintings (`HIT` = when each one is knocked off). The chase uses part 1's crawl turned along the hallway (`src/chase.py`), with longer steps.
 The hallway became 30 m, because at a running speed 22 m was over too soon for two looks back. A look back is one quick turn, then the view holds still and
