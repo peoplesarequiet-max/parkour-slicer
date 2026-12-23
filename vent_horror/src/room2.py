@@ -66,7 +66,7 @@ def lights():
 
 
 def aim(cam, yaw, pitch, roll=.8, loc=None):
-    cam.location = loc or room.CAM
+    cam.location = room.CAM if loc is None else loc
     cam.rotation_euler = Euler((math.radians(90 + pitch), math.radians(roll), math.radians(yaw - 90)))
 
 
