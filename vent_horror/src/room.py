@@ -22,6 +22,7 @@ BED_AT = Vector((.10, .53, 0))              # middle of the headboard, bed runs 
 BED = (-0.45, 0.45, 1.95, 0.41)             # local: half widths, length, mattress top
 CAM = Vector((.42, .53, 1.03))              # on the pillow
 VFOV = math.radians(60)
+DOORWAY = False                             # part 3: a real doorway, the door leaf is its own object 'DoorLeaf' on hinges
 LOOK = (20.0, 3.5)                         # resting gaze: degrees left of the bed axis, degrees up
 WIN = (2.30, 3.15, .85, 2.05)              # x0, x1, z0, z1 in the wall y = 0
 
@@ -132,9 +133,12 @@ def build_room():
         """One continuous grid with a hole: no T-junctions, so no cracks when vertices snap."""
         for a, a2 in zip(us, us[1:]):
             for z, z2 in zip(vs, vs[1:]):
-                if not (a > hole[0] - .01 and a2 < hole[1] + .01 and z > hole[2] - .01 and z2 < hole[3] + .01):
+                if not any(a > q[0] - .01 and a2 < q[1] + .01 and z > q[2] - .01 and z2 < q[3] + .01 for q in ([hole] if np.ndim(hole) == 1 else hole)):
                     r.grid((a, at, z), (a2 - a, 0, 0), (0, 0, z2 - z), mat, 9, (a, z, a2, z2), cs)
-    wall(W, cuts([-e, vx0, vx1, L + e], .27), cuts([-e, vz0, vz1, H + e], .27), M['wall'], VENT)
+    if DOORWAY:
+        wall(W, cuts([-e, DOOR[0], vx0, vx1, DOOR[1], L + e], .27), cuts([-e, DOOR[2], vz0, vz1, H + e], .27), M['wall'], [VENT, (DOOR[0], DOOR[1], -e, DOOR[2])])
+    else:
+        wall(W, cuts([-e, vx0, vx1, L + e], .27), cuts([-e, vz0, vz1, H + e], .27), M['wall'], VENT)
     # window in the wall beside the bed (never in shot; the moon comes through it)
     wall(0, cuts([-e, WIN[0], WIN[1], L + e], .3), cuts([-e, WIN[2], WIN[3], H + e], .3), M['wall'], WIN)
     for x in (0, L):
@@ -151,7 +155,7 @@ def build_room():
     r.box((L - .02, 0, 0), (L, W, .10), bb, .5, 2, shade=.8)
     r.box((0, 0, 0), (L, .02, .10), bb, .5, 2, shade=.8)
     # duct behind the vent, fading to black
-    dl = 1.6
+    dl = .10 if DOORWAY else 1.6                                            # the hallway is behind that wall in part 3
     for o, u, v in (((vx0, W, vz0), (vx1 - vx0, 0, 0), (0, dl, 0)), ((vx0, W, vz1), (vx1 - vx0, 0, 0), (0, dl, 0)),
                     ((vx0, W, vz0), (0, dl, 0), (0, 0, vz1 - vz0)), ((vx1, W, vz0), (0, dl, 0), (0, 0, vz1 - vz0))):
         r.grid(o, u, v, M['duct'], .27, (0, 0, 2, 4), lambda p: max(.0, .55 - (p.y - W) * .9))
@@ -170,13 +174,23 @@ def build_room():
     # ---- door
     d = Mesh('Door')
     x0, x1, top = DOOR
-    d.box((x0, W - .035, .025), (x1, W - .005, top), M['wood'], .3, 2, front=M['door'])
+    if DOORWAY:
+        q = Mesh('DoorLeaf')                                                # hinged on the left, opens into the room
+        q.box((0, -.015, .035), (x1 - x0 - .01, .015, top - .005), M['wood'], .3, 2, front=M['door'])
+        q.grid((x1 - x0 - .01, .017, .035), (x0 - x1 + .01, 0, 0), (0, 0, top - .04), M['door'], .3)
+        for y_ in (-.055, .055):
+            q.box((x1 - x0 - .10, y_ - .028, .94), (x1 - x0 - .044, y_ + .028, 1.0), M['brass'])
+        q.build().location = (x0 + .005, W - .02, 0)
+        d.box((x0, W - .04, -.004), (x1, W + .13, .010), M['trim'], .3, 2)   # threshold
+    else:
+        d.box((x0, W - .035, .025), (x1, W - .005, top), M['wood'], .3, 2, front=M['door'])
     for a, c, z0, z1 in ((x0 - .08, x0, 0, top + .08), (x1, x1 + .08, 0, top + .08), (x0, x1, top, top + .08)):
         d.box((a, W - .05, z0), (c, W, z1), M['trim'], .4, 2)
-    d.grid((x0, W - .012, .0), (x1 - x0, 0, 0), (0, 0, .024), M['gap'], .2)
-    k = Vector((x1 - .07, W - .075, .97))
-    d.box(k - Vector((.028, .025, .028)), k + Vector((.028, .025, .028)), M['brass'])
-    d.box(k - Vector((.012, -.02, .012)), k + Vector((.012, .045, .012)), M['brass'])
+    if not DOORWAY:
+        d.grid((x0, W - .012, .0), (x1 - x0, 0, 0), (0, 0, .024), M['gap'], .2)
+        k = Vector((x1 - .07, W - .075, .97))
+        d.box(k - Vector((.028, .025, .028)), k + Vector((.028, .025, .028)), M['brass'])
+        d.box(k - Vector((.012, -.02, .012)), k + Vector((.012, .045, .012)), M['brass'])
     d.build()
 
     # ---- vent cover: separate object, origin at its centre, so it can shake and break off later

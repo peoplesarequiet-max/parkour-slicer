@@ -69,7 +69,12 @@ you remember mom, asleep, who it might attack. Choice: **get out of the house**,
 Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
 Status: step 1 (stills of the new rooms, floor plan) and the timeline below are approved, Claude's additions included. Step 2 (creature stills `out/part3/step2_*.png`: the scream, on
 the wall, on the ceiling, fingers round mom's door) is approved. Step 3, the movement test of the chase (`out/part3/step3_motion.mp4`, film time 7.0 to
-24.6 s, no sound), is sent, waiting for the OK. Next: step 4, the low-res preview with sound.
+24.6 s, no sound), is approved ("beautiful"). Step 4, the low-res preview of all 40 s with sound (`out/part3/step4_preview.mp4`), is being made. Next: step 5, the whispered narration.
+Step 4 in short: `film3.py` now holds the whole film in three sets: the bed (`film_bed`), the way out through a real bedroom door (`film_out`, `room.DOORWAY`),
+and the house (`film_house`). It opens on exactly the pose part 2 ended on. You fall out of bed, kick away the vent cover from part 1 and throw the door open.
+"Mom is" stands over the portrait and "still asleep upstairs." under her door, so it works without sound. At the end the lamp over mom's door flickers, then
+two hands come round it and push it further open. `sound3.py` makes the sound, `finish3.py` the texts, `scream.py` the scream: a voice that is half a
+woman's and half a man's, so the viewer can be anyone (takes to choose from: `out/part3/step4_scream_takes.mp3`; take 1 is in the film).
 `src/film3.py` holds the timeline: your run (`SPEED`, `GAZE`, `STEPS` = when a foot lands), the lights (`OUT`, `ON`), the two crawls (`FIRST`, `SECOND`) and
 the paintings (`HIT` = when each one is knocked off). The chase uses part 1's crawl turned along the hallway (`src/chase.py`), with longer steps.
 The hallway became 30 m, because at a running speed 22 m was over too soon for two looks back. A look back is one quick turn, then the view holds still and
