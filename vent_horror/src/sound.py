@@ -1,15 +1,16 @@
 """Everything you hear, synthesised from scratch and timed by film.py -> 48 kHz stereo WAV. No music.
 
-AC hum, metal banging, vent crash, hand taps, one low drone. True digital silence at 14-17 s and 27.45-30 s."""
-import sys, wave
+AC hum, metal banging, vent crash, hand taps, one low drone, and the whispered lines from voice/ (made by voice.py). True digital silence at 14-17 s and 27.45-30 s."""
+import os, sys, wave
 import numpy as np
-from scipy.signal import butter, sosfilt, fftconvolve
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 import film
 
 SR = 48000
 N = int(film.LEN * SR)
 T = np.arange(N) / SR
 R = np.random.default_rng(7)
+VOICE = 1.0
 
 
 def filt(x, kind, f):
@@ -45,7 +46,7 @@ def env(points):
 
 
 def loop_noise(lo, hi):
-    """Band noise that is seamless across the 32 s loop."""
+    """Band noise that is seamless across the loop."""
     s = np.fft.rfft(R.normal(0, 1, N))
     f = np.fft.rfftfreq(N, 1 / SR)
     s *= np.exp(-np.maximum(0, lo - f) / (lo * .3)) * np.exp(-np.maximum(0, f - hi) / (hi * .35))
@@ -61,13 +62,27 @@ def metal_hit(size=1.0, bright=1.0):
     return y * .22 * bright
 
 
+def narration():
+    """The whispered lines, close and dry, plus how far everything else steps back while they are heard."""
+    v, duck = np.zeros(N), np.zeros(N)
+    for name, t in film.SAY:
+        with wave.open(os.path.join(film.HERE, '..', 'voice', name + '.wav')) as w:
+            y = resample_poly(np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768, SR, w.getframerate())
+        i = int(t * SR)
+        v[i:i + len(y)] += y
+        duck[max(0, i - int(.10 * SR)):i + len(y)] = 1
+    k = np.hanning(int(.30 * SR))                                           # circular, so the loop point stays smooth
+    duck = np.fft.irfft(np.fft.rfft(duck) * np.fft.rfft(np.pad(k / k.sum(), (0, N - len(k)))), N)
+    return v, np.clip(np.roll(duck, -len(k) // 2), 0, 1)
+
+
 def build():
     mix = np.zeros((N, 2))
     L = film.LEN
-    # ---- AC hum: whole numbers of cycles in 32 s, so it runs straight through the loop point
+    # ---- AC hum: whole numbers of cycles in the film, so it runs straight through the loop point
     hum = sum(a * np.sin(2 * np.pi * f * T + p) for f, a, p in ((60, .55, 0), (120, 1, 1), (180, .35, 2), (240, .5, .5), (360, .22, 3), (480, .10, 1)))
     hum *= 1 + .10 * np.sin(2 * np.pi * 6 / L * T) + .05 * np.sin(2 * np.pi * 37 / L * T)
-    h_env = env([(0, 1), (13.0, 1), (13.05, .55), (13.6, .35), (13.98, 0), (30.4, 0), (31.9, 1), (32, 1)])
+    h_env = env([(0, 1), (13.0, 1), (13.05, .55), (13.6, .35), (13.98, 0), (L - 1.7, 0), (L - .1, 1), (L, 1)])
     for c in (0, 1):
         air = loop_noise(160, 900)
         mix[:, c] += (hum * .024 + air * .015) * h_env
@@ -77,7 +92,7 @@ def build():
         f = round(f * L) / L
         dr += a * np.sin(2 * np.pi * f * T + 1.7 * np.sin(2 * np.pi * 5 / L * T))
     d_env = env([(0, .62), (1.5, 1), (1.79, 1), (1.80, 0), (17.0, 0), (17.6, .12), (20, .62), (26.6, 1), (27.36, .9), (27.45, 0), (30.0, 0),
-                 (30.02, .35), (32, .62)])
+                 (30.02, .35), (L, .62)])
     dr *= .055 * d_env
     mix += dr[:, None]
     # ---- hook: fingertips ticking and scraping on the slats
@@ -132,13 +147,16 @@ def build():
     mix += taps + verb(taps, .38, 160, 3800, 5) * .30
     # ---- levels, then hard gates so silence is really silence
     mix = np.tanh(mix * .80)
+    mix *= .80 / np.abs(mix).max()
+    v, duck = narration()
+    mix = mix * (1 - .62 * duck)[:, None] + v[:, None] * VOICE
     gate = np.ones(N)
     for a, b in ((film.SILENCE, 17.0), (film.GONE, film.BLACK)):
         gate[int(a * SR):int(b * SR)] = 0
         k = int(.018 * SR)
         gate[int(a * SR) - k:int(a * SR)] *= np.linspace(1, 0, k)
     mix *= gate[:, None]
-    return mix * .89 / np.abs(mix).max()
+    return np.clip(mix, -.84, .84)
 
 
 def write(path):
@@ -148,7 +166,7 @@ def write(path):
         w.writeframes((x * 32767).astype('<i2').tobytes())
     db = lambda a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)
     for n, a, b in (('hook', 0, 1.8), ('hum only', 2.2, 6), ('bangs far', 6.2, 8), ('bangs mid', 9, 10.5), ('bangs near', 12, 13), ('crash', 13.55, 13.9),
-                    ('SILENCE', 14, 17), ('peek', 18, 20), ('crawl', 20, 27.3), ('SILENCE 2', film.GONE, 30), ('end card', 30.5, 32)):
+                    ('SILENCE', 14, 17), ('peek', 18, 20), ('crawl', 20, 27.3), ('SILENCE 2', film.GONE, 30), ('whisper 1', .1, 1.75), ('whisper 2', 2.1, 5.9), ('whisper 3', 30.2, 36.9)):
         print('%-11s %6.1f dB' % (n, db(a, b)))
     print('loop jump %.4f' % np.abs(x[0] - x[-1]).max(), '| peak %.2f' % np.abs(x).max())
 

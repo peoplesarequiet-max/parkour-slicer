@@ -13,11 +13,16 @@ import creature, room
 from crawl import Crawl, ease
 from creature import unit
 
-FPS, LEN = 30, 32.0
+FPS, LEN = 30, 37.5
 X, W, H, L = room.DOOR_X, room.W, room.H, room.L
 VC = np.array(((room.VENT[0] + room.VENT[1]) / 2, W - .012, (room.VENT[2] + room.VENT[3]) / 2))
 HOOK_END, POV, BREAK, LAND, SILENCE, GONE, BLACK = 1.80, 2.0, 13.02, 13.60, 14.0, 27.45, 30.0
-TEXTS = [(.10, HOOK_END, 'Something|was in|my vent.', .205), (30.25, 31.75, 'What would|you do|next?', .40)]
+# whispered narration (voice/NAME.wav): silent from the first bang (6.15 s) until the black at the end
+SAY = [('1_vent', .02), ('2_woke', 2.08), ('3_still', 4.38), ('4_next', 30.15), ('5_run', 31.95), ('6_sleep', 34.80)]
+# (from, to, lines, centre height, size of one letter pixel at 1080 wide)
+TEXTS = [(.10, HOOK_END, 'Something|was in|my vent.', .205, 15), (30.15, LEN - .2, 'What would|you do|next?', .195, 15),
+         (31.95, LEN - .2, 'Jump out|of bed and|start running', .435, 10), (34.80, LEN - .2, 'or', .573, 10),
+         (34.95, LEN - .2, "Act like|you're asleep", .690, 10)]
 
 # ---------------------------------------------------------------- the thing's route and rhythm
 F = lambda x, y: (x, 2 * W + H - y)                                         # floor point -> unfolded plane
@@ -39,7 +44,7 @@ STOPS = [_p.s_vent - .62, _p.s_vent + .19, s_near(X - .74, W - 1.29), s_near(X -
 TIMES = [(17.25, 19.35), (20.0, 20.90), (21.35, 22.25), (23.05, 24.25), (24.60, 25.50), (26.10, 27.40)]
 MOVES = [(a, b, s1 - s0, *(['slow'] if i == 0 else [])) for i, ((a, b), s0, s1) in enumerate(zip(TIMES, STOPS, STOPS[1:]))]
 FREEZES = [(b[1], c[0]) for b, c in zip(TIMES[1:], TIMES[2:])]
-crawl = Crawl(room, WAY, STOPS[0], MOVES, LEN, stares=[(18.35, 20.0, 1.0)], lip=((18.75, 0), (19.15, 1)), **_kw)
+crawl = Crawl(room, WAY, STOPS[0], MOVES, 32.0, stares=[(18.35, 20.0, 1.0)], lip=((18.75, 0), (19.15, 1)), **_kw)
 
 
 # ---------------------------------------------------------------- banging in the duct

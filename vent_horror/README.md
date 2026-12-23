@@ -1,6 +1,6 @@
 # Vent horror short
 
-PS1-style vertical horror short (1080x1920, 30 fps, ~32 s), built entirely from Python in Blender (Eevee).
+PS1-style vertical horror short (1080x1920, 30 fps, 37.5 s), built entirely from Python in Blender (Eevee).
 
     python3 -m venv .venv && .venv/bin/pip install bpy==5.2.6 numpy scipy pillow   # Python 3.13
     .venv/bin/python src/step1_room.py 24      # -> out/step1_room.png
@@ -9,6 +9,7 @@ PS1-style vertical horror short (1080x1920, 30 fps, ~32 s), built entirely from 
     .venv/bin/python src/step3_crawl.py render RAWDIR 0 90 1 6        # then: encode RAWDIR out/step3_crawl.mp4
     .venv/bin/python src/film.py check                                # whole creature sequence: sliding, clipping, bed
     .venv/bin/python src/film.py render RAWDIR 8 0:900:1              # all frames (add `low` for a 270x480 preview)
+    python src/voice.py MODEL.onnx af_nicole.bin voice                # whispered lines (already made, in voice/)
     .venv/bin/python src/sound.py sound.wav                           # soundtrack, timed from film.py
     .venv/bin/python src/finish.py RAWDIR sound.wav out/final.mp4     # PS1 pass, text, black frames, mux
     .venv/bin/python src/plan_check.py /tmp/plan.png                  # top-down view of the layout
@@ -16,3 +17,10 @@ PS1-style vertical horror short (1080x1920, 30 fps, ~32 s), built entirely from 
 Headless Linux also needs `libegl1 libegl-mesa0 mesa-vulkan-drivers`.
 Frames render at 360x640 and are scaled exactly 3x with 15-bit dithering (`src/ps1.py`).
 The room follows the user's floor plan (`src/room.py`); the creature mesh and arm IK live in `src/creature.py`.
+
+## Narration
+
+Six whispered lines, spoken by Kokoro-82M (open model, Apache-2.0, voice `af_nicole`) and turned into a true whisper by
+`src/voice.py`. The finished WAVs are in `voice/`, so the film builds without the model. To redo them, install
+`onnxruntime kokoro-onnx scipy` and join the shards of the npm package `kokoro-q8-shards`; the voice file is in `kokoro-js`.
+Lines and wording: `LINES` in `src/voice.py`; when they are heard: `SAY` in `src/film.py`.
