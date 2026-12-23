@@ -32,6 +32,8 @@ def ease(x):
 
 
 class Crawl:
+    STRIDE, SWING = STRIDE, SWING                                           # a faster runner can take longer steps
+
     def __init__(self, room, way, s0, bursts, end, seed=3, width=lambda q: 1.0, vent=None, low=None, stares=None, lip=(), bed=None):
         """way: (x, q) points. bursts: (t0, t1, metres[, 'slow']). s0: path position of the front of the spine at t = 0.
         vent: centre height of the duct if the path starts inside it (q > W there means "behind the wall").
@@ -118,28 +120,28 @@ class Crawl:
         """(lift time, land time, path position under the middle of the stance) for arm i."""
         pair, side = i // 2, (-1 if i % 2 == 0 else 1)
         off = pair * WAVE + (.5 if side > 0 else 0)
-        out, k = [], math.floor(self.s0 / STRIDE - off) - 1
+        out, k = [], math.floor(self.s0 / self.STRIDE - off) - 1
         gate = self.s_vent + GATE + PAIRS[pair] * TORSO                       # the shoulder clears the vent here
         if gate > self.s0:                                                   # first step out of the duct
             t0 = max(self.time_of(gate), self.bursts[1][0] + .05 * (side > 0) if pair == 0 else 0)
-            s1 = self.S(t0 + SWING)
-            k = math.floor(s1 / STRIDE - off + .45) + 1
-            out.append((t0, i, (s1 + (k + off) * STRIDE) / 2 - PAIRS[pair] * TORSO + FORE[pair]))
+            s1 = self.S(t0 + self.SWING)
+            k = math.floor(s1 / self.STRIDE - off + .45) + 1
+            out.append((t0, i, (s1 + (k + off) * self.STRIDE) / 2 - PAIRS[pair] * TORSO + FORE[pair]))
         while True:
-            sk = (k + off) * STRIDE
+            sk = (k + off) * self.STRIDE
             k += 1
             if sk < self.s0:
                 t0, s1 = -9 + sk * .01, sk + .17
             else:
                 t0 = self.time_of(sk)
                 for j, (b0, b1, *_) in enumerate(self.bursts):                # never caught mid-step by a freeze
-                    if b0 <= t0 < b1 and t0 + SWING > b1 - .01:
+                    if b0 <= t0 < b1 and t0 + self.SWING > b1 - .01:
                         nxt = self.bursts[j + 1][0] if j + 1 < len(self.bursts) else math.inf
                         t0 = nxt + .02 * pair
                 if t0 == math.inf:
                     return out
-                s1 = self.S(t0 + SWING)
-            out.append((t0, i, (s1 + sk + STRIDE) / 2 - PAIRS[pair] * TORSO + FORE[pair]))
+                s1 = self.S(t0 + self.SWING)
+            out.append((t0, i, (s1 + sk + self.STRIDE) / 2 - PAIRS[pair] * TORSO + FORE[pair]))
 
     def _plan(self):
         """Plant hands in time order; each picks the most natural spot that is clear of the other hands."""
@@ -170,7 +172,7 @@ class Crawl:
                     cost = abs(dw) + abs(ds) + 12 * max(0, .19 - gap)
                     if best is None or cost < best[0]:
                         best = (cost, h)
-            self.steps[i].append((t0, t0 + SWING, best[1]))
+            self.steps[i].append((t0, t0 + self.SWING, best[1]))
 
     def tucked(self, i, t):
         """Arm folded back inside the duct; for the front pair, optionally hooked over the lip of the vent."""
@@ -234,13 +236,13 @@ class Crawl:
             tg = unit(self.at(self.c, s + .02) - self.at(self.c, s - .02))
             r = np.cross(tg, n)
             free = ease((s - self.s_vent - .05) / .55)                      # no room to sway inside the duct
-            sway = .058 * math.sin(2 * math.pi * s / .86) + .026 * math.sin(2 * math.pi * (S / STRIDE - d / 1.1))
-            bob = .012 * math.sin(4 * math.pi * (S / STRIDE - d / 1.5))
+            sway = .058 * math.sin(2 * math.pi * s / .86) + .026 * math.sin(2 * math.pi * (S / self.STRIDE - d / 1.1))
+            bob = .012 * math.sin(4 * math.pi * (S / self.STRIDE - d / 1.5))
             P.append(c + (r * sway + n * bob) * free)
-            U.append(rot(n, tg, .16 * free * math.sin(2 * math.pi * (S / STRIDE - d / 1.3) + 1)))
+            U.append(rot(n, tg, .16 * free * math.sin(2 * math.pi * (S / self.STRIDE - d / 1.3) + 1)))
         F, u = unit(P[0] - P[1]), ortho(U[0], unit(P[0] - P[1]))
         # head: looks ahead while running, turns to the camera when frozen, by the shortest neck rotation
-        f = unit(F + u * .10 + np.cross(F, u) * .22 * math.sin(2 * math.pi * S / STRIDE))
+        f = unit(F + u * .10 + np.cross(F, u) * .22 * math.sin(2 * math.pi * S / self.STRIDE))
         g = self.stare(t)
         out = ease((S - self.s_vent + .02) / .26)
         base = P[0] + F * (.14 + .02 * g) + u * (.095 + .075 * g) * out * (1 - .3 * self.flat(self.at(self.uv, S)[1]))  # cranes out to stare

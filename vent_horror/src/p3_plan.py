@@ -5,7 +5,7 @@ sys.path.insert(0, HERE)
 from PIL import Image, ImageDraw, ImageFont
 import house as h, room
 
-K, M = 52, 50                                                               # pixels per metre, margin
+K, M = 42, 50                                                               # pixels per metre, margin
 X0, Y0, X1, Y1 = 0, 0, h.LX1, h.LY1
 im = Image.new('RGB', (int((X1 - X0) * K) + 2 * M, int((Y1 - Y0) * K) + 2 * M), (250, 249, 246))
 d = ImageDraw.Draw(im)
@@ -38,7 +38,7 @@ label(h.HX0 - .25, h.SIDE_Y, 'closed door', 20, anchor='rm')
 label(h.HX1 + .25, h.SIDE_Y, 'closed door', 20, anchor='lm')
 for y in h.PANELS:
     rect(room.DOOR_X - .15, y - .6, room.DOOR_X + .15, y + .6, (255, 255, 255), (170, 175, 180), 1)
-label(h.HX0 - .25, h.HY0 + 15, 'hallway, 22 m\nwhite walls,\npaintings,\nwhite lights', 22, anchor='rm')
+label(h.HX0 - .25, h.HY0 + 21, 'hallway, 30 m\nwhite walls,\npaintings,\nwhite lights', 22, anchor='rm')
 rect(room.DOOR_X - .4, h.HY1 - .12, room.DOOR_X + .4, h.HY1 + .02, (150, 40, 40), INK)
 label(h.HX0 - .25, h.HY1 - .05, "mom's portrait", 20, anchor='rm')
 rect(h.GX, h.LY0 + .06, h.LX1 - .06, h.LY1 - .06, (226, 208, 180))
@@ -46,7 +46,7 @@ rect(h.SX0, h.SY1 - .98, h.SX1, h.SY0, (176, 128, 84), INK)
 for i in range(h.STEPS):
     d.line((*P(h.SX0, h.SY0 - h.RUN * i), *P(h.SX1, h.SY0 - h.RUN * i)), fill=INK, width=1)
 label(h.SX0 - .12, h.SY0 - .1, 'open\nstairs', 19, anchor='rm')
-label((h.GX + h.LX1) / 2, h.LY0 + .8, 'upstairs\ngallery', 19)
+label((h.GX + h.LX1) / 2, h.LY0 - .55, 'upstairs\ngallery', 18)
 rect(h.LX1 - .09, h.MOM[0], h.LX1 + .09, h.MOM[1], (150, 40, 40), INK)
 label(h.LX1 - .16, (h.MOM[0] + h.MOM[1]) / 2, "mom's\ndoor", 19, RED, 'rm')
 rect(h.LX1 - .09, h.FRONT[0], h.LX1 + .09, h.FRONT[1], (60, 70, 80), INK)

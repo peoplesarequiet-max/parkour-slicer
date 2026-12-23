@@ -45,9 +45,9 @@ def eye(name):
 
 #        pose, camera, yaw, pitch, hall lights 0..1, exposure, darkening towards the edges
 SHOTS = {'scream': (scream, None, -1, 6, None, 1.15, .50),
-         'wall': (on_wall, (h.HX1 - .36, h.HY0 + 7.42, h.EYE), 166, 1, (0, 0, .9, 1, 1, 1, 1, 1), 1.08, .42),
-         'ceiling': (on_ceiling, (DOOR_X + .12, h.HY0 + 17.66, h.EYE), 179, 18, (0, 0, 0, 0, 0, 0, .8, 1), 1.08, .42),
-         'door': (None, (h.LX0 + 1.90, h.HY1 - 1.78, h.EYE), -90.5, 12, (1,) * 8, 1.08, .40)}
+         'wall': (on_wall, (h.HX1 - .36, h.HY0 + 7.42, h.EYE), 166, 1, (0, 0, .9) + (1,) * 8, 1.08, .42),
+         'ceiling': (on_ceiling, (DOOR_X + .12, h.HY0 + 17.66, h.EYE), 179, 18, (0,) * 6 + (.8, 1, 1, 1, 1), 1.08, .42),
+         'door': (None, (h.LX0 + 1.90, h.HY1 - 1.78, h.EYE), -90.5, 12, (1,) * 11, 1.08, .40)}
 RIM = {'scream': ((.42, .02, 1.30), (1.12, .46, 1.22), 3.0, .10),
        'wall': ((h.HX1 - .15, h.HY0 + 7.1, 2.42), (h.HX0 + .2, h.HY0 + 5.4, 1.4), 17.0, .10),
        'ceiling': ((h.HX1 - .1, h.HY0 + 17.6, 1.2), (DOOR_X, h.HY0 + 16.2, 2.3), 9.5, .10)}

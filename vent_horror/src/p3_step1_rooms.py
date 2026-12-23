@@ -9,12 +9,12 @@ import house as h, ps1
 from room import DOOR_X
 
 #        camera, yaw, pitch, hall lights 0..1 from the bedroom to the living room, exposure, darkening towards the edges
-VIEWS = {'hallway': ((DOOR_X, h.HY0 + .25, h.EYE), 0, -4, (1,) * 8, 1.12, .36),
-         'living': ((h.LX0 + .10, h.HY1 - .95, h.EYE), -98, 3, (1,) * 8, 1.08, .40),
-         'behind': ((DOOR_X, h.HY1 - .75, h.EYE), 180, -4, (0, 0, 0, 0, 0, 0, .8, 1), 1.08, .42),
+VIEWS = {'hallway': ((DOOR_X, h.HY0 + .25, h.EYE), 0, -4, (1,) * 11, 1.12, .36),
+         'living': ((h.LX0 + .10, h.HY1 - .95, h.EYE), -98, 3, (1,) * 11, 1.08, .40),
+         'behind': ((DOOR_X, h.HY1 - .75, h.EYE), 180, -4, (0,) * 9 + (.8, 1), 1.08, .42),
          # only for checking: what the running camera passes
-         '_doors': ((DOOR_X, h.SIDE_Y - 1.7, h.EYE), 26, -6, (1,) * 8, 1.12, .36), '_mom': ((DOOR_X, h.HY1 - 2.0, h.EYE), 0, 0, (1,) * 8, 1.12, .36),
-         '_corner': ((DOOR_X, h.HY1 - 1.5, h.EYE), -62, -4, (1,) * 8, 1.12, .36), '_back': ((h.LX0 + 2.6, h.HY1 - 1.2, h.EYE), 95, -2, (0, 0, 0, 0, 0, 0, 0, 1), 1.08, .40)}
+         '_doors': ((DOOR_X, h.SIDE_Y - 1.7, h.EYE), 26, -6, (1,) * 11, 1.12, .36), '_mom': ((DOOR_X, h.HY1 - 2.0, h.EYE), 0, 0, (1,) * 11, 1.12, .36),
+         '_corner': ((DOOR_X, h.HY1 - 1.5, h.EYE), -62, -4, (1,) * 11, 1.12, .36), '_back': ((h.LX0 + 2.6, h.HY1 - 1.2, h.EYE), 95, -2, (0,) * 10 + (1,), 1.08, .40)}
 
 if __name__ == '__main__':
     cam = h.build_scene()

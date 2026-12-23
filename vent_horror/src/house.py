@@ -14,10 +14,10 @@ from room import Mesh
 WALL = .12
 HX0, HX1, HH = room.DOOR_X - .80, room.DOOR_X + .80, 2.50                    # hallway: 1.60 m wide
 HY0 = room.W + WALL
-HY1 = HY0 + 22.0
-SIDE_Y = HY0 + 9.6                                                          # the two side doors face each other
+HY1 = HY0 + 30.0                                                            # long enough for two looks back at a real running speed
+SIDE_Y = HY0 + 15.4                                                          # the two side doors face each other
 OPEN_Y = HY1 - 1.80                                                         # from here on there is no right wall: the living room
-PANELS = [HY0 + 1.35 + 2.82 * i for i in range(7)] + [HY1 - 1.30]            # ceiling lights
+PANELS = [HY0 + 1.35 + 2.82 * i for i in range(10)] + [HY1 - 1.30]            # ceiling lights
 LX0, LX1, LY1, LH = HX1 + WALL, HX1 + WALL + 7.8, HY1 + 1.9, 5.40           # living room
 LY0 = LY1 - 6.8
 GX, GZ = LX1 - 1.55, 2.80                                                   # edge and floor height of the gallery
@@ -29,6 +29,9 @@ FRONT = (HY1 - 3.75, HY1 - 2.80, 2.12)                                      # fr
 MOM = (HY1 - 1.05, HY1 - .20, GZ + 2.02)                                    # mom's door, upstairs
 BAR = (LX0 + 3.1, HY1 - 2.75, HY1 + .15, 3.42)                               # the hanging light: x, y0, y1, height
 EYE = 1.56
+PICTURES = ((2.1, 'sea', 'blocks'), (4.5, 'flowers', 'hills'), (6.9, 'tower', 'cat'), (9.3, 'pears', 'birches'), (11.7, 'hills', 'sea'), (17.9, 'cat', 'flowers'),      # metres down the hallway, left wall, right wall
+            (20.3, 'birches', 'tower'), (22.7, 'sea', 'hills'), (25.1, 'flowers', 'pears'), (27.4, 'blocks', None))
+PICTURES_L = [(d, k) for d, k, _ in PICTURES]
 VFOV = math.radians(72)
 
 
@@ -123,7 +126,7 @@ def build_hall(M):
     d0, d1, dt = room.DOOR
     holed(h, 'y', HY0, HX0 - e, HX1 + e, -e, HH + e, M['plaster'], [(d0, d1, -1, dt)], sh)
     h.grid((HX0 - e, HY0 - WALL, 0), (LX0 - HX0 + e, 0, 0), (0, HY1 - HY0 + WALL + e, 0), M['oak'], .36, (0, 0, (LX0 - HX0) / 1.3, (HY1 - HY0) / 1.3), sh)
-    h.grid((HX0 - e, HY0 - e, HH), (HX1 - HX0 + 2 * e, 0, 0), (0, HY1 - HY0 + 2 * e, 0), M['plaster'], .36, (0, 0, 1.6, 22), sh)
+    h.grid((HX0 - e, HY0 - e, HH), (HX1 - HX0 + 2 * e, 0, 0), (0, HY1 - HY0 + 2 * e, 0), M['plaster'], .36, (0, 0, 1.6, 30), sh)
     # thickness of the wall at the opening to the living room, and at the bedroom door
     h.grid((HX1, OPEN_Y, 0), (WALL, 0, 0), (0, 0, 2.36), M['plaster'], .36, (0, 0, .12, 2.4), .9)
     h.grid((HX1, OPEN_Y, 2.36), (WALL, 0, 0), (0, HY1 - OPEN_Y, 0), M['plaster'], .36, (0, 0, .12, 1.8), .8)
@@ -146,7 +149,7 @@ def build_hall(M):
     k = Mesh('Dark')                                                        # stands in for the unlit bedroom when that is not in the scene
     k.grid((HX0, HY0 - WALL - .9, -.1), (HX1 - HX0, 0, 0), (0, 0, HH + .2), M['void'], 2)
     k.build()
-    for d, a, b_ in ((2.1, 'sea', 'blocks'), (4.5, 'flowers', 'hills'), (6.9, 'tower', 'cat'), (12.2, 'pears', 'birches'), (14.6, 'hills', 'sea'), (17.0, 'cat', 'flowers'), (19.3, 'birches', None)):
+    for d, a, b_ in PICTURES:
         for x, s, k in ((HX0, 1, a), (HX1, -1, b_)):
             if k:                                                           # one object each, origin on the wall: they can be knocked off
                 q = Mesh('Pic%s%.1f' % ('L' if s > 0 else 'R', d))
@@ -331,6 +334,8 @@ def lights():
 
 def hall_light(i, k):
     """0 = off, 1 = on."""
+    for n in ('Hall%d', 'Bounce%d'):
+        bpy.data.objects[n % i].hide_render = k <= .001                      # a dead lamp costs nothing
     bpy.data.lights['Hall%d' % i].energy, bpy.data.lights['Bounce%d' % i].energy = HALL_W[0] * k, HALL_W[1] * k
     for n in bpy.data.materials['lamp%d' % i].node_tree.nodes:
         if n.type == 'EMISSION':

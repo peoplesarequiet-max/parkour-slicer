@@ -68,9 +68,13 @@ each side. It turns right into the living room: big, with a couch and open stair
 you remember mom, asleep, who it might attack. Choice: **get out of the house**, or **wake up and help mom**. The viewer is the character.
 Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
 Status: step 1 (stills of the new rooms, floor plan) and the timeline below are approved, Claude's additions included. Step 2 (creature stills `out/part3/step2_*.png`: the scream, on
-the wall, on the ceiling, fingers round mom's door) is sent, waiting for the OK. Next: step 3, the movement test of the chase.
-The chase uses part 1's crawl turned along the hallway (`src/chase.py`). The creature knocks the paintings off the wall as it runs over them, because
-its hands land where they hang. A small white light over mom's door makes her door and the fingers readable on a phone.
+the wall, on the ceiling, fingers round mom's door) is approved. Step 3, the movement test of the chase (`out/part3/step3_motion.mp4`, film time 7.0 to
+24.6 s, no sound), is being rendered. Next: step 4, the low-res preview with sound.
+`src/film3.py` holds the timeline: your run (`SPEED`, `GAZE`, `STEPS` = when a foot lands), the lights (`OUT`, `ON`), the two crawls (`FIRST`, `SECOND`) and
+the paintings (`HIT` = when each one is knocked off). The chase uses part 1's crawl turned along the hallway (`src/chase.py`), with longer steps.
+The hallway became 30 m, because at a running speed 22 m was over too soon for two looks back. A look back is one quick turn, then the view holds still and
+the creature moves through it. You slow down while you look. The creature knocks the paintings off the wall as it runs over them; they stay on the floor
+when it is gone, as the only trace of it. A small white light over mom's door makes her door and the fingers readable on a phone.
 
 Timeline (approved; * = Claude's own additions):
 
