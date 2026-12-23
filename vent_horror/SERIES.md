@@ -67,9 +67,12 @@ chases you over the walls, moving as in part 1. The hallway is long, with white 
 each side. It turns right into the living room: big, with a couch and open stairs to the second floor. You turn round and the creature is gone. Then
 you remember mom, asleep, who it might attack. Choice: **get out of the house**, or **wake up and help mom**. The viewer is the character.
 Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
-Status: step 1 (stills of the new rooms, floor plan) and the timeline below are sent, waiting for the OK.
+Status: step 1 (stills of the new rooms, floor plan) and the timeline below are approved, Claude's additions included. Step 2 (creature stills `out/part3/step2_*.png`: the scream, on
+the wall, on the ceiling, fingers round mom's door) is sent, waiting for the OK. Next: step 3, the movement test of the chase.
+The chase uses part 1's crawl turned along the hallway (`src/chase.py`). The creature knocks the paintings off the wall as it runs over them, because
+its hands land where they hang. A small white light over mom's door makes her door and the fingers readable on a phone.
 
-Timeline (not approved yet; * = Claude's own additions):
+Timeline (approved; * = Claude's own additions):
 
 | Time | What happens | Heard |
 |---|---|---|

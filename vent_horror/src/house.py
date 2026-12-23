@@ -146,13 +146,15 @@ def build_hall(M):
     k = Mesh('Dark')                                                        # stands in for the unlit bedroom when that is not in the scene
     k.grid((HX0, HY0 - WALL - .9, -.1), (HX1 - HX0, 0, 0), (0, 0, HH + .2), M['void'], 2)
     k.build()
-    p = Mesh('Paintings')
     for d, a, b_ in ((2.1, 'sea', 'blocks'), (4.5, 'flowers', 'hills'), (6.9, 'tower', 'cat'), (12.2, 'pears', 'birches'), (14.6, 'hills', 'sea'), (17.0, 'cat', 'flowers'), (19.3, 'birches', None)):
         for x, s, k in ((HX0, 1, a), (HX1, -1, b_)):
-            if k:
-                picture(p, M, 'x', x, s, HY0 + d, 1.55, *((.90, .64) if k in ('sea', 'hills', 'birches', 'pears') else (.62, .78)), k)
-    picture(p, M, 'y', HY1, -1, room.DOOR_X, 1.56, .72, .88, 'mom')
-    p.build()
+            if k:                                                           # one object each, origin on the wall: they can be knocked off
+                q = Mesh('Pic%s%.1f' % ('L' if s > 0 else 'R', d))
+                picture(q, M, 'x', 0, s, 0, 0, *((.90, .64) if k in ('sea', 'hills', 'birches', 'pears') else (.62, .78)), k)
+                q.build().location = (x, HY0 + d, 1.55)
+    q = Mesh('PicMom')
+    picture(q, M, 'y', HY1, -1, room.DOOR_X, 1.56, .72, .88, 'mom')
+    q.build()
     for i, y in enumerate(PANELS):
         l = Mesh('Panel%d' % i)
         l.box((room.DOOR_X - .15, y - .62, HH - .022), (room.DOOR_X + .15, y + .62, HH + .01), M['lamp%d' % i], .7)
@@ -164,7 +166,7 @@ def build_living(M):
     sh = shade_box(LX0, LX1, LY0, LY1, 0, LH, .26, .5)
     r = Mesh('Living')
     holed(r, 'x', LX0, LY0 - e, LY1 + e, -e, LH + e, M['plaster'], [(OPEN_Y, HY1, -1, 2.36)], sh, .5)
-    holed(r, 'x', LX1, LY0 - e, LY1 + e, -e, LH + e, M['plaster'], [], sh, .5)
+    holed(r, 'x', LX1, LY0 - e, LY1 + e, -e, LH + e, M['plaster'], [(MOM[0], MOM[1], GZ, MOM[2])], sh, .5)
     win = (LX0 + 2.6, LX0 + 5.4, .25, 4.6)
     holed(r, 'y', LY1, LX0 - e, LX1 + e, -e, LH + e, M['plaster'], [win], sh, .5)
     holed(r, 'y', LY0, LX0 - e, LX1 + e, -e, LH + e, M['plaster'], [], sh, .5)
@@ -219,9 +221,28 @@ def build_living(M):
     c = (FRONT[0] + FRONT[1]) / 2
     d.box((LX1 - .016, c - .10, .55), (LX1 - .006, c + .10, 1.90), M['pane'])                                                   # strip of glass
     d.box((LX1 - .95, FRONT[0] + .06, .002), (LX1 - .30, FRONT[1] - .06, .016), M['slate'], .4, 3)
-    door(d, M, 'x', LX1, MOM[0], MOM[1], GZ, MOM[2], -1)
-    d.grid((LX1 - .008, MOM[0], GZ + .01), (0, .13, 0), (0, 0, MOM[2] - GZ - .01), M['void'], .4)                                # it stands ajar
+    y0, y1, z1 = MOM                                                        # mom's door: a real opening into a black room
+    for q, r_, z, w_ in ((y0 - .085, y0, GZ, z1 + .085), (y1, y1 + .085, GZ, z1 + .085), (y0, y1, z1, z1 + .085)):
+        d.box((LX1 - .030, q, z), (LX1, r_, w_), M['white'], .5, 2)
+    for y in (y0, y1):
+        d.grid((LX1, y, GZ), (WALL, 0, 0), (0, 0, z1 - GZ), M['white'], .4, (0, 0, .12, 2), .7)
+    a, b, c, e_ = LX1 + WALL, LX1 + 2.2, y0 - 1.2, y1 + 1.2                 # her room: black walls, open towards the door
+    for o, u, v in (((b, c, GZ), (0, e_ - c, 0), (0, 0, 2.6)), ((a, c, GZ), (b - a, 0, 0), (0, 0, 2.6)), ((a, e_, GZ), (b - a, 0, 0), (0, 0, 2.6)), ((a, c, GZ + 2.6), (b - a, 0, 0), (0, e_ - c, 0)),
+                    ((LX1, c, GZ), (b - LX1, 0, 0), (0, e_ - c, 0)), ((LX1, y0, z1), (WALL, 0, 0), (0, y1 - y0, 0)), ((a, c, z1), (0, e_ - c, 0), (0, 0, 2.6 - z1 + GZ)),
+                    ((a, c, GZ), (0, y0 - c, 0), (0, 0, z1 - GZ)), ((a, y1, GZ), (0, e_ - y1, 0), (0, 0, z1 - GZ))):
+        d.grid(o, u, v, M['void'], 2)
+    m_ = (y0 + y1) / 2                                                      # small wall light over her door
+    d.box((LX1 - .12, m_ - .16, z1 + .20), (LX1, m_ + .16, z1 + .25), M['steel'])
+    d.box((LX1 - .11, m_ - .15, z1 + .185), (LX1 - .01, m_ + .15, z1 + .20), M['lamp'])
     d.build()
+    o = Mesh('MomDoor')                                                     # hinged on its left edge, opens into her room
+    w_ = y1 - y0 - .01
+    o.box((0, -w_, .012), (.036, 0, z1 - GZ - .008), M['hwood'], .3, 2)
+    o.grid((-.014, 0, .012), (0, -w_, 0), (0, 0, z1 - GZ - .02), M['hdoor'], .2)
+    o.box((-.045, -w_ + .06, .99), (.0, -w_ + .075, 1.01), M['steel'])
+    o.box((-.050, -w_ + .06, .99), (-.040, -w_ + .17, 1.01), M['steel'])
+    o.build().location = (LX1 + .05, y1 - .005, GZ)
+    mom_door(16)
     # ---- couch facing the room, coffee table, rug, television on the wall you came through
     f, cy = Mesh('Couch'), HY1 - 1.75
     x0, x1, y0, y1 = LX0 + 3.55, LX0 + 4.45, cy - 1.05, cy + 1.05
@@ -266,6 +287,17 @@ def build_living(M):
 HALL_W = (37, 34)                                                           # watts per hall panel: down, and back up off the floor
 
 
+def mom_door(deg):
+    """0 = closed."""
+    bpy.data.objects['MomDoor'].rotation_euler = (0, 0, math.radians(deg))
+
+
+def mom_edge(deg, z):
+    """Point on the free edge of her door, z above the gallery floor."""
+    w, a = MOM[1] - MOM[0] - .015, math.radians(deg)
+    return np.array((LX1 + .05 + w * math.sin(a), MOM[1] - .005 - w * math.cos(a), GZ + z))
+
+
 def area(name, at, to, energy, size, size_y=None, color=(.93, .97, 1.0)):
     l = bpy.data.lights.new(name, 'AREA')
     l.energy, l.color, l.size = energy, color, size
@@ -288,6 +320,8 @@ def lights():
     area('BarUp', (*b, .5), (*b, LH), 170, 4.5, 4.5, (1.0, .97, .93)).data.use_shadow = False
     for i, y in enumerate((LY0 + 1.0, (FRONT[0] + FRONT[1]) / 2, HY1 - .7, LY1 - .8)):
         area('Under%d' % i, (LX1 - .84, y, GZ - .28), (LX1 - .84, y, 0), 15, .22, .22)
+    y = (MOM[0] + MOM[1]) / 2
+    area('MomLight', (LX1 - .34, y, MOM[2] + .17), (LX1 - .02, y - .06, GZ + .9), 9, .28, .08)
     w = bpy.data.worlds.new('House')
     w.use_nodes = True
     bg = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground')
