@@ -69,7 +69,10 @@ you remember mom, asleep, who it might attack. Choice: **get out of the house**,
 Work files: `src/house.py` (hallway and living room), `src/p3_*.py`, `out/part3/`.
 Status: step 1 (stills of the new rooms, floor plan) and the timeline below are approved, Claude's additions included. Step 2 (creature stills `out/part3/step2_*.png`: the scream, on
 the wall, on the ceiling, fingers round mom's door) is approved. Step 3, the movement test of the chase (`out/part3/step3_motion.mp4`, film time 7.0 to
-24.6 s, no sound), is approved ("beautiful"). Step 4, the low-res preview of all 40 s with sound (`out/part3/step4_preview.mp4`), is sent, waiting for the OK (and for the choice of scream). Next: step 5, the whispered narration.
+24.6 s, no sound), is approved ("beautiful"). Step 4, the low-res preview of all 40 s with sound (`out/part3/step4_preview.mp4`), is approved, with scream take 1.
+Step 5, the whispered narration (`out/part3/step5_narration.mp4`), is sent, waiting for the OK. Next: step 6, the final 1080x1920 render and the posting instructions.
+The whisper: "You chose to scream for help." | "Mom is" (at the portrait) ... "still asleep upstairs." (at her door) | "What would you do next?" | "Get out of the house?" | "Or, wake up mom?".
+Silent from the scream until the creature is gone. A whisper is always quieter than the scream.
 Step 4 in short: `film3.py` now holds the whole film in three sets: the bed (`film_bed`), the way out through a real bedroom door (`film_out`, `room.DOORWAY`),
 and the house (`film_house`). It opens on exactly the pose part 2 ended on. You fall out of bed, kick away the vent cover from part 1 and throw the door open.
 "Mom is" stands over the portrait and "still asleep upstairs." under her door, so it works without sound. At the end the lamp over mom's door flickers, then

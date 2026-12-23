@@ -210,13 +210,13 @@ def build():
     # ---- your breath
     pn = np.zeros((N, 2))
     own = np.random.default_rng(12)                                         # its own dice, so that nothing else in the film changes
-    add(pn, S - .33, breath(.31, False, .06, own), GASP, 0)                      # you suck in the air for the scream ...
+    add(pn, S - .30, breath(.29, False, .06, own), GASP, 0)                      # you suck in the air for the scream ...
     y = breath(film.SILENT[0][0] - (S + .84), True, .10, own)
     add(pn, S + .84, y * (1 + .45 * np.sin(2 * np.pi * 9 * np.arange(len(y)) / SR)), GASP * 1.1, 0)                        # ... and what is left of it trembles out
     for t, d, out, g, v in pant():
         add(pn, t, breath(d, out, v), .155 * g, 0)
     add(pn, 24.95, breath(.55, False), .05, 0)
-    add(pn, 25.55, breath(.95, True), .045, 0)
+    add(pn, 26.60, breath(.95, True), .060, 0)                                # between the two halves of the sentence
     # ---- the creature: a sound for every hand that really lands
     for t, p, k in hands():
         g, pan = place_of(p, t)
@@ -242,8 +242,8 @@ def build():
     for i, t in enumerate(film.LAST):
         add(small, t, foot(.5), .30, .1 * (-1) ** i)
     up = np.zeros((N, 2))
-    add(up, 29.35, s2.creak(.75, 13, 21, .4), .42, -.05)
-    add(up, 30.12, s2.creak(.45, 24, 15, .4), .28, -.05)
+    add(up, 29.62, s2.creak(.75, 13, 21, .4), .42, -.05)
+    add(up, 30.32, s2.creak(.45, 24, 15, .4), .28, -.05)
     for t in (37.84, 38.00, 38.17):
         add(up, t, lamp_dies(), .20, -.4)
     for j, t0 in enumerate(film.CREEP):
@@ -267,7 +267,8 @@ def build():
     if getattr(film, 'SAY', None):
         s1.film = SimpleNamespace(HERE=film.HERE, SAY=film.SAY)
         voice, dk = s1.narration()
-        mix = mix * (1 - .62 * dk)[:, None] + voice[:, None]
+        voice = voice * db(np.where(T < 3, -5.0, -3.0))                     # a whisper is never louder than the scream
+        mix = mix * (1 - .68 * dk)[:, None] + voice[:, None]
     f = np.ones(N)
     f[-int(.012 * SR):] = np.linspace(1, .6, int(.012 * SR))
     return np.clip(np.where(np.abs(mix) > .70, np.sign(mix) * (.70 + .14 * np.tanh((np.abs(mix) - .70) / .14)), mix) * f[:, None], -.84, .84)

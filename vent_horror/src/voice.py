@@ -23,7 +23,13 @@ LINES = {'1_vent': ("Something was in my vent.", 1.0),
          'p2_foot': ("It's at the foot of your bed.", 1.0),
          'p2_check': ("It's checking if you're asleep.", 1.0),
          'p2_scream': ("Scream, for help?", .70),                           # slow, or "scream" is heard as "screen"
-         'p2_keep': ("Or, keep pretending?", 1.0)}
+         'p2_keep': ("Or, keep pretending?", 1.0),
+         # part 3 (its question is '4_next' again; the scream is made by scream.py)
+         'p3_chose': ("You chose to scream for help.", 1.2),                # quick: it has to be out before you suck in the air for the scream
+         'p3_mom': ("Mom is", .85),                                         # you see her portrait, and the sentence stops ...
+         'p3_asleep': ("Still asleep upstairs.", .95),                      # ... until you see her door
+         'p3_out': ("Get out of the house?", .90),
+         'p3_wake': ("Or, wake up mom?", .85)}
 
 
 def speak(session, tok, voice, text, speed):

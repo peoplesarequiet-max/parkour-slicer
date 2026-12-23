@@ -26,9 +26,11 @@ SILENT = [(3.14, 3.50), (19.15, 24.15)]
 LOOK1, LOOK2, TURN = (9.70, 12.13), (14.10, 16.05), 19.15                    # looks back over the shoulder | turns round in the living room
 # quick fades through black at the scene changes: (starts to fade, black, still black, picture is back)
 FADES = [(3.60, 3.70, 3.84, 4.12), (30.84, 31.00, 31.06, 31.32), (39.74, 39.95, 41, 42)]
+# the whispered narration: (voice/NAME.wav, time). It is silent from the scream until the creature is gone
+SAY = [('p3_chose', .03), ('p3_mom', 25.50), ('p3_asleep', 27.62), ('4_next', 31.40), ('p3_out', 33.40), ('p3_wake', 35.62)]
 # (from, to, lines, centre height, size of one letter pixel at 1080 wide)
-TEXTS = [(0, SCREAM, 'You chose|to scream|for help.', .185, 13), (SCREAM + .03, 3.14, 'HELP!', .660, 25), (24.95, 26.95, 'Mom is', .115, 14), (28.30, 30.84, 'still asleep|upstairs.', .115, 11),
-         (31.40, LEN, 'What would|you do|next?', .165, 13), (33.42, LEN, 'Get out of|the house', .600, 9), (35.64, LEN, 'or', .678, 9), (35.92, LEN, 'Wake up|mom', .755, 9)]
+TEXTS = [(0, SCREAM, 'You chose|to scream|for help.', .185, 13), (SCREAM + .03, 3.14, 'HELP!', .660, 25), (25.54, 27.12, 'Mom is', .115, 14), (27.66, 30.84, 'still asleep|upstairs.', .115, 11),
+         (31.40, LEN, 'What would|you do|next?', .165, 13), (33.42, LEN, 'Get out of|the house', .600, 9), (35.64, LEN, 'or', .678, 9), (36.14, LEN, 'Wake up|mom', .755, 9)]
 
 # ---------------------------------------------------------------- you: where you run, how fast, where you look
 _pts = A((X, HY0 - .10), (X + .02, HY0 + 2), (X - .04, HY0 + 5), (X + .10, HY0 + 8.6), (X + .24, HY0 + 11), (X + .05, HY0 + 14.5), (X - .03, HY0 + 18), (X + .06, HY0 + 21.5), (X + .10, HY0 + 25),
