@@ -17,7 +17,7 @@ def plan(px, py):
 
 DOOR_X = plan(639.5, 0)[0]                  # door centre on the long far wall (y = W)
 DOOR = (DOOR_X - .43, DOOR_X + .43, 2.00)   # x0, x1, top
-VENT = (DOOR_X - .28, DOOR_X + .28, 2.10, 2.38)   # x0, x1, z0, z1
+VENT = (DOOR_X - .28, DOOR_X + .28, 2.105, 2.405)   # x0, x1, z0, z1
 BED_AT = Vector((.10, .53, 0))              # middle of the headboard, bed runs towards +x
 BED = (-0.45, 0.45, 1.95, 0.41)             # local: half widths, length, mattress top
 CAM = Vector((.42, .53, 1.03))              # on the pillow

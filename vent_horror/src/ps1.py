@@ -184,8 +184,8 @@ def setup_render(samples=16, w=LOW_W, h=LOW_H):
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16 - 0.47
 
 
-def ps1_post(rgb, exposure=1.0, vignette=0.35):
-    """HxWx3 uint8 low-res frame -> 1080x1920 dithered 15-bit frame."""
+def ps1_post(rgb, exposure=1.0, vignette=0.35, scale=SCALE):
+    """HxWx3 uint8 low-res frame -> dithered 15-bit frame, scaled up by whole pixels."""
     a = rgb.astype(np.float32) / 255 * exposure
     h, w = a.shape[:2]
     y, x = np.mgrid[0:h, 0:w]
@@ -193,4 +193,4 @@ def ps1_post(rgb, exposure=1.0, vignette=0.35):
     a *= (1 - vignette * np.clip(r, 0, 1) ** 2.2)[..., None]
     d = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w, None]
     a = np.clip(np.round(a * 31 + d) / 31, 0, 1)
-    return np.kron((a * 255).astype(np.uint8), np.ones((SCALE, SCALE, 1), np.uint8))
+    return np.kron((a * 255).astype(np.uint8), np.ones((scale, scale, 1), np.uint8))

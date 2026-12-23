@@ -36,6 +36,13 @@ def ik(shoulder, wrist, pole):
     return shoulder + ax * a + ortho(pole, ax) * math.sqrt(max(0, L1 * L1 - a * a)), reach
 
 
+def arm_pole(h, n, u, out, f):
+    """Which way the elbow points. low: 0 = arched up, 1 = splayed flat; pole/mix: override (used inside the duct)."""
+    c, w = h.get('low', 0.0), h.get('mix', 0.0)
+    p = unit(unit(n + u) * .75 * (1 - c) + out * (.55 + .5 * c) - f * .15)
+    return p if w == 0 else unit(p * (1 - w) + np.asarray(h['pole'], float) * w)
+
+
 class Builder:
     def __init__(self):
         self.v, self.f, self.uv, self.c, self.m = [], [], [], [], []
@@ -130,7 +137,8 @@ def hand(b, at, fwd, nrm, side, curl=FLAT, spread=1.0):
     r_ = right if not flip else -right
     b.tube(ctr, [r_] * 4, [nrm] * 4, (.021, .032, .042, .037), (.017, .017, .016, .012), 0, 6,
            [(.80, .76, .75)] * 3 + [(.62, .56, .56)], 0, .4)
-    for x, y, sp, ls in FINGERS + [THUMB]:
+    per_finger = np.ndim(curl) == 2                                         # optionally one row of joints per finger
+    for fi, (x, y, sp, ls) in enumerate(FINGERS + [THUMB]):
         an = math.radians(sp * spread)
         d = fwd * math.cos(an) + right * math.sin(an)
         s_ = np.cross(d, nrm)
@@ -138,7 +146,7 @@ def hand(b, at, fwd, nrm, side, curl=FLAT, spread=1.0):
         pts, dirs = [p - d * .010], []
         thumb = sp == THUMB[2]
         for k, l in enumerate(ls):
-            pt = math.radians(curl[k] - (12 if thumb and k == 0 else 0))
+            pt = math.radians((curl[fi][k] if per_finger else curl[k]) - (12 if thumb and k == 0 else 0))
             q = d * math.cos(pt) + nrm * math.sin(pt)
             pts.append(pts[-1] + q * (l + (.010 if k == 0 else 0)))
             dirs.append(q)
@@ -203,6 +211,7 @@ def build(pose):
            [(.6, .56, .56)] + [(.82, .78, .78)] * 5, 0, 1.2)
     head(b, hp, hr, hf, hu)
     # ---- arms
+    b.arm_at, b.shoulder = [], []               # first vertex of each arm, shoulder positions
     b.hand_at = []                              # first vertex of each hand, for the sliding check
     report, b.caps = [], [('head', hp - hu * .05, hp + hu * .06, .075)]
     b.caps += [('body%d' % k, P[k], P[k + 1], .055) for k in range(NSEG)]
@@ -210,10 +219,11 @@ def build(pose):
         s, side = PAIRS[i // 2], (-1 if i % 2 == 0 else 1)
         o, r, u, f = sample(P, s), unit(sample(R, s)), unit(sample(U, s)), unit(sample(F, s))
         sh = o + r * side * .070 + u * .018
+        b.arm_at.append(len(b.v)), b.shoulder.append(sh)
         at, n = np.asarray(h['at'], float), unit(np.asarray(h['nrm'], float))
         hf_ = ortho(np.asarray(h['fwd'], float), n)
         wr = at - hf_ * .012 + n * .040
-        el, reach = ik(sh, wr, h.get('pole', unit(n + u) * .75 + r * side * .55 - f * .15))
+        el, reach = ik(sh, wr, arm_pole(h, n, u, r * side, f))
         report.append(reach)
         b.caps += [('arm%d upper' % i, sh, el, .018), ('arm%d fore' % i, el, wr, .016), ('arm%d hand' % i, at + n * .02, at + n * .02 + hf_ * .19, .018)]
         d1, d2 = unit(el - sh), unit(wr - el)
@@ -305,9 +315,21 @@ def update_object(o, pose):
 
 
 def wall_report(b, room):
-    """Vertices that ended up inside a wall, the ceiling or the floor (the vent hole is allowed)."""
+    """Vertices inside a wall, the ceiling or the floor. The vent hole is allowed; an arm still partly in the duct is
+    judged by where it crosses the wall plane, because whatever is behind the wall cannot be seen."""
     v, e = np.asarray(b.v), .008
     x0, x1, z0, z1 = room.VENT
-    hole = (v[:, 0] > x0) & (v[:, 0] < x1) & (v[:, 2] > z0) & (v[:, 2] < z1)
-    d = np.max([v[:, 2] - room.H, -v[:, 2], -v[:, 0], v[:, 0] - room.L, -v[:, 1], np.where(hole, -1, v[:, 1] - room.W)], 0)
-    return int((d > e).sum()), float(d.max())
+    ok = (v[:, 0] > x0) & (v[:, 0] < x1) & (v[:, 2] > z0) & (v[:, 2] < z1)
+    ends = b.arm_at + [len(v)]
+    miss = 0.0
+    for i, sh in enumerate(b.shoulder):
+        up, fo = [c for c in b.caps if c[0] in ('arm%d upper' % i, 'arm%d fore' % i)]
+        if max(sh[1], up[2][1], fo[2][1]) <= room.W + .03:
+            continue
+        ok[ends[i]:ends[i + 1]] |= v[ends[i]:ends[i + 1], 1] > room.W
+        for p, q in ((up[1], up[2]), (fo[1], fo[2])):
+            if (p[1] - room.W) * (q[1] - room.W) < 0:
+                c = p + (q - p) * (room.W - p[1]) / (q[1] - p[1])
+                miss = max(miss, x0 - c[0], c[0] - x1, z0 - c[2], c[2] - z1)
+    d = np.max([v[:, 2] - room.H, -v[:, 2], -v[:, 0], v[:, 0] - room.L, -v[:, 1], np.where(ok, -1, v[:, 1] - room.W)], 0)
+    return int((d > e).sum()) + int(miss > e), max(float(d.max()), miss)
