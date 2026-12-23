@@ -73,7 +73,7 @@ def build():
         mix[:, c] += (hum * .024 + air * .015) * h_env
     # ---- one low drone (its upper partials keep it audible on a phone speaker)
     dr = np.zeros(N)
-    for f, a in ((41, 1), (43.5, .8), (82, .8), (87, .6), (123.03125, .5), (164, .35), (174.0, .28), (246.0625, .16)):
+    for f, a in ((41, 1), (43.5, .8), (82, .8), (87, .6), (123.03125, .5), (164, .35), (174.0, .34), (246.0625, .34), (261.0, .30), (328, .24), (348.03125, .20), (492, .09)):
         f = round(f * L) / L
         dr += a * np.sin(2 * np.pi * f * T + 1.7 * np.sin(2 * np.pi * 5 / L * T))
     d_env = env([(0, .62), (1.5, 1), (1.79, 1), (1.80, 0), (17.0, 0), (17.6, .12), (20, .62), (26.6, 1), (27.36, .9), (27.45, 0), (30.0, 0),
@@ -111,7 +111,7 @@ def build():
     mix += hook + verb(hook, .35, 500, 6000, 1) * .25
     mix += near * .85 + verb(near, .45, 180, 5000, 2) * .32
     mix += verb(far, .95, 130, 1500, 3) * .75
-    mix += crash * .8 + verb(crash, .5, 200, 6000, 4) * .30
+    mix += crash * 1.15 + verb(crash, .5, 200, 6000, 4) * .30
     # ---- hands: every tap is a real footfall from the crawl, voiced by what it lands on
     taps = np.zeros((N, 2))
     for i in range(6):
@@ -128,7 +128,7 @@ def build():
                 y[j:j + n] += R.normal(0, .55, n) * np.exp(-np.arange(n) / (.0018 * SR))
             y = filt(y, 'lowpass', lp)
             yaw = np.degrees(np.arctan2(p[1] - film.room.CAM[1], p[0] - film.room.CAM[0]))
-            add(taps, t1 - .012, y, 1.25 * R.uniform(.75, 1.1) * (2.6 / dist) ** 1.1, float(np.clip((22 - yaw) / 45, -.6, .6)))
+            add(taps, t1 - .012, y, 1.0 * R.uniform(.75, 1.1) * min(1.15, (2.6 / dist) ** 1.1), float(np.clip((22 - yaw) / 45, -.6, .6)))
     mix += taps + verb(taps, .38, 160, 3800, 5) * .30
     # ---- levels, then hard gates so silence is really silence
     mix = np.tanh(mix * .80)
