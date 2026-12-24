@@ -3,16 +3,14 @@
 The memory of this series. Read it before working on any episode, and update it when an episode is finished.
 "Decided" means the user asked for it or approved it. "Open" means nobody has decided yet: ask, don't assume.
 
-## Where the story stands (end of part 3)
+## Where the story stands (end of part 4, the end of the series)
 
-Still 3:07 at night. The viewer chose **scream for help**. They screamed in its face, fell out of bed and ran down the long white hallway with the
-thing behind them on walls and ceiling, the lights dying as it passed. In the living room they turned round: it was gone, and the lights came back.
-Only the paintings it knocked down are left on the floor. Then they saw mom's portrait. **She is still asleep upstairs, and her door stands ajar.**
-The viewer stands in the living room, behind the couch, with the front door and the stairs in front of them. What they may not have noticed: the lamp over
-mom's door flickers, and pale fingers come round it from the inside and push it further open. **It is already in her room.** The viewer was asked to choose:
+**The story is finished.** Still 3:07 at night. The viewer went up to wake mom, the creature came out of the vent over her bed, and you and mom ran out of
+the front door together. On the porch the whisper said "You made it out.", and mom asked: **"Who said that?"** Pale fingers came through the vent in the
+porch ceiling above her. The whisper in all four parts was never the viewer: **it was the creature.** It had followed them through the air ducts.
 
-- **Get out of the house**, or
-- **Wake up mom**
+There is no vote and no next part planned: part 4 is the last part by the user's decision. Only continue the story if the user asks for it. The votes
+that led here: act like you're asleep (part 2), scream for help (part 3), wake up mom (part 4, chosen by the user).
 
 ## Part 1 (finished, `out/final.mp4`, 37.5 s)
 
@@ -104,7 +102,7 @@ Timeline (approved; * = Claude's own additions):
 The approved film differs from the table in two small things: the whisper is split ("Mom is" at the portrait, "still asleep upstairs." when you see her
 door), and the fingers take the last two seconds.
 
-## Part 4 (in progress, the last part): "Wake up mom"
+## Part 4 (finished, `out/part4/final.mp4`, 42 s, the last part): "Wake up mom"
 
 Decided by the user: the choice is **wake up mom**, this is the **last part**, and the creature **wants to crawl out of mom's vent, because that is where it
 vanished to** in part 3. The user asked Claude to think of the ending.
@@ -119,11 +117,13 @@ Step 4, the preview with sound, is approved (`out/part4/step4_preview.mp4`; `fil
 - **The whisper is written in white, as in every part. What you and mom say is smaller and yellow** ("RUN!" is red), so that the ending works without sound too.
 - The crickets stop just before "You made it out." From the moment the fingers come through the porch vent until the end there is no sound at all.
 
-Step 5 is the voices (`out/part4/step5_voices.mp4`; `SAY` in `src/film4.py`, whispers by `src/voice.py`, people by `src/people.py`):
+Step 5, the voices, is approved (`out/part4/step5_voices.mp4`; `SAY` in `src/film4.py`, whispers by `src/voice.py`, people by `src/people.py`):
 - **The whisper**: the same recording recipe as in parts 1-3. Only "You made it out." has a faint tinny echo from the left, as if it comes from the duct above mom: a hint for whoever listens closely.
 - **You**: the same person as the scream of part 3 (half a woman's, half a man's voice), now quiet and neutral.
 - **Mom**: one woman's voice for both lines; "RUN!" is a real shout, about 4 dB above the whisper, as the scream in part 3 was. Her mouth moves on who - said - that.
 - Checked with a speaker recogniser: whispers match each other (0.77 and more), no two different speakers do (0.44-0.69).
+
+Step 6, the final 1080x1920 render, is made and sent. Cover for posting: the very first frame (both hands are on the door for the first 0.8 s only).
 
 **The ending (Claude's idea, approved): the whisper was never you. It was the creature.** You and mom get out and shut the door. The whisper says "You made
 it out." Mom slowly turns to you: "Who said that?" Above her, fingers come through the vent in the porch ceiling: the first picture of part 1 again.
@@ -178,7 +178,7 @@ ceiling), fear, talk. In her room the moon never lights the creature itself, onl
   the front door is under that gallery. Mom's portrait hangs at the end of the hallway. The hallway is bright, so the creature stays in the dark part.
 - Sound is generated in Python: AC hum, metal banging, crash, hand taps, one low drone. No music. Real silence before the scares.
 - Text is short, large, centred and clear of the app buttons at the bottom and right.
-- Each short opens with a hook, ends on a question to the viewer and loops cleanly into its start.
+- Each short opens with a hook, ends on a question to the viewer (part 4 ends on mom's question) and loops cleanly into its start.
 
 ## Open
 
@@ -194,9 +194,9 @@ ceiling), fear, talk. In her room the moon never lights the creature itself, onl
 ## Making the next part
 
 - Reuse `src/`: `room.py`, `creature.py`, `crawl.py` (movement), `film.py` (timeline), `sound.py`, `voice.py`, `finish.py`.
-  Commands are in `README.md`. Copy the timeline for a new part so the older parts can still be rebuilt. `film3.py`, `sound3.py`, `finish3.py` are
-  the newest (running, the house, three sets in one film); `film2.py` has the still head, eye jumps and eyelids for scenes in bed.
-- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes, part 2's 1200 frames about 55 minutes, part 3's a bit over an hour.
+  Commands are in `README.md`. Copy the timeline for a new part so the older parts can still be rebuilt. `film4.py`, `sound4.py`, `finish4.py` are
+  the newest (climbing out of a vent, two people, several voices); `film3.py` has the running and the hallway; `film2.py` has the still head, eye jumps and eyelids for scenes in bed.
+- 6 samples look the same as 48 in this style. With 3 render workers on 4 cores, 894 full frames took about 35 minutes, part 2's 1200 frames about 55 minutes, part 3's a bit over an hour, part 4's 1253 frames about 73 minutes.
 - Before the final render, check the camera of all frames for single steps out of line with their neighbours, not only at the joins: part 3 had a jerk of
   45 degrees for four frames that nobody noticed in two previews.
 - The pixel font in `finish.py` only holds the letters used so far: a new text may need a new letter drawn.

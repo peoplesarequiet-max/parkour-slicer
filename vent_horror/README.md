@@ -35,7 +35,7 @@ Its film clock starts at -2 s, so frames before zero have negative numbers. Line
     .venv/bin/python src/sound3.py sound3.wav                         # soundtrack, timed from film3.py
     .venv/bin/python src/finish3.py RAWDIR sound3.wav out/part3/final.mp4 1080
 
-## Part 4 (in progress)
+## Part 4
 
     .venv/bin/python src/p4_step1_rooms.py 16                         # stills of the gallery, mom's room and the porch -> out/part4/
     .venv/bin/python src/p4_plan.py                                   # floor plan with your way and the air ducts
@@ -47,6 +47,7 @@ Its film clock starts at -2 s, so frames before zero have negative numbers. Line
     python src/people.py MODEL.onnx VOICEDIR voice                    # what you and mom say (already made, in voice/); also needs pyworld
     .venv/bin/python src/sound4.py sound4.wav                         # soundtrack with the voices, timed from film4.py
     .venv/bin/python src/finish4.py RAWDIR sound4.wav out/part4/step4_preview.mp4 540
+    .venv/bin/python src/finish4.py RAWDIR sound4.wav out/part4/final.mp4 1080
 
 ## Narration
 
