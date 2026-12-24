@@ -139,9 +139,13 @@ def build_room(M):
         z += float(np.interp(x, XS, top_)) * max(0, 1 - d * d) ** .8
         out = max(q0 - .03 - y, y - q1 - .03, 0)                            # over the edge it hangs down
         return (k.x, OY + (max(q0 - .035, min(q1 + .035, y)) if out else y), h.GZ + z - out * 1.25)
+
+    def folded(k):                                                          # the sheet lies on the quilt, and hangs in front of it
+        x, y, z = cover(k)
+        return x, y + (-.016 if k.y - OY < q0 - .03 else (.016 if k.y - OY > q1 + .03 else 0)), z + .016
     q = Mesh('MomQuilt')
     q.grid(R(1.86, q0 - .24, t), (1.30, 0, 0), (0, q1 - q0 + .48, 0), M['quilt'], .055, (0, 0, 1.4, 2.0), None, cover)
-    q.grid(R(3.03, q0 - .16, t), (.14, 0, 0), (0, q1 - q0 + .32, 0), M['sheet'], .05, (0, 0, .3, 4), .95, lambda k: (lambda c: (c[0], c[1], c[2] + .016))(cover(k)))      # the sheet folded over its edge
+    q.grid(R(3.03, q0 - .16, t), (.14, 0, 0), (0, q1 - q0 + .32, 0), M['sheet'], .05, (0, 0, .3, 4), .95, folded)      # the sheet folded over its edge
     q.grid(R(3.17, q0 - .02, t), (0, q1 - q0 + .04, 0), (-.03, 0, 1), M['sheet'], .055, (0, 0, 4, .3), .55, lambda k: (k.x, k.y, h.GZ + t + (cover(Vector((OX + 3.17, k.y, 0)))[2] + .016 - h.GZ - t) * (k.z - h.GZ - t)))
     q.grid(R(1.86, q0 - .03, t + .03), (0, q1 - q0 + .06, 0), (0, 0, -.30), M['quilt'], .1, (0, 0, 1.5, .3), .75)
     q.build(smooth=True)

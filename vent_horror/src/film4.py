@@ -447,7 +447,7 @@ def render(raw, samples, height, frames):
     at_door = [still.mesh_of(b, 'DoorHand%d' % i, skin) for i, b in enumerate(door_hands(0))]
     still.only(h.area('FingerLight', (h.LX1 - 1.3, h.MOM[0] - .5, h.GZ + 2.1), h.mom_edge(20, 1.45), 14, .25), *at_door)
     at_vent = [still.mesh_of(b, 'PorchHand%d' % i, skin) for i, b in enumerate(still.slat_fingers((0, 0)))]
-    still.only(h.area('HandKey', (h4.OX + 2.6, C - .8, 1.9), (h4.OX + 1.45, C, 2.45), 6, .3, None, (.80, .86, 1.0)), *at_vent)
+    still.only(h.area('HandKey', (h4.OX + 2.6, C - .8, 1.9), (h4.OX + 1.45, C, 2.45), 14, .3, None, (.80, .86, 1.0)), *at_vent)
     she = h4.standing(M, MOM_AT, 'rest')
     still.only(h.area('MomKey', (h4.OX + 3.3, C + 1.5, 1.75), (h4.OX + 1.6, C, 1.45), 16, .5, None, (.62, .74, 1.0)), *she)
     held = mother.clasp(M).build()
