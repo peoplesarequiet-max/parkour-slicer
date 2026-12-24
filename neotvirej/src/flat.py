@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-import house as h, mother, ps1
+import house as h, house4 as h4, mother, ps1
 import textures as T
 import tex as X
 from room import Mesh
@@ -260,17 +260,37 @@ def build_bed(M):
                 lambda p, i, j: (i / 3, j / 3), lambda p: .75 + .25 * min(1, max(0, (p[2] - t - .1) / .12)))
     hd.build()
 
-    def cover(k):
-        x, y = k.x, k.y
-        top, mid = lump(x)
-        z = t + .028 + .009 * math.sin(x * 23 + y * 9) + .007 * math.sin(y * 27 - x * 7)
-        q = abs(y - mid) / .27
-        z += top * max(0, 1 - q * q) ** .75
-        out = max(y0 - .02 - y, 0)                                          # over the front edge it hangs down
-        return x, max(y0 - .03 - .012 * math.sin(x * 31) * min(1, out * 8), y) if out else y, z - out * 1.15
     q = Mesh('KidQuilt')
-    q.grid((x0 + .02, y0 - .30, t), (1.50, 0, 0), (0, y1 - y0 + .29, 0), M['quilt'], .045, (0, 0, 2.2, 1.7), None, cover)
+    q.grid((x0 + .02, y0 - .30, t), (1.50, 0, 0), (0, y1 - y0 + .29, 0), M['quilt'], .045, (0, 0, 2.2, 1.7))
+    FLAT[:] = [(p.x, p.y) for p in q.v]
     q.build(smooth=False)
+    lift_quilt(0)
+
+
+FLAT = []                                                                   # the blanket before it is laid over anything
+ARM_X = .50                                                                 # here her arm comes out from under it
+
+
+def cover(x, y, k=0.0):
+    """Where a point of the blanket lies. k: 0 = everybody sleeps, 1 = held up at the edge by an arm."""
+    y0, t = BED[2], BED[4]
+    top, mid = lump(x)
+    z = t + .028 + .009 * math.sin(x * 23 + y * 9) + .007 * math.sin(y * 27 - x * 7)
+    q = abs(y - mid) / .27
+    z += top * max(0, 1 - q * q) ** .75
+    out = max(y0 - .02 - y, 0)                                              # over the front edge it hangs down
+    w = (x, max(y0 - .03 - .012 * math.sin(x * 31) * min(1, out * 8), y) if out else y, z - out * 1.15)
+    if k:
+        a = k * math.exp(-(abs(x - ARM_X - .05) / .16) ** 3)
+        up = max(z, t + .300 - .12 * max(0, y - y0 - .08) / .3) if y < y0 + .38 else z
+        w = (x, w[1] + (y0 - .02 - out * .62 - w[1]) * a if out else y, w[2] + (up - out * .06 - w[2]) * a)
+    return w
+
+
+def lift_quilt(k):
+    v = bpy.data.objects['KidQuilt'].data
+    v.vertices.foreach_set('co', np.array([cover(x, y, k) for x, y in FLAT], np.float32).ravel())
+    v.update()
 
 
 def build_kitchen(M):
@@ -396,6 +416,9 @@ def build_landing(M):
     r.box((-.385, LY0 + .014, 1.10), (-.365, LY0 + .018, 1.12), M['sodium'])
     mother.loft(r, [[(.55 + q * math.cos(k * math.pi / 4), -1.45 + q * math.sin(k * math.pi / 4), z) for k in range(8)] for q, z in ((.13, LH - .01), (.13, LH - .07), (.001, LH - .11))], M['bulb'], lambda p, i, j: (i / 8, j / 3))
     r.build()
+    s = Mesh('L_Shaft')                                                     # black behind the gap round the lift door
+    s.grid((LIFT[0] - .3, LY0 - .06, -.1), (LIFT[1] - LIFT[0] + .6, 0, 0), (0, 0, 2.4), M['void'], .5)
+    s.build()
     # the lift door is on hinges; the light of the cabin shines through its narrow wired window
     d, wd = Mesh('L_LiftDoor'), LIFT[1] - LIFT[0] - .01
     s0, s1, z0, z1 = wd / 2 - .075, wd / 2 + .075, .95, 1.72
@@ -416,10 +439,12 @@ def lights():
     A('KidWindow', ((BWIN[0] + BWIN[1]) / 2 + .25, BY1 + .85, 2.65), (.35, BY0 + .7, 0), 44, .5, color=(1.0, .60, .30))
     A('KidFill', (.5, BY0 + .4, 1.9), (.4, BY1 - .4, .4), 4.0, .9, color=(.55, .66, 1.0)).data.use_shadow = False
     A('KitchenWindow', (KX1 + .9, 2.4, .9), (KX0 + .2, 1.6, 2.1), 34, .7, color=(1.0, .60, .30))
+    A('Spill', (KX0 + .35, 1.75, 1.75), (.75, 1.10, 1.55), 0, .7, color=(1.0, .66, .36))
     A('KitchenFill', (KX0 + .3, 1.9, 1.9), (KX1, 1.8, .6), 3.0, .8, color=(.60, .68, 1.0)).data.use_shadow = False
     lx, ly, lh = LAMP
     A('X_Lamp', (lx - .45, ly, GROUND + lh - .08), (lx - .55, ly, GROUND), 235, .35, color=(1.0, .50, .15))
     A('X_Sky', (lx + 2, ly, GROUND + 16), (lx + 2, ly, GROUND), 1350, 34, color=(.55, .56, .90)).data.use_shadow = False
+    A('X_Bounce', (lx - 1.2, ly - .5, GROUND + .05), (lx - 1.2, ly - .5, 9), 34, 3.2, color=(1.0, .68, .40)).data.use_shadow = False      # what the snow gives back
     A('L_Lamp', (.55, -1.45, LH - .13), (.55, -1.45, 0), 40, .24, color=(1.0, .88, .62))
     A('L_Up', (.55, -1.45, .4), (.55, -1.45, LH), 13, 2.4, color=(1.0, .88, .66)).data.use_shadow = False
     w = bpy.data.worlds.new('Night')
@@ -445,7 +470,42 @@ def show(landing=False):
     """Landing: only what the peephole sees. Otherwise the flat, its mirror image and the yard."""
     for o in bpy.data.objects:
         if o.type in ('MESH', 'LIGHT'):
-            o.hide_render = (o.name[:2] != 'L_') if landing else (o.name[:2] == 'L_')
+            o.hide_render = (o.name[:2] != 'L_') if landing else (o.name[:2] == 'L_' or o.name[:3] == 'You')      # you are only ever in the mirror ('V_You')
+
+
+def glow(mat, k):
+    for n in bpy.data.materials[mat].node_tree.nodes:
+        if n.type == 'EMISSION':
+            n.inputs['Strength'].default_value = k
+
+
+def dead(k):
+    """The lamp in the hall: 1 = on, 0 = off."""
+    """Below 1 the street light that falls in through the kitchen is seen."""
+    for n, e in (('HallLamp', 27), ('HallUp', 10)):
+        for q in (n, 'V_' + n):
+            bpy.data.objects[q].data.energy = e * k
+    for q in ('Spill', 'V_Spill'):
+        bpy.data.objects[q].data.energy = 20 * (1 - k)
+    glow('bulb', k * (.45 if k < .9 else 1))
+
+
+def only(name, at, to, energy, size, color, objects):
+    """A weak lamp that touches nothing but these objects."""
+    o = h.area(name, at, to, energy, size, color=color)
+    h4.link(o, [bpy.data.objects[n] for n in objects], name)
+    return o
+
+
+def dark_landing(cabin=1.0):
+    """The lamp on the landing is off. Only the cabin of the lift shines, through its narrow window."""
+    bpy.data.objects['L_Lamp'].data.energy, bpy.data.objects['L_Up'].data.energy = 1.4, 3.6
+    glow('bulb', .02)
+    if 'L_Cabin' not in bpy.data.objects:
+        x = (LIFT[0] + LIFT[1]) / 2
+        h.area('L_Cabin', (x, LY0 + .06, 1.34), (x, 0, .75), 48, .15, .77, (1.0, .86, .55))
+    bpy.data.objects['L_Cabin'].data.energy = 48 * cabin
+    glow('wired', .8 * cabin)
 
 
 _lens = {}
@@ -461,12 +521,14 @@ def lens(cam, deg):
             (o.modifiers.get('PS1') or o.modifiers.new('PS1', 'NODES')).node_group = _lens[deg]
 
 
-def build_scene():
+def build_scene(people=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _lens.clear()
     M = materials()
     build_hall(M), build_phone(M), build_kid(M), build_kitchen(M), build_yard(M), build_landing(M)
     lights()
+    if people:
+        people(M)                                                           # before the mirror is made, so that they are in it
     mirror_world()
     cam = h.camera()
     lens(cam, 72)

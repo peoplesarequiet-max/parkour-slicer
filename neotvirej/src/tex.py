@@ -219,3 +219,55 @@ def tiles():
     a = flat(32, 32, (.74, .72, .62)) * (.90 + .16 * noise(32, 32, 4, 227))[..., None]
     a[::8], a[:, ::8] = (.44, .42, .36), (.44, .42, .36)
     return a
+
+
+def face(eyes=1.0, mouth=0.0, look=(0, 0), worry=0.5, skin=(.78, .58, .47), hair=(.19, .11, .06), fringe=0.0, cold=0.0, kid=False):
+    """A face from the front, 64 x 64, row 0 = top of the head. It could be a boy or a girl. eyes, mouth: 0 = closed, 1 = wide. fringe: how far the hair hangs down. cold: red nose and cheeks."""
+    n = 64
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    v, u = (y + .5) / n, (x + .5) / n
+    a = flat(n, n, skin) * (.92 + .13 * noise(n, n, 8, 246))[..., None]
+    a *= (1 - .26 * np.clip((np.abs(u - .5) - .20) / .3, 0, 1))[..., None]
+    red = np.maximum(0, 1 - np.minimum(np.hypot((np.abs(u - .5) - .20) / .10, (v - .62) / .07), np.hypot((u - .5) / .06, (v - .61) / .06)))[..., None] * (.18 + .5 * cold)
+    a = a * (1 - red) + np.array((.76, .26, .22)) * red
+    for s in (-1, 1):
+        q = np.abs(u - .5 - s * .165)
+        d = s * (u - .5) - .165
+        a[(q < .10) & (np.abs(v - .415 + .015 * (1 - (q / .10) ** 2) + worry * (.004 - .22 * d)) < (.009 if kid else .016))] = np.array(hair) * (1.9 if kid else 1.1)
+        a[(q < .10) & (np.abs(v - .505) < .060)] *= .80
+        e = .100 if kid else .085
+        lid = .038 * eyes * np.sqrt(np.clip(1 - (q / e) ** 2, 0, 1))
+        ball = (q < e) & (np.abs(v - .505) < lid)
+        a[ball] = (.86, .85, .82)
+        g = np.hypot(u - .5 - s * .165 - .040 * look[0], v - .505 - .020 * look[1])
+        a[ball & (g < (.052 if kid else .040))] = (.20, .15, .10)
+        a[ball & (g < (.030 if kid else .020))] = (.02, .02, .02)
+        if eyes <= .15:
+            a[(q < .088) & (np.abs(v - .517) < .010)] = np.array(hair) * .6
+    a[(np.abs(u - .5) < .036) & (np.abs(v - .655) < .011)] *= .66
+    w, o = (.055 if kid else .085) - .02 * mouth, .055 * mouth
+    if mouth > .1:
+        a[np.hypot((u - .5) / w, (v - .765) / (o + .010)) < 1] = np.array(skin) * (.72, .56, .56)
+        a[np.hypot((u - .5) / (w * .76), (v - .765) / o) < 1] = (.09, .02, .02)
+    else:
+        a[(np.abs(u - .5) < w) & (np.abs(v - .765) < .009)] = np.array(skin) * (.52, .38, .38)
+    if fringe:
+        a[v < fringe + .045 * np.sin(u * 23) + .03 * np.sin(u * 51 + 1)] = hair
+    return a
+
+
+def oldskin():
+    """Klekánice: grey and thin as paper, dark in the folds."""
+    h = w = 64
+    a = flat(h, w, (.74, .72, .66)) * (.70 + .42 * noise(h, w, 4, 247))[..., None]
+    n = noise(h, w, 4, 248)
+    vein = np.exp(-((n - .5) / .014) ** 2)[..., None]
+    a = a * (1 - .5 * vein) + .5 * vein * np.array((.24, .25, .31))
+    a[::7] *= .82                                                            # folds across
+    return a
+
+
+def rag():
+    a = flat(64, 64, (.26, .24, .22)) * (.6 + .7 * noise(64, 64, 6, 249))[..., None]
+    a[:, ::3] *= .8
+    return a

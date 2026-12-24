@@ -48,8 +48,15 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
 ## Where the work stands
 
 - Story and part 1: approved. Voices: approved from a sample (`out/part1/hlasy_ukazka.mp3`).
-- **Step 1, stills of the places** (`out/part1/step1_*.png`, floor plan `step1_plan.png`): made and sent, waiting for the OK.
+- **Step 1, stills of the places** (`out/part1/step1_*.png`, floor plan `step1_plan.png`): approved.
+- **Step 2, stills of the characters** (`out/part1/step2_*.png`, `src/postavy.py`): made and sent, waiting for the OK.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the
 intercom hangs mum's note "Kubo, doma v 6! Máma": the rule, before anyone knows it is one.
+
+The characters:
+- **Kuba**: seven, 1.18 m, red puffy jacket, blue bobble hat, yellow scarf, mittens. A small red dot in the snow, easy to find on a phone.
+- **You**: yellow hoodie with the hood up, dark hair, face half in shadow, could be a boy or a girl (the hoodie is approved). Only ever seen in the mirror, and in part 4 in the window.
+- **Klekánice**: in part 1 only her arm: 5 m long, too many elbows, thin bones, grey skin, a torn sleeve, fingers far too long. It comes out from under Kuba's blanket, through the door, along
+  the ceiling, and hangs down beside your hood. The hair on the pillow does not move at all. She is never fully lit: the hall lamp is nearly dead by then, street light falls in through the kitchen.
