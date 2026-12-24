@@ -24,7 +24,7 @@ Every part hides a clue. Part 1: Kuba's shoes are missing from the hall. The lin
 | Time | What happens | Heard |
 |---|---|---|
 | 0-4 | The intercom rings. You look into your brother's room: someone small is under the blanket | "Dole zvoní brácha." "Jenže brácha spí." |
-| 4-11 | You pick up | Kuba: "To jsem já. Otevři mi. Je mi zima, prosím." |
+| 4-11 | You pick up | Kuba: "To jsem já. Otevři mi! Je mi zima. Prosím!" |
 | 11-16 | You let the handset hang* and look out of the kitchen window: a small figure in the snow* under a lamp. It looks up. The lamp goes out | Tinny, out of the hanging handset*: "Vidím tě v okně." |
 | 16-24 | The lift comes up by itself and stops at your floor. Through the peephole the landing is dark | Silence, then a quiet knock |
 | 24-30 | "Otevřít, nebo vzbudit bráchu?" | "Co uděláš?" |
@@ -54,16 +54,22 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
   - *Yard* (12-16.4 s): Kuba speaks into the bell panel. At 13.35 only his head turns, up to your window. The lamp flickers and dies at 14.75. At 15.3 he runs for the house, right under you.
   - *Landing* (16.4-25.2 s): the peephole never moves. Dark; the light of the cabin climbs up the little window (17.2-19.0); the door opens (19.75) and he stands there facing you; seven steps; the lift door closes behind him and takes the light away; he looks up at you and knocks (24.15).
   - *Mirror* (no longer in part 1, saved for part 2; the poses are in `postavy.py`, the timing in `film.py` of commit c89423e): the blanket rises, then three bursts with freezes in which nothing moves at all: the hand on the wall above his door (31.0), along the ceiling (31.8), down beside your hood (32.5). At 32.9 your eyes go to the side. Cut.
-- **Step 4, the whole part as a preview with sound** (`out/part1/step4_nahled.mp4`, 33.5 s): made and sent, waiting for the OK. New in it:
+- **Step 4, the whole part as a preview with sound** (`out/part1/step4_nahled.mp4`, 33.5 s): approved. New in it:
   - 0-2.75 the intercom rings, the handset shakes ("Dole zvoní brácha."); 2.75-5.05 his room ("Jenže brácha spí."), it rings again behind you; 5.05-8.0 your hand in the yellow sleeve lifts the
-    handset ("To jsem já. Otevři mi."), mum's note stays in the picture; 8.0-10.35 you look at Kuba's empty hook and empty place in the shoe rack ("Je mi zima, prosím." The clue);
+    handset ("To jsem já. Otevři mi!"), mum's note stays in the picture; 8.0-10.35 you look at Kuba's empty hook and empty place in the shoe rack ("Je mi zima. Prosím!" The clue);
     10.35-11.75 you let go, the handset swings on its cord; then the yard, "Vidím tě v okně." the moment he has looked up, and the lamp dies on the last word.
   - 25.2-26.95 the front door from the inside: the handle goes down by itself and **stays down** ("Otevřít,"); 26.95-30 his room ("nebo vzbudit bráchu?" The cut is on "nebo"). At 28.44 the
     handle snaps back behind you, the lamp in the hall gives way. "Co uděláš?"
   - 30-33.5 the mirror, in digital silence. **The first ending, Klekánice's arm reaching over you, was taken out**: the user found the hand "really random and unnecessary for the start of a series",
     the rest "great". Now: you lean closer to the mirror (never turn), he sits up (30.95-31.36), is perfectly still, only his head turns (32.05), your eyes go to him (32.7). The new ending is
-    Claude's idea, sent, waiting for the OK. The end jumps straight back into the ringing.
+    Claude's idea, approved. The end jumps straight back into the ringing.
   - Text: your whisper is white, what Kuba says is warm yellow. The whole question stands in one picture (vote). Sound: `src/zvuk.py`. -16.7 LUFS.
+- **Step 5, the voices** (`out/part1/step5_hlasy.mp4`, same picture as step 4): made and sent, waiting for the OK. Same voices, new takes. `src/hlasy.py` holds which take, how it is acted, and makes exactly
+  the same recording every time.
+  - The clearest of 6 to 8 takes of each line, picked by a Czech speech recogniser **inside the finished soundtrack**, not dry. It hears every line; what is left are slips in spelling ("bráha", "my").
+  - "Je mi zima, prosím." came out as "zema" in almost every take and in most voices. As two sentences, "Je mi zima. Prosím!", it is right. Changing Kuba's mouth size did not help.
+  - Acting: Kuba shivers a little on "zima" (more, and nobody understands him), and "Vidím tě v okně." is said with half its melody, too calmly. The intercom lets a little more through (250-4300 Hz).
+  - "nebo" has to fall on the cut at 26.95: with a new take of p1_volba, move its start.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the

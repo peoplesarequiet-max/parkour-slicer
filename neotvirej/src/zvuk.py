@@ -1,4 +1,4 @@
-"""Part 1: everything you hear, synthesised and timed by film.py -> 48 kHz stereo WAV. No music.   zvuk.py OUT.wav
+"""Part 1: everything you hear, synthesised and timed by film.py -> 48 kHz stereo WAV. No music.   zvuk.py OUT.wav [bez-hlasu]
 
 The buzzer, the flat at night, the line with the wind on it, the handset hitting the wall, snow, the lift, seven steps, a quiet knock, the handle of the front door.
 Digital silence in SILENT: before he knocks, and all the time the arm comes. The voices lie in ../voice (hlasy.py)."""
@@ -85,23 +85,12 @@ def voice(name):
         return np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768, w.getframerate()
 
 
-def tinny(y):
-    """Out of a handset that hangs a room away."""
-    return hlasy.band(y, 430, 3600, 2)
-
-
 def voices():
     """-> what is said (stereo), and how much everything else has to give way (0..1)"""
     out, duck = np.zeros((N, 2)), np.zeros(N)
     for name, t, g in film.SAY:
         y, sr = voice(name)
-        who = hlasy.LINES[name][0]
-        if who == 'kuba':
-            y = hlasy.phone(y)
-            y = tinny(y) if name == 'p1_okno' else y
-        y = resample_poly(y, 2, 1)
-        y = y / np.sqrt(np.mean(y[np.abs(y) > .1 * np.abs(y).max()] ** 2)) * dict(you=.150, kuba=.165)[who] * g
-        y = np.tanh(y * 1.7) / 1.7
+        y = resample_poly(hlasy.as_heard(name, y), 2, 1) * g
         add(out, t, y, 1.0, dict(p1_okno=.22).get(name, 0))
         duck[max(0, at(t - .05)):at(t + len(y) / SR + .05)] = 1
     k = int(.06 * SR)
@@ -113,7 +102,8 @@ def swings():
     return ((10.56, 1.0), (10.80, .55), (11.05, .30), (11.52, .14))
 
 
-def build():
+def build(speak=True):
+    """speak=False: everything but the voices (it still gives way to them), to try new takes on."""
     room, near, line, yard, stairs = (np.zeros((N, 2)) for _ in range(5))
     on = lambda *s: sum(env([(0, float(A[n] == 0)), (max(.001, A[n] - .03), float(A[n] == 0)), (A[n] + .03, 1), (B[n] - .03, 1), (B[n] + .03, 0), (film.LEN, 0)]) if B[n] < film.LEN else 0 for n in s).clip(0, 1)
     flat = on('zvonek', 'pokoj', 'zvedas', 'boty', 'visi', 'klika', 'nebo')
@@ -189,6 +179,7 @@ def build():
     wide = near + verb(room, .35, 200, 3600, 5) * .5 + line + yard + stairs * .55 + verb(stairs, 1.7, 160, 3800, 6) * .75
     wide = np.tanh(wide * 1.35) / 1.35
     said, duck = voices()
+    said = said * speak
     mix = wide * (1 - .55 * duck)[:, None] + said + verb(said, .3, 300, 3800, 9) * .05
     mix *= .80 / np.abs(mix).max()
     gate = np.ones(N)                                                       # silence is really silence
@@ -203,8 +194,8 @@ def hlasy_band(y, lo, hi):
     return filt(y, 'bandpass', (lo, hi))
 
 
-def write(path):
-    x = build()
+def write(path, speak=True):
+    x = build(speak)
     with wave.open(path, 'wb') as w:
         w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
         w.writeframes((x * 32767).astype('<i2').tobytes())
@@ -221,4 +212,4 @@ def write(path):
 
 
 if __name__ == '__main__':
-    write(sys.argv[1])
+    write(sys.argv[1], sys.argv[2:] != ['bez-hlasu'])

@@ -19,10 +19,10 @@ LEN = 33.5
 SHOTS = {'zvonek': (0, 2.75), 'pokoj': (2.75, 5.05), 'zvedas': (5.05, 8.0), 'boty': (8.0, 10.35), 'visi': (10.35, 11.75), 'okno': (11.75, 16.4), 'dvere': (16.4, 25.2),
          'klika': (25.2, 26.95), 'nebo': (26.95, 30.0), 'zrcadlo': (30.0, LEN)}
 #        voice, when, how loud
-SAY = (('p1_zvoni', .78, 1.0), ('p1_spi', 3.20, 1.0), ('p1_ja', 5.96, 1.0), ('p1_zima', 8.50, 1.0), ('p1_okno', 13.34, 1.0), ('p1_volba', 26.42, 1.0), ('p1_co', 28.75, 1.0))
+SAY = (('p1_zvoni', .78, 1.0), ('p1_spi', 3.20, 1.0), ('p1_ja', 5.96, 1.0), ('p1_zima', 8.50, 1.0), ('p1_okno', 13.34, 1.0), ('p1_volba', 26.33, 1.0), ('p1_co', 28.75, 1.0))
 #        from, to, words, middle (0 = top), size, who
-TEXTS = ((0, 2.75, 'Dole zvoní|brácha.', .160, 12, 'ty'), (3.15, 4.75, 'Jenže|brácha spí.', .160, 12, 'ty'), (5.92, 7.97, 'To jsem já.|Otevři mi.', .160, 12, 'kuba'),
-         (8.45, 10.0, 'Je mi zima,|prosím.', .160, 12, 'kuba'), (13.30, 15.00, 'Vidím tě|v okně.', .160, 14, 'kuba'), (26.30, 26.95, 'Otevřít,', .160, 14, 'ty'),
+TEXTS = ((0, 2.75, 'Dole zvoní|brácha.', .160, 12, 'ty'), (3.15, 4.75, 'Jenže|brácha spí.', .160, 12, 'ty'), (5.92, 7.97, 'To jsem já.|Otevři mi!', .160, 12, 'kuba'),
+         (8.45, 10.2, 'Je mi zima.|Prosím!', .160, 12, 'kuba'), (13.30, 15.00, 'Vidím tě|v okně.', .160, 14, 'kuba'), (26.30, 26.95, 'Otevřít,', .160, 14, 'ty'),
          (26.95, 28.68, 'Otevřít,|nebo vzbudit|bráchu?', .190, 11, 'ty'), (28.70, 30.0, 'Co uděláš?', .160, 14, 'ty'))
 FADE = .16                                                                  # quick, the user's wish: down, up
 
