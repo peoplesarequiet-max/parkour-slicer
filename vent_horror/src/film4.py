@@ -27,9 +27,10 @@ SLAM = 32.16                                                                # th
 SILENT = [(7.62, 9.02), (20.60, 23.00), (39.02, LEN)]
 # quick fades through black at the scene changes: (starts to fade, black, still black, picture is back)
 FADES = [(1.84, 1.97, 2.03, 2.27), (31.98, 32.12, 32.22, 32.48)]
-SAY = []                                                                    # the voices come in step 5
+# (voice/NAME.wav, when, how loud in dB, where): ear = the whisper as always, close and dry | you | mom | vent = the whisper, and this time you hear from where
+SAY = [('p4_chose', .02, -3.0, 'ear'), ('p4_went', 9.72, -3.0, 'ear'), ('p4_mom', 13.30, -4.0, 'you'), ('p4_run', 22.98, -1.5, 'mom'), ('p4_out', 34.98, -3.5, 'vent'), ('p4_who', 37.95, -3.0, 'mom')]
 # (from, to, lines, centre height, size of one letter pixel at 1080 wide, who). whisper = the voice of all four parts; you and mom look different, so that the ending works without sound
-TEXTS = [(0, 1.97, 'You chose to|wake up mom.', .125, 11, 'whisper'), (9.70, 11.95, "That's where|it went.", .170, 11, 'whisper'), (13.45, 14.72, 'Mom.|Wake up.', .230, 10, 'you'), (SHOUT, 23.72, 'RUN!', .300, 25, 'shout'),
+TEXTS = [(0, 1.97, 'You chose to|wake up mom.', .125, 11, 'whisper'), (9.70, 11.95, "That's where|it went.", .170, 11, 'whisper'), (13.33, 14.72, 'Mom.|Wake up.', .230, 10, 'you'), (SHOUT, 23.72, 'RUN!', .300, 25, 'shout'),
          (34.95, 36.75, 'You made|it out.', .400, 13, 'whisper'), (37.95, 38.98, 'Who said|that?', .400, 10, 'mom')]
 GX, GZ, HY1 = h.GX, h.GZ, h.HY1
 
@@ -345,7 +346,7 @@ def mom_outside(t):
     turn, body, tilt, nod = keys(t, [(PORCH, 112, 66, 0, 4), (33.6, 112, 66, 0, 4), (34.4, 88, 60, 2, 12), (36.10, 88, 60, 2, 12), (36.45, 84, 60, 1, 3), (WHO, 84, 60, 1, 3), (38.02, 7, 51, 5, 0), (42, 7, 51, 5, 0)])
     face = 'rest'
     if t > WHO + .25:
-        face = 'talk' if any(a <= t < b for a, b in ((37.98, 38.12), (38.20, 38.36), (38.46, 38.66))) else 'asks'
+        face = 'talk' if any(a <= t < b for a, b in ((38.00, 38.16), (38.27, 38.40), (38.48, 38.70))) else 'asks'      # who | said | that
     return face, turn, body, tilt, nod + 1.5 * calm * held * math.sin(ph), (.5 + .5 * math.sin(ph)) * calm * held
 
 

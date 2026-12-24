@@ -112,12 +112,18 @@ Work files: `src/house4.py` (mom's room, porch), `src/mother.py` (mom), `src/p4_
 Step 3 (movement test of the vent and the railing, `src/p4_step3_motion.py`) is approved.
 `src/climb.py` is the crawl for any 3D path (a vent, a wall, a railing): written holds for the vent, planned holds for the railing. Same rules as always: bursts, freezes, planted hands.
 At the vent you glance up once and hold; the view comes back down when it drops out. At the railing its head first pops up behind the bars, stares, and only then climbs over.
-Step 4 is the preview with sound (`out/part4/step4_preview.mp4`; `film4.py` holds the whole film, `sound4.py` the sound, `finish4.py` texts and fades). Claude's choices in it:
+Step 4, the preview with sound, is approved (`out/part4/step4_preview.mp4`; `film4.py` holds the whole film, `sound4.py` the sound, `finish4.py` texts and fades). Claude's choices in it:
 - It opens close to mom's door, because in part 3's last view the fingers were too small on a phone. They ripple once, let go, and the lamp flickers. Then a quick fade to the foot of the stairs.
 - On the stairs you never take your eyes off her door. In her room you stop, in total silence, until the swinging vent cover squeaks: that makes you look up.
 - While you run, mom's hand (red sleeve, white cuff) holds yours (grey sleeve). Mom herself stays just out of view, ahead of you. The front door opens into the house and falls shut in the black of a fade.
 - **The whisper is written in white, as in every part. What you and mom say is smaller and yellow** ("RUN!" is red), so that the ending works without sound too.
 - The crickets stop just before "You made it out." From the moment the fingers come through the porch vent until the end there is no sound at all.
+
+Step 5 is the voices (`out/part4/step5_voices.mp4`; `SAY` in `src/film4.py`, whispers by `src/voice.py`, people by `src/people.py`):
+- **The whisper**: the same recording recipe as in parts 1-3. Only "You made it out." has a faint tinny echo from the left, as if it comes from the duct above mom: a hint for whoever listens closely.
+- **You**: the same person as the scream of part 3 (half a woman's, half a man's voice), now quiet and neutral.
+- **Mom**: one woman's voice for both lines; "RUN!" is a real shout, about 4 dB above the whisper, as the scream in part 3 was. Her mouth moves on who - said - that.
+- Checked with a speaker recogniser: whispers match each other (0.77 and more), no two different speakers do (0.44-0.69).
 
 **The ending (Claude's idea, approved): the whisper was never you. It was the creature.** You and mom get out and shut the door. The whisper says "You made
 it out." Mom slowly turns to you: "Who said that?" Above her, fingers come through the vent in the porch ceiling: the first picture of part 1 again.

@@ -1,9 +1,8 @@
 """Part 4: everything you hear, synthesised and timed by film4.py -> 48 kHz stereo WAV. No music.   sound4.py OUT.wav
 
 Bare feet and creaking stairs, a hinge, the vent cover squeaking on its one screw, metal scraping, hand taps, one low drone, two people
-running and panting, lamps dying, the front door, night air. Digital silence in film4.SILENT. film4.SAY: the voices, added in step 5."""
+running and panting, lamps dying, the front door, night air. Digital silence in film4.SILENT. film4.SAY: the voices (voice/, made by voice.py and people.py)."""
 import math, os, sys, wave
-from types import SimpleNamespace
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import resample_poly
@@ -134,6 +133,34 @@ def unseen():
         out.append((t, you + np.array((-2.6 + .9 * k, .5 * (1 - k), -1.2)), 'floor', .9 + .4 * k))
         t += .058 * R.uniform(.7, 1.45)
     return out
+
+
+def voices():
+    """-> everything that is said, and 0..1 how far all other sound steps back for it."""
+    v, duck = np.zeros((N, 2)), np.zeros(N)
+    for name, t, g, where in film.SAY:
+        with wave.open(os.path.join(film.HERE, '..', 'voice', name + '.wav')) as w:
+            y = resample_poly(np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768, SR, w.getframerate()) * db(g)
+        one = np.zeros((N, 2))
+        if where == 'vent':                                                 # a little of it runs up and down a tin duct above mom, about 70 cm long
+            tin = np.zeros(len(y) + int(.16 * SR))
+            for k in range(1, 24):
+                i = int(k * .0041 * SR)
+                tin[i:i + len(y)] += y * .80 ** k * (-1) ** k
+            tin = filt(tin, 'bandpass', (420, 5200))
+            tin *= np.sqrt((y ** 2).mean() / (tin ** 2).mean())
+            add(one, t, y, .86, 0)
+            add(one, t + .004, tin, .36, -.25)
+            one += verb(one, .55, 500, 5200, 12) * .10
+        elif where == 'ear':
+            add(one, t, y, 1, 0)
+        else:                                                               # a real voice in a real place
+            add(one, t, y, 1, 0 if where == 'you' else (.12 if t < 30 else -.22))
+            one += verb(one, *((.40, 180, 4200, 5) if t < 30 else (.7, 200, 3000, 8))) * (.16 if t < 30 else .07)
+        v += one
+        duck[max(0, at(t) - int(.10 * SR)):at(t) + len(y)] = 1
+    k = np.hanning(int(.24 * SR))
+    return v, np.clip(np.convolve(duck, k / k.sum(), 'same'), 0, 1)
 
 
 def build():
@@ -298,10 +325,8 @@ def build():
         gate[at(a):at(b)] = 0
         gate[at(a) - k:at(a)] *= np.linspace(1, 0, k)
     mix *= gate[:, None]
-    if film.SAY:
-        s1.film = SimpleNamespace(HERE=film.HERE, SAY=film.SAY)
-        voice, dk = s1.narration()
-        mix = mix * (1 - .68 * dk)[:, None] + voice[:, None] * db(-3.0)
+    said, dk = voices()
+    mix = mix * (1 - .68 * dk)[:, None] + said * np.where((T >= 39.02) | ((T > 7.62) & (T < 9.02)), 0, 1)[:, None]
     k = int(.012 * SR)
     mix[:k] *= np.linspace(.3, 1, k)[:, None]
     return np.clip(mix, -.80, .80)
@@ -318,6 +343,12 @@ def write(path):
     for n, a, b in (('fingers', 0, 1.9), ('stairs', 2.3, 6.2), ('door', 6.3, 7.5), ('SILENCE 1', 7.63, 9.0), ('squeak', 9.03, 11.9), ('kneel', 12, 14.6), ('scraping', 14.7, 16.7), ('head out', 16.75, 17.6), ('drops', 17.95, 18.6), ('stares', 18.8, 20.5), ('SILENCE 2', 20.61, 22.99),
                     ('run', 23.4, 27), ('lamps die', 27.05, 28.1), ('quiet', 28.1, 28.38), ('railing', 28.4, 29.9), ('sprint', 30.4, 32), ('SLAM', 32.1, 32.5), ('porch', 32.6, 34.9), ('it speaks', 35, 36.8), ('mom turns', 37, 39), ('SILENCE 3', 39.03, 41.99)):
         print('%-12s %6.1f dB | on a phone %6.1f dB | peak %.2f' % (n, lv(m, a, b), lv(phone, a, b), np.abs(x[at(a):at(b)]).max()))
+    said, _ = voices()
+    for name, t, g, where in film.SAY:
+        with wave.open(os.path.join(film.HERE, '..', 'voice', name + '.wav')) as w:
+            e = t + w.getnframes() / w.getframerate()
+        r = x - said
+        print('%-9s %5.2f-%5.2f s | voice %.1f dB, peak %.2f | everything else under it %.1f dB' % (name, t, e, lv(said.mean(1), t, e), np.abs(said[at(t):at(e)]).max(), lv(r.mean(1), t, e)))
     print('samples at the limit %d | hands heard: vent %d, railing %d, unseen %d | your steps: %d up, %d running' % ((np.abs(x) >= .7999).sum(), len(vent_hands()), len(rail_hands()), len(unseen()), len(UP.STEPS), len(RUN.STEPS)))
 
 

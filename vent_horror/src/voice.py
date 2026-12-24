@@ -29,7 +29,11 @@ LINES = {'1_vent': ("Something was in my vent.", 1.0),
          'p3_mom': ("Mom is", .85),                                         # you see her portrait, and the sentence stops ...
          'p3_asleep': ("Still asleep upstairs.", .95),                      # ... until you see her door
          'p3_out': ("Get out of the house?", .90),
-         'p3_wake': ("Or, wake up mom?", .85)}
+         'p3_wake': ("Or, wake up mom?", .85),
+         # part 4 (what you and mom say is made by people.py)
+         'p4_chose': ("You chose to wake up mom.", 1.15),
+         'p4_went': ("That's where it went.", .95),
+         'p4_out': ("You made it out.", .85)}                               # the last thing it ever says, and mom hears it too
 
 
 def speak(session, tok, voice, text, speed):
