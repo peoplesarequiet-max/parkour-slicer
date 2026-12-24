@@ -35,6 +35,11 @@ Its film clock starts at -2 s, so frames before zero have negative numbers. Line
     .venv/bin/python src/sound3.py sound3.wav                         # soundtrack, timed from film3.py
     .venv/bin/python src/finish3.py RAWDIR sound3.wav out/part3/final.mp4 1080
 
+## Part 4 (in progress)
+
+    .venv/bin/python src/p4_step1_rooms.py 16                         # stills of the gallery, mom's room and the porch -> out/part4/
+    .venv/bin/python src/p4_plan.py                                   # floor plan with your way and the air ducts
+
 ## Narration
 
 Six whispered lines, spoken by Kokoro-82M (open model, Apache-2.0, voice `af_nicole`) and turned into a true whisper by

@@ -104,6 +104,39 @@ Timeline (approved; * = Claude's own additions):
 The approved film differs from the table in two small things: the whisper is split ("Mom is" at the portrait, "still asleep upstairs." when you see her
 door), and the fingers take the last two seconds.
 
+## Part 4 (in progress, the last part): "Wake up mom"
+
+Decided by the user: the choice is **wake up mom**, this is the **last part**, and the creature **wants to crawl out of mom's vent, because that is where it
+vanished to** in part 3. The user asked Claude to think of the ending.
+Work files: `src/house4.py` (mom's room, porch), `src/mother.py` (mom), `src/p4_*.py`, `out/part4/`. Step 1 (stills of the rooms, plan, timeline) is made and waits for the user's OK.
+
+**Proposed ending (Claude's idea, NOT approved yet): the whisper was never you. It was the creature.** You and mom get out and shut the door. The whisper says "You made
+it out." Mom slowly turns to you: "Who said that?" Above her, fingers come through the vent in the porch ceiling: the first picture of part 1 again.
+Why it fits: the whisper always goes quiet while the creature moves; it always asked what you would do next; part 1 said "*my* vent"; and your own voice (the
+scream in part 3) is a different voice. It changes one decided rule ("the narrator is the person in the bed"), so it needs the user's yes.
+
+Timeline (proposed, about 42 s; * = Claude's own additions):
+
+| Time | What happens | Heard |
+|---|---|---|
+| 0-2 | Where part 3 ended: the pale fingers let go of mom's door and slide back into the dark*. Text: "You chose to wake up mom." | Whisper: the same line |
+| 2-6 | Up the open stairs to her door | Bare feet on wood, creaks |
+| 6-9 | You push the door open. Moonlight. Mom is asleep. Nobody else is there | Hinge, then silence |
+| 9-12 | You look up: the vent over her bed is open, the cover still swings by one screw*. Text: "That's where it went." | Squeak. Whisper: the same line |
+| 12-15 | You kneel by her bed. "Mom. Wake up." She doesn't | Your own quiet, neutral voice, clearly not the whisper |
+| 15-21 | Above her: fingers, hand after hand, the head last, upside down. It wants out. It freezes; only the head turns, to you, then down to mom | Scraping metal, hand taps, low drone |
+| 21-23 | Mom opens her eyes. She sees you, then what is above her | Total silence |
+| 23-24 | "RUN!" | Mom's voice |
+| 24-30 | Her hand round yours*, out of her door, down the stairs. One look back: it bursts out of her room and over the railing, the lights die | Two pairs of feet, fast taps |
+| 30-32 | Out of the front door. Slam | Slam |
+| 32-35 | The porch. Mom beside you, out of breath. The door stays shut. Nothing | Night air |
+| 35-37 | Text: "You made it out." | The whisper |
+| 37-39 | Mom slowly turns her head to you: "Who said that?" | Mom's voice |
+| 39-42 | In the porch ceiling above her is a vent. Pale fingers push through the slats. Cut to black | Nothing |
+
+Small things in the rooms*: sleeping pills on mom's nightstand (why she slept through the scream), her clock says 3:07 too, her room sticks out over the front
+door, so the ducts run from her vent to the vent in the porch ceiling.
+
 ## Decided: characters
 
 - **The creature.** Pale humanoid, long thin segmented torso, 6 long limbs ending in human-like hands, human-like head,
@@ -131,9 +164,8 @@ door), and the fingers take the last two seconds.
 
 ## Open
 
-- What happens after part 3: the viewers' vote decides (get out of the house, or wake up mom).
-- How it got into mom's room, and whether mom is all right. Never shown, never explained.
-- The name of the series and of the creature, where it came from, how many parts there are.
+- The ending of part 4 (the whisper was the creature) and its timeline: proposed, not approved.
+- The name of the series and of the creature, where it came from.
 
 ## How the user likes to work
 

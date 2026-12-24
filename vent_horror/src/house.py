@@ -33,6 +33,7 @@ PICTURES = ((2.1, 'sea', 'blocks'), (4.5, 'flowers', 'hills'), (6.9, 'tower', 'c
             (20.3, 'birches', 'tower'), (22.7, 'sea', 'hills'), (25.1, 'flowers', 'pears'), (27.4, 'blocks', None))
 PICTURES_L = [(d, k) for d, k, _ in PICTURES]
 VFOV = math.radians(72)
+MOMROOM = False                                                             # part 4: her real bedroom (house4.py) is behind her door instead of a black box
 
 
 def shade_box(x0, x1, y0, y1, z0, z1, deep=.30, r=.34):
@@ -230,7 +231,7 @@ def build_living(M):
     for y in (y0, y1):
         d.grid((LX1, y, GZ), (WALL, 0, 0), (0, 0, z1 - GZ), M['white'], .4, (0, 0, .12, 2), .7)
     a, b, c, e_ = LX1 + WALL, LX1 + 2.2, y0 - 1.2, y1 + 1.2                 # her room: black walls, open towards the door
-    for o, u, v in (((b, c, GZ), (0, e_ - c, 0), (0, 0, 2.6)), ((a, c, GZ), (b - a, 0, 0), (0, 0, 2.6)), ((a, e_, GZ), (b - a, 0, 0), (0, 0, 2.6)), ((a, c, GZ + 2.6), (b - a, 0, 0), (0, e_ - c, 0)),
+    for o, u, v in () if MOMROOM else (((b, c, GZ), (0, e_ - c, 0), (0, 0, 2.6)), ((a, c, GZ), (b - a, 0, 0), (0, 0, 2.6)), ((a, e_, GZ), (b - a, 0, 0), (0, 0, 2.6)), ((a, c, GZ + 2.6), (b - a, 0, 0), (0, e_ - c, 0)),
                     ((LX1, c, GZ), (b - LX1, 0, 0), (0, e_ - c, 0)), ((LX1, y0, z1), (WALL, 0, 0), (0, y1 - y0, 0)), ((a, c, z1), (0, e_ - c, 0), (0, 0, 2.6 - z1 + GZ)),
                     ((a, c, GZ), (0, y0 - c, 0), (0, 0, z1 - GZ)), ((a, y1, GZ), (0, e_ - y1, 0), (0, 0, z1 - GZ))):
         d.grid(o, u, v, M['void'], 2)

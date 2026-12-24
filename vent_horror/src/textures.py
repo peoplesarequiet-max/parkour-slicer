@@ -368,3 +368,88 @@ def painting(kind):
         a[(np.abs(u - .505) < .012) & (v > .42) & (v < .475)] = np.array(skin_) * .72
         a[(np.abs(u - .5) < .046) & (np.abs(v - .522 + 2.2 * (u - .5) ** 2) < .009)] = (.58, .24, .21)
     return a * (.92 + .14 * noise(n, n, 8, 74))[..., None]
+
+
+# ---------------------------------------------------------------- part 4: mom, her room, and outside
+def rose():
+    """Mom's wallpaper: warm, plain, with thin light stripes."""
+    h, w = 64, 64
+    a = flat(h, w, (.60, .47, .43)) * (.90 + .16 * noise(h, w, 4, 90))[..., None]
+    for x in range(0, w, 16):
+        a[:, x:x + 2] = np.array((.72, .62, .55)) * (.92 + .12 * noise(h, w, 4, 91))[:, x:x + 2, None]
+    return a
+
+
+def quilt():
+    """Patchwork bedspread, 8 x 8 patches."""
+    n, r = 64, rng(92)
+    a = np.zeros((n, n, 3))
+    C = ((.62, .56, .46), (.50, .20, .18), (.24, .32, .40), (.60, .43, .22), (.36, .42, .32), (.70, .66, .58))
+    for j in range(8):
+        for i in range(8):
+            a[j * 8:j * 8 + 8, i * 8:i * 8 + 8] = np.array(C[int(r.integers(0, 6))]) * r.uniform(.85, 1.08)
+            if (i + j) % 3 == 0:
+                a[j * 8 + 2:j * 8 + 6, i * 8 + 2:i * 8 + 6] *= .72
+    a[::8], a[:, ::8] = a[::8] * .55, a[:, ::8] * .55
+    return a * (.86 + .24 * noise(n, n, 8, 93))[..., None]
+
+
+def concrete():
+    h, w = 64, 64
+    a = flat(h, w, (.34, .34, .35)) * (.74 + .44 * noise(h, w, 6, 94))[..., None]
+    a[0], a[:, 0] = a[0] * .5, a[:, 0] * .5
+    return a
+
+
+def soffit():
+    """Narrow wooden boards under the upper floor, running along u."""
+    h, w = 64, 64
+    a = flat(h, w, (.42, .28, .17)) * (.70 + .5 * np.repeat(noise(h, 8, 16, 103, 2)[:, :1], w, 1))[..., None]
+    a *= (.88 + .2 * noise(h, w, 4, 104))[..., None]
+    a[::8] *= .32
+    return a
+
+
+def grass():
+    h, w = 64, 64
+    return flat(h, w, (.10, .15, .08)) * (.35 + 1.1 * noise(h, w, 16, 95, 2))[..., None]
+
+
+SKIN, HAIR, PYJAMA = (.80, .61, .49), (.26, .15, .09), (.50, .17, .16)      # the colours of her portrait
+
+
+def mom_face(eyes=0.0, mouth=0.0):
+    """Mom's face from the front, 64 x 64, row 0 = top of the head. eyes, mouth: 0 = closed, 1 = wide open."""
+    n = 64
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    v, u = (y + .5) / n, (x + .5) / n
+    a = flat(n, n, SKIN) * (.93 + .12 * noise(n, n, 8, 96))[..., None]
+    a *= (1 - .22 * np.clip((np.abs(u - .5) - .20) / .3, 0, 1))[..., None]
+    red = np.maximum(0, 1 - np.hypot((np.abs(u - .5) - .20) / .10, (v - .62) / .07))[..., None]
+    a = a * (1 - .30 * red) + np.array((.76, .36, .30)) * .30 * red
+    for s in (-1, 1):
+        q = np.abs(u - .5 - s * .165)
+        a[(q < .105) & (np.abs(v - .425 + .022 * (1 - (q / .105) ** 2)) < .012)] = np.array(HAIR) * 1.1                      # brow
+        a[(q < .10) & (np.abs(v - .505) < .055)] *= .90                                                                      # socket
+        lid = .036 * eyes * np.sqrt(np.clip(1 - (q / .088) ** 2, 0, 1))
+        ball = (q < .088) & (np.abs(v - .505) < lid)
+        a[ball] = (.88, .86, .82)
+        a[ball & (q < .034)] = (.24, .16, .10)
+        a[ball & (q < .015)] = (.02, .02, .02)
+        low = .505 + (.036 * eyes if eyes > .15 else .012) * np.sqrt(np.clip(1 - (q / .092) ** 2, 0, 1))
+        a[(q < .092) & (np.abs(v - (low if eyes <= .15 else 1.01 - low)) < .011)] = np.array(HAIR) * .55                      # lashes
+    a[(np.abs(u - .5) < .040) & (np.abs(v - .655) < .012)] *= .68           # under the nose
+    w, o = .115 - .03 * mouth, .012 + .062 * mouth
+    m = np.hypot((u - .5) / w, (v - .765) / (o + .012)) < 1
+    a[m] = (.60, .27, .24)
+    if mouth > .1:
+        a[np.hypot((u - .5) / (w * .72), (v - .765) / o) < 1] = (.10, .02, .02)
+    else:
+        a[(np.abs(u - .5) < w * .95) & (np.abs(v - .765) < .008)] = (.36, .14, .13)
+    return a
+
+
+def hair():
+    h, w = 64, 64
+    a = flat(h, w, HAIR) * (.60 + .55 * np.repeat(noise(4, w, 16, 97, 2)[:1], h, 0))[..., None]
+    return a * (.85 + .3 * noise(h, w, 8, 98))[..., None]
