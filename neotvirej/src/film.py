@@ -56,7 +56,9 @@ def fade(t):
 
 
 def grade(t):
-    return {'okno': (1.40, .32), 'dvere': (1.45, .10), 'zrcadlo': (1.55, .36)}[shot(t)]
+    if shot(t) == 'dvere':                                                  # your eye gets used to the dark, and is dazzled by the cabin
+        return marks(t, ((OPEN[0], 2.1), (OPEN[1], 1.45), (CLOSE[0], 1.45), (CLOSE[1] + .3, 2.1))), .10
+    return {'okno': (1.40, .32), 'zrcadlo': (1.55, .36)}[shot(t)]
 
 
 # ---------------------------------------------------------------- the yard, from the kitchen window
@@ -164,6 +166,7 @@ def setup(t, cam):
     else:
         F.dead(.40)
         O['V_HandLight'].data.energy, O['V_FaceLight'].data.energy = 3.6, .75
+        O['V_ArmLight'].data.energy = 3.8
         F.lift_quilt(marks(t, LIFTS))
         if out:
             P.pose_arm(arm(t))

@@ -538,7 +538,7 @@ def spare(lamp, objects, name):
 
 def dark_landing():
     """The lamp on the landing is off. Only the cabin of the lift shines."""
-    bpy.data.objects['L_Lamp'].data.energy, bpy.data.objects['L_Up'].data.energy = .5, 2.6
+    bpy.data.objects['L_Lamp'].data.energy, bpy.data.objects['L_Up'].data.energy = .9, 6.5
     glow('bulb', .02)
 
 
