@@ -1,0 +1,55 @@
+# Neotvírej: storyline and rules
+
+The memory of this series. Read it before working on any part, and update it when a step is approved or a part is finished.
+A Czech horror series in four parts, vertical shorts, written in Czech from the start (not a translation). It is separate from `../vent_horror`, but uses its tools.
+"Decided" means the user approved it. "Claude's idea" means proposed and not yet confirmed.
+
+## The story (approved as a pitch: "start with Neotvírej")
+
+You are home at night in a panelák, alone with your little brother **Kuba**. The intercom rings: Kuba is downstairs and begs to be let in. But Kuba is asleep in his bed.
+Behind it is **Klekánice**, who in the old Czech rule takes children who stay out after the evening bells. Here she also **takes their place at home**.
+The boy downstairs is the real Kuba. She lies in his bed.
+
+| Part | What happens | Ends on |
+|---|---|---|
+| 1 | Kuba rings, Kuba sleeps. He stands under the lamp, then the lift comes up and somebody knocks | Vote: **Otevřít, nebo vzbudit bráchu?** Behind you a far too long pale arm slides out of his bed |
+| 2 | Whichever they choose, the boy at the door is the real one: "Kdo spí v mojí posteli?" She unfolds | A vote |
+| 3 | You both flee in the old lift without an inner door, she climbs down the shaft after you | A vote |
+| 4 | Kuba gets home, but the bells ring while you are still outside. You ring your own flat: "To jsem já. Otevři mi." You look up, and **you are already standing in the window** | Leads straight back into part 1 |
+
+Every part hides a clue. Part 1: Kuba's shoes are missing from the hall. The line "Vidím tě v okně." of part 1 is heard again in part 4, from the other side.
+
+## Part 1, timeline (approved, about 33 s; * = Claude's additions)
+
+| Time | What happens | Heard |
+|---|---|---|
+| 0-4 | The intercom rings. You look into your brother's room: someone small is under the blanket | "Dole zvoní brácha." "Jenže brácha spí." |
+| 4-11 | You pick up | Kuba: "To jsem já. Otevři mi. Je mi zima, prosím." |
+| 11-16 | You let the handset hang* and look out of the kitchen window: a small figure in the snow* under a lamp. It looks up. The lamp goes out | Tinny, out of the hanging handset*: "Vidím tě v okně." |
+| 16-24 | The lift comes up by itself and stops at your floor. Through the peephole the landing is dark | Silence, then a quiet knock |
+| 24-30 | "Otevřít, nebo vzbudit bráchu?" | "Co uděláš?" |
+| 30-33 | In the hall mirror, behind you*: a pale arm, far too long, slides out of your brother's bed | Nothing |
+
+Why the mirror: it shows what you look like, so that part 4 (you in your own window) is understood at once.
+
+## Czech, decided
+
+- The user, listening to the sample, said the Czech sounds natural. Voices: Supertonic 3 (open model, OpenRAIL-M licence, 44.1 kHz, `lang='cs'`). You: `M5`, turned into a whisper with
+  `vent_horror/src/voice.py`. Kuba: `F3` made 13 % smaller, through an intercom filter. Whole sentences in one go: single short words come out unclear.
+- **Never write a line that gives away whether "you" are a man or a woman** (not "vybral sis"): after a vote say "Rozhodli jste: ...", in the story use the present tense.
+- Check every line with a recogniser set to Czech. AI label on when posting.
+
+## Rules taken over from vent_horror (the user's own)
+
+PS1 horror, 1080x1920, 30 fps, sound made in Python, no music, real silence. Strong hook, never a black opening. Hands and feet never slide. Bursts and freezes. The monster is mostly in
+shadow. Text short, large, centred, clear of the app buttons. Quick fades between scenes, no long black. Nothing too dark for a phone. Work in steps, show each, wait for the OK, notify when long
+steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 voices, 6 final render and posting instructions.
+
+## Where the work stands
+
+- Story and part 1: approved. Voices: approved from a sample (`out/part1/hlasy_ukazka.mp3`).
+- **Step 1, stills of the places** (`out/part1/step1_*.png`, floor plan `step1_plan.png`): made and sent, waiting for the OK.
+
+The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
+right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the
+intercom hangs mum's note "Kubo, doma v 6! Máma": the rule, before anyone knows it is one.

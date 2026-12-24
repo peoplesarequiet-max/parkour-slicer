@@ -1,0 +1,11 @@
+# Neotvírej
+
+A Czech PS1-style horror series for Shorts and TikTok. Story and rules: `SERIES.md`. The tools it shares (PS1 look, creature, movement) are in `../vent_horror/src`.
+Needs Python with `bpy numpy pillow scipy` and `ffmpeg`. Run in this folder:
+
+    python src/step1.py 16                        # stills of the places -> out/part1/ (or only some: step1.py 16 okno zrcadlo)
+    python src/plan.py                            # floor plan
+    python src/hlasy.py MODELDIR voice            # the Czech lines (already made, in voice/)
+
+- `src/flat.py`: the flat, the landing with the lift, the yard. The mirror is a second copy of the flat behind a hole in the wall, as PS1 games did it.
+- `src/tex.py`: all textures.
