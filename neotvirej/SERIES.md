@@ -64,12 +64,16 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
     the rest "great". Now: you lean closer to the mirror (never turn), he sits up (30.95-31.36), is perfectly still, only his head turns (32.05), your eyes go to him (32.7). The new ending is
     Claude's idea, approved. The end jumps straight back into the ringing.
   - Text: your whisper is white, what Kuba says is warm yellow. The whole question stands in one picture (vote). Sound: `src/zvuk.py`. -16.7 LUFS.
-- **Step 5, the voices** (`out/part1/step5_hlasy.mp4`, same picture as step 4): made and sent, waiting for the OK. Same voices, new takes. `src/hlasy.py` holds which take, how it is acted, and makes exactly
+- **Step 5, the voices** (`out/part1/step5_hlasy.mp4`, same picture as step 4): approved. Same voices, new takes. `src/hlasy.py` holds which take, how it is acted, and makes exactly
   the same recording every time.
   - The clearest of 6 to 8 takes of each line, picked by a Czech speech recogniser **inside the finished soundtrack**, not dry. It hears every line; what is left are slips in spelling ("bráha", "my").
   - "Je mi zima, prosím." came out as "zema" in almost every take and in most voices. As two sentences, "Je mi zima. Prosím!", it is right. Changing Kuba's mouth size did not help.
   - Acting: Kuba shivers a little on "zima" (more, and nobody understands him), and "Vidím tě v okně." is said with half its melody, too calmly. The intercom lets a little more through (250-4300 Hz).
   - "nebo" has to fall on the cut at 26.95: with a new take of p1_volba, move its start.
+- **Step 6, the final video** (`out/part1/neotvirej_1_final_1080x1920.mp4`, 33.5 s, 6 samples at 360x640, about 40 minutes in three processes): made and sent. **Part 1 is finished.**
+  - Told the user for posting: a Czech account of its own, 20:00-21:00, five hashtags, cover at 0:14, AI label on, no music added. Pinned vote: open the door, or wake the brother, 48 hours.
+    A few hours later the clue: "Koukněte se znovu na věšák a botník (0:08). Něco tam chybí" (Kuba's jacket and shoes are gone, so he really is outside). Never answer which brother is real.
+- **Next**: the user brings the result of the vote, then the story of part 2 is written from it. Do not start it before that.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the
