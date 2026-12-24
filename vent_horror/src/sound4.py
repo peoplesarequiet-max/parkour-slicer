@@ -290,7 +290,7 @@ def build():
     # ---- rooms
     mix = dry + room * .95 + verb(room, .40, 180, 3800, 5) * .28 + hall * .92 + verb(hall, 1.30, 170, 4800, 6) * .36 + pn + verb(pn, .6, 400, 4000, 7) * .12 + out * .95 + verb(out, .8, 200, 2600, 8) * .16 + door + verb(door, .9, 150, 3200, 3) * .7
     mix = np.tanh(mix * 1.55)
-    mix *= .72 / np.abs(mix).max()
+    mix *= .64 / np.abs(mix).max()
     # ---- silence is really silence
     gate = np.ones(N)
     for a, b in film.SILENT:
@@ -304,7 +304,7 @@ def build():
         mix = mix * (1 - .68 * dk)[:, None] + voice[:, None] * db(-3.0)
     k = int(.012 * SR)
     mix[:k] *= np.linspace(.3, 1, k)[:, None]
-    return np.clip(mix, -.84, .84)
+    return np.clip(mix, -.80, .80)
 
 
 def write(path):
@@ -318,7 +318,7 @@ def write(path):
     for n, a, b in (('fingers', 0, 1.9), ('stairs', 2.3, 6.2), ('door', 6.3, 7.5), ('SILENCE 1', 7.63, 9.0), ('squeak', 9.03, 11.9), ('kneel', 12, 14.6), ('scraping', 14.7, 16.7), ('head out', 16.75, 17.6), ('drops', 17.95, 18.6), ('stares', 18.8, 20.5), ('SILENCE 2', 20.61, 22.99),
                     ('run', 23.4, 27), ('lamps die', 27.05, 28.1), ('quiet', 28.1, 28.38), ('railing', 28.4, 29.9), ('sprint', 30.4, 32), ('SLAM', 32.1, 32.5), ('porch', 32.6, 34.9), ('it speaks', 35, 36.8), ('mom turns', 37, 39), ('SILENCE 3', 39.03, 41.99)):
         print('%-12s %6.1f dB | on a phone %6.1f dB | peak %.2f' % (n, lv(m, a, b), lv(phone, a, b), np.abs(x[at(a):at(b)]).max()))
-    print('samples at the limit %d | hands heard: vent %d, railing %d, unseen %d | your steps: %d up, %d running' % ((np.abs(x) >= .8399).sum(), len(vent_hands()), len(rail_hands()), len(unseen()), len(UP.STEPS), len(RUN.STEPS)))
+    print('samples at the limit %d | hands heard: vent %d, railing %d, unseen %d | your steps: %d up, %d running' % ((np.abs(x) >= .7999).sum(), len(vent_hands()), len(rail_hands()), len(unseen()), len(UP.STEPS), len(RUN.STEPS)))
 
 
 if __name__ == '__main__':
