@@ -43,6 +43,9 @@ Its film clock starts at -2 s, so frames before zero have negative numbers. Line
     .venv/bin/python src/film4.py check                               # sliding, reach, clipping: the vent and the railing
     .venv/bin/python src/film4.py render RAWDIR 2 480 438:918         # frames of the movement test
     .venv/bin/python src/p4_step3_motion.py encode RAWDIR out/part4/step3_motion.mp4
+    .venv/bin/python src/film4.py render RAWDIR 2 480 0:1253          # all frames of the preview (6 640 for the final film)
+    .venv/bin/python src/sound4.py sound4.wav                         # soundtrack, timed from film4.py
+    .venv/bin/python src/finish4.py RAWDIR sound4.wav out/part4/step4_preview.mp4 540
 
 ## Narration
 

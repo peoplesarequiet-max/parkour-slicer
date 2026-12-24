@@ -89,17 +89,18 @@ def materials():
     return M
 
 
-def door(m, M, axis, at, u0, u1, z0, top, into, front='hdoor', frame='white', knob=True):
-    """Closed door in a wall across `axis`; `into` = +1 or -1, the side it is seen from."""
+def door(m, M, axis, at, u0, u1, z0, top, into, front='hdoor', frame='white', knob=True, leaf=True):
+    """Closed door in a wall across `axis`; `into` = +1 or -1, the side it is seen from. leaf=False: only its frame."""
     P = lambda u, d, z: (at + into * d, u, z) if axis == 'x' else (u, at + into * d, z)
     D = lambda u, d, z: (into * d, u, z) if axis == 'x' else (u, into * d, z)
     flip = (axis == 'x') == (into > 0)
     a, b = (u0, u1) if flip else (u1, u0)
-    m.grid(P(a, .004, z0 + .012), D(b - a, 0, 0), D(0, 0, top - z0 - .012), M[front], .2)
+    if leaf:
+        m.grid(P(a, .004, z0 + .012), D(b - a, 0, 0), D(0, 0, top - z0 - .012), M[front], .2)
     for q, r, z, w in ((u0 - .085, u0, z0, top + .085), (u1, u1 + .085, z0, top + .085), (u0, u1, top, top + .085)):
         p, s = np.array(P(q, 0, z)), np.array(P(r, .030, w))
         m.box(np.minimum(p, s), np.maximum(p, s), M[frame], .5, 2)
-    if knob:
+    if knob and leaf:
         k = b - .09 if b > a else b + .09
         for q, r, d0, d1, dz in ((k - .012, k + .012, 0, .05, .012), (k - .012, k + (.10 if b < a else -.10), .04, .06, .010)):       # lever handle
             p, s = np.array(P(q, d0, z0 + 1.0 - dz)), np.array(P(r, d1, z0 + 1.0 + dz))
@@ -191,6 +192,8 @@ def build_living(M):
     # ---- second floor: gallery along the far wall with a thin black railing
     g = Mesh('Gallery')
     g.box((GX, LY0, GZ - .24), (LX1, LY1, GZ), M['plaster'], .5, 1, shade=.93)
+    if MOMROOM:                                                             # you walk over it here: the plaster must not shine through the floorboards
+        g.drop(lambda c: min(p.z for p in c) > GZ - .001)
     g.grid((GX, LY0, GZ + .003), (LX1 - GX, 0, 0), (0, LY1 - LY0, 0), M['oak'], .5, (0, 0, 1.2, 5), .7)
     land = (SY1 - .98, SY1)                                                 # landing at the top of the stairs
     g.box((SX0, land[0], GZ - .10), (GX, land[1], GZ), M['hwood'], .4, 2)
@@ -221,9 +224,10 @@ def build_living(M):
     s.build()
     # ---- doors: out of the house, and to mom
     d = Mesh('LivingDoors')
-    door(d, M, 'x', LX1, FRONT[0], FRONT[1], 0, FRONT[2], -1, front='slate', frame='black')
+    door(d, M, 'x', LX1, FRONT[0], FRONT[1], 0, FRONT[2], -1, front='slate', frame='black', leaf=not MOMROOM)                  # in part 4 it is a real door (house4.front_leaf)
     c = (FRONT[0] + FRONT[1]) / 2
-    d.box((LX1 - .016, c - .10, .55), (LX1 - .006, c + .10, 1.90), M['pane'])                                                   # strip of glass
+    if not MOMROOM:
+        d.box((LX1 - .016, c - .10, .55), (LX1 - .006, c + .10, 1.90), M['pane'])                                                   # strip of glass
     d.box((LX1 - .95, FRONT[0] + .06, .002), (LX1 - .30, FRONT[1] - .06, .016), M['slate'], .4, 3)
     y0, y1, z1 = MOM                                                        # mom's door: a real opening into a black room
     for q, r_, z, w_ in ((y0 - .085, y0, GZ, z1 + .085), (y1, y1 + .085, GZ, z1 + .085), (y0, y1, z1, z1 + .085)):

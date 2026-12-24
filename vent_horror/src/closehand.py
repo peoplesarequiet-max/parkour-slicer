@@ -103,3 +103,20 @@ def build(h):
                    [(.86, .80, .79), (.98, .94, .93), (.72, .60, .58)], 0, .5)
     b.v = [at + (p - at) * k for p in b.v]
     return b
+
+
+def round_door(ks, deg, lift=None):
+    """Two hands round the edge of mom's door from inside; ks = how far each has come (0 = in the dark, 1 = flat on the door); lift = degrees each finger is off the wood."""
+    import house as h
+    from crawl import ease
+    V, out = lambda *v: np.array(v, float), []
+    for i, ((z, tilt), k) in enumerate(zip(((1.30, .10), (1.66, .34)), ks)):
+        e, a = h.mom_edge(deg, z), math.radians(deg)
+        along, n = V(-math.sin(a), math.cos(a), 0), V(-math.cos(a), -math.sin(a), 0)
+        g = ease((k - .35) / .65)                                           # 0 = still pointing out of the gap, 1 = flat on the door
+        q = dict(at=(e + n * .018 - along * .030) * g + (e - along * .062 - n * (.17 - .13 * min(1, k / .5))) * (1 - g), fwd=unit(along * g + n * (1.02 - g)) + V(0, 0, tilt), nrm=unit(n * g - along * (1.02 - g)), side=1,
+                 curl=np.array([(8, -14, -30)] * 5, float) * g + np.array([(2, -6, -10)] * 5, float) * (1 - g), spread=1.7, elbow=e - n * .42 - along * .12 - V(0, 0, .22), scale=1.6)
+        if lift is not None:
+            q['curl'][:, 0] += lift[i]
+        out.append(build(q))
+    return out

@@ -109,9 +109,15 @@ door), and the fingers take the last two seconds.
 Decided by the user: the choice is **wake up mom**, this is the **last part**, and the creature **wants to crawl out of mom's vent, because that is where it
 vanished to** in part 3. The user asked Claude to think of the ending.
 Work files: `src/house4.py` (mom's room, porch), `src/mother.py` (mom), `src/p4_*.py`, `out/part4/`. The ending, the timeline and step 1 (stills of the rooms, plan) are approved. Step 2 (stills of the creature and of mom, `src/p4_step2.py`) is approved.
-Step 3 is the movement test of the vent and the railing (`src/p4_step3_motion.py`, timeline in `src/film4.py`).
+Step 3 (movement test of the vent and the railing, `src/p4_step3_motion.py`) is approved.
 `src/climb.py` is the crawl for any 3D path (a vent, a wall, a railing): written holds for the vent, planned holds for the railing. Same rules as always: bursts, freezes, planted hands.
 At the vent you glance up once and hold; the view comes back down when it drops out. At the railing its head first pops up behind the bars, stares, and only then climbs over.
+Step 4 is the preview with sound (`out/part4/step4_preview.mp4`; `film4.py` holds the whole film, `sound4.py` the sound, `finish4.py` texts and fades). Claude's choices in it:
+- It opens close to mom's door, because in part 3's last view the fingers were too small on a phone. They ripple once, let go, and the lamp flickers. Then a quick fade to the foot of the stairs.
+- On the stairs you never take your eyes off her door. In her room you stop, in total silence, until the swinging vent cover squeaks: that makes you look up.
+- While you run, mom's hand (red sleeve, white cuff) holds yours (grey sleeve). Mom herself stays just out of view, ahead of you. The front door opens into the house and falls shut in the black of a fade.
+- **The whisper is written in white, as in every part. What you and mom say is smaller and yellow** ("RUN!" is red), so that the ending works without sound too.
+- The crickets stop just before "You made it out." From the moment the fingers come through the porch vent until the end there is no sound at all.
 
 **The ending (Claude's idea, approved): the whisper was never you. It was the creature.** You and mom get out and shut the door. The whisper says "You made
 it out." Mom slowly turns to you: "Who said that?" Above her, fingers come through the vent in the porch ceiling: the first picture of part 1 again.

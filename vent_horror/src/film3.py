@@ -329,16 +329,7 @@ def mom_deg(t):
 
 def fingers(t):
     """Two hands from the dark: the fingers come round the edge of her door first, then lie down on it."""
-    out, deg = [], mom_deg(t)
-    for (z, tilt), t0 in zip(((1.30, .10), (1.66, .34)), CREEP):
-        k = k_(t, t0, t0 + CREEP[2])
-        e, a = h.mom_edge(deg, z), math.radians(deg)
-        along, n = A(-math.sin(a), math.cos(a), 0), A(-math.cos(a), -math.sin(a), 0)
-        g = ease((k - .35) / .65)                                           # 0 = still pointing out of the gap, 1 = flat on the door
-        q = dict(at=(e + n * .018 - along * .030) * g + (e - along * .062 - n * (.17 - .13 * min(1, k / .5))) * (1 - g), fwd=unit(along * g + n * (1.02 - g)) + A(0, 0, tilt), nrm=unit(n * g - along * (1.02 - g)), side=1,
-                 curl=np.array([(8, -14, -30)] * 5, float) * g + np.array([(2, -6, -10)] * 5, float) * (1 - g), spread=1.7, elbow=e - n * .42 - along * .12 - A(0, 0, .22), scale=1.6)
-        out.append(closehand.build(q))
-    return out
+    return closehand.round_door([k_(t, t0, t0 + CREEP[2]) for t0 in CREEP], mom_deg(t))
 
 
 def mom_light(t):

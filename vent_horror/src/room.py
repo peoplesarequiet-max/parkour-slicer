@@ -82,6 +82,12 @@ class Mesh:
             self.grid(o, u, v, m, cell, r, shade, xf)
         return self
 
+    def drop(self, hidden):
+        """Take out faces nobody can see: hidden(corner points) -> True."""
+        keep = [i for i, f in enumerate(self.f) if not hidden([self.v[k] for k in f])]
+        self.uv = [q for i in keep for q in self.uv[4 * i:4 * i + 4]]
+        self.f, self.mi = [self.f[i] for i in keep], [self.mi[i] for i in keep]
+
     def build(self, smooth=False):
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([tuple(p) for p in self.v], [], self.f)

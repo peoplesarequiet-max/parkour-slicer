@@ -202,13 +202,17 @@ def sleeping(M, face='sleep'):
 
 def standing(M, at, face='talk', turn=0.0, body=35.0, tilt=0.0):
     """Mom on her feet. at = middle of her head in the house, turn = where her face points (0 = away from the front door), body = how far her shoulders are turned off it."""
-    m = mother.head(M, face, 'MomStanding')
-    o = m.build()
-    q = Matrix.Rotation(math.radians(turn - 90), 3, 'Z')
-    o.matrix_world = Matrix.Translation(Vector(at)) @ (q @ Matrix.Rotation(math.radians(tilt), 3, 'Y')).to_4x4()
-    b = mother.bust(M, Mesh('MomStandingBody')).build()
-    b.matrix_world = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(turn + body - 90), 3, 'Z').to_4x4()
+    o, b = mother.head(M, face, 'MomStanding').build(), mother.bust(M, Mesh('MomStandingBody')).build()
+    stand(o, b, at, turn, turn + body, tilt)
     return o, b
+
+
+def stand(o, b, at, turn, body, tilt=0.0, nod=0.0, breath=0.0):
+    """turn, body = directions of her face and her shoulders; nod = chin down; breath = 0..1, lungs full."""
+    z = lambda a: Matrix.Rotation(math.radians(a - 90), 3, 'Z')
+    lift = Vector((0, 0, .012 * breath))
+    o.matrix_world = Matrix.Translation(Vector(at) + lift) @ (z(turn) @ Matrix.Rotation(math.radians(tilt), 3, 'Y') @ Matrix.Rotation(math.radians(-nod), 3, 'X')).to_4x4()
+    b.matrix_world = Matrix.Translation(Vector(at) + lift * .7) @ (z(body) @ Matrix.Diagonal((1 + .02 * breath, 1 + .05 * breath, 1))).to_4x4()
 
 
 def build_porch(M):
@@ -236,9 +240,9 @@ def build_porch(M):
     g = grille(M, 'PorchVent', gy1 - gy0, gx1 - gx0, tilt=-.4)                        # lies wide in the picture when you look back at the door, like the one in part 1
     g.location, g.rotation_euler = (X((gx0 + gx1) / 2), Y((gy0 + gy1) / 2), PZ - .012), Matrix(((0, 0, 1), (1, 0, 0), (0, 1, 0))).to_euler()
     d = Mesh('PorchDoor')
-    h.door(d, M, 'x', X(0), y0, y1, 0, h.FRONT[2], 1, front='slate', frame='black')
-    c = (y0 + y1) / 2
-    d.box((X(.005), c - .10, .55), (X(.016), c + .10, 1.90), M['strip'])
+    h.door(d, M, 'x', X(0), y0, y1, 0, h.FRONT[2], 1, frame='black', leaf=False)
+    for a, b in (((h.LX1, y0, 0), (OX, y0 + .03, h.FRONT[2])), ((h.LX1, y1 - .03, 0), (OX, y1, h.FRONT[2])), ((h.LX1, y0, h.FRONT[2] - .03), (OX, y1, h.FRONT[2])), ((h.LX1 - .01, y0, -.02), (OX + .01, y1, .012))):
+        d.box(a, b, M['black'], .5)                                         # the thickness of the wall, and the threshold
     d.box((X(.35), y0 + .04, .002), (X(.95), y1 - .04, .016), M['mrug'], .4, 3)
     d.box((X(0), y1 + .30, 1.88), (X(.09), y1 + .42, 2.10), M['black'])
     d.box((X(.09), y1 + .315, 1.90), (X(.10), y1 + .405, 2.08), M['lamp'])
@@ -247,6 +251,26 @@ def build_porch(M):
     for i in range(5):
         f.grid((X(19), Y(-14 + i * 5.2), -.2), (0, 5.2, 0), (0, 0, 9), M['far'], 2)
     f.build()
+
+
+def front_leaf(M):
+    """The front door itself: hinged on the side of the stairs, opens into the house."""
+    o, w, t = Mesh('FrontLeaf'), h.FRONT[1] - h.FRONT[0] - .01, h.FRONT[2]
+    o.box((0, -w, .014), (.034, 0, t - .006), M['black'], .5)
+    o.grid((-.002, 0, .014), (0, -w, 0), (0, 0, t - .02), M['slate'], .2)
+    o.grid((.036, -w, .014), (0, w, 0), (0, 0, t - .02), M['slate'], .2)
+    o.box((-.012, -w / 2 - .10, .55), (-.001, -w / 2 + .10, 1.90), M['pane'])
+    o.box((.035, -w / 2 - .10, .55), (.046, -w / 2 + .10, 1.90), M['strip'])
+    for x, d in ((-.002, -1), (.036, 1)):
+        for a, b, y0, y1, z in ((0, .05, -.012, .012, .012), (.04, .06, -.012, .10, .010)):
+            q, r = sorted((x + d * a, x + d * b))
+            o.box((q, -w + .09 + y0, 1.0 - z), (r, -w + .09 + y1, 1.0 + z), M['steel'])
+    o.build().location = (h.LX1 - .028, h.FRONT[1] - .005, 0)
+
+
+def front_door(deg):
+    """0 = closed."""
+    bpy.data.objects['FrontLeaf'].rotation_euler = (0, 0, -math.radians(deg))
 
 
 def link(light, objects, name):
@@ -293,6 +317,7 @@ def build_scene(face='sleep'):
     M = materials()
     h.build_hall(M)
     h.build_living(M)
+    front_leaf(M)
     house = [o for o in bpy.data.objects if o.type == 'MESH']
     build_room(M)
     sleeping(M, face)

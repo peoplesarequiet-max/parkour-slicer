@@ -78,7 +78,7 @@ def mesh_of(b, name, mat):
     return o
 
 
-def slat_fingers(push=1.0, size=1.25):
+def slat_fingers(push=(1.0, 1.0), size=1.25):
     """Two hands above the vent in the porch ceiling: the first picture of part 1, seen from below."""
     g = bpy.data.objects['PorchVent']
     bpy.context.view_layer.update()
@@ -86,10 +86,10 @@ def slat_fingers(push=1.0, size=1.25):
     rot, at0 = m[:3, :3], m[:3, 3]
     hh = (h4.GRILLE[1] - h4.GRILLE[0]) / 2 + .035
     out = []
-    for x, gap, side, roll, c in ((-.120, 3, 1, .12, (0, 4, -3, 6)), (.115, 2, -1, -.16, (5, -4, 3, 8))):
+    for (x, gap, side, roll, c), k in zip(((-.120, 3, 1, .12, (0, 4, -3, 6)), (.115, 2, -1, -.16, (5, -4, 3, 8))), push):
         z = -hh + .05 + (gap + .5) * (2 * (hh - .05) / 6) + .0165 - .032
         curl = np.array([(-2 + q, -13 + q, -26 - q) for q in c] + [(0, 0, 0)], float)
-        q = dict(at=rot @ A(x, .215 - .185 * push, z) + at0, fwd=rot @ A(roll, -1, 0), nrm=rot @ A(0, 0, 1), side=side, curl=curl, spread=.55, thumb=.2, elbow=rot @ A(x * 1.2, .62, z + .02) + at0, scale=size)
+        q = dict(at=rot @ A(x, .215 - .185 * k, z) + at0, fwd=rot @ A(roll, -1, 0), nrm=rot @ A(0, 0, 1), side=side, curl=curl, spread=.55, thumb=.2, elbow=rot @ A(x * 1.2, .62, z + .02) + at0, scale=size)
         out.append(closehand.build(q))
     return out
 

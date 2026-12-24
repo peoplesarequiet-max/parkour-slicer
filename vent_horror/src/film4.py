@@ -8,10 +8,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from scipy.interpolate import CubicSpline
-import creature, house as h, house4 as h4, ps1
+from scipy.interpolate import CubicSpline, PchipInterpolator
+import closehand, creature, house as h, house4 as h4, mother, ps1
 import p4_step2 as still
 from climb import Climb
 from crawl import FORE, WIDTH, ease
@@ -22,7 +22,15 @@ from p4_step2 import DN, GRIP, OUT, UP, A, R
 FPS, LEN = 30, 42.0
 OUTOF, WAKE, SEES, SHOUT, GO = 15.30, 21.30, 22.05, 23.00, 23.40            # first fingers | mom's eyes open | she sees it | "RUN!" | you run
 BACK, ON = 28.20, 30.05                                                     # you look back up | you run on
-SILENT = [(20.60, 23.00)]
+UPSTAIRS, PUSH, KNEELS, PORCH, WHO, PUSHES, CUT = 2.04, 6.32, 13.25, 32.18, 37.02, 39.10, 41.75      # foot of the stairs | you push her door open | at her bed | outside | mom turns to you | the porch vent | cut to black
+SLAM = 32.16                                                                # the front door, in the black of the fade
+SILENT = [(7.62, 9.02), (20.60, 23.00), (39.02, LEN)]
+# quick fades through black at the scene changes: (starts to fade, black, still black, picture is back)
+FADES = [(1.84, 1.97, 2.03, 2.27), (31.98, 32.12, 32.22, 32.48)]
+SAY = []                                                                    # the voices come in step 5
+# (from, to, lines, centre height, size of one letter pixel at 1080 wide, who). whisper = the voice of all four parts; you and mom look different, so that the ending works without sound
+TEXTS = [(0, 1.97, 'You chose to|wake up mom.', .125, 11, 'whisper'), (9.70, 11.95, "That's where|it went.", .170, 11, 'whisper'), (13.45, 14.72, 'Mom.|Wake up.', .230, 10, 'you'), (SHOUT, 23.72, 'RUN!', .300, 25, 'shout'),
+         (34.95, 36.75, 'You made|it out.', .400, 13, 'whisper'), (37.95, 38.98, 'Who said|that?', .400, 10, 'mom')]
 GX, GZ, HY1 = h.GX, h.GZ, h.HY1
 
 # ---------------------------------------------------------------- out of her vent
@@ -102,20 +110,57 @@ def rail_gaze(t, eye):
 KNEEL = R(3.22, .56, .99)
 _way = A(*[q[:2] for q in (KNEEL, R(2.75, .50), R(2.10, .16), R(1.45, -.34), R(.85, -.60), R(.05, -.63))], (GX + 1.05, HY1 - .85), (GX + .80, HY1 - 1.55), (GX + .74, h.SY1 + .05), (GX + .40, h.SY1 - .46), (GX - .22, h.SY1 - .56),
          (h.SX0 + .50, h.SY1 - .10), (h.SX0 + .49, h.SY1 + 1.0), (h.SX0 + .49, h.SY1 + 2.2), (h.SX0 + .48, h.SY0 - .05), (h.SX0 + .32, h.SY0 + .52), (h.SX0 - .12, h.SY0 + .88), (h.SX0 - .46, h.SY0 + .70), (h.SX0 - .50, h.SY0 - .2),
-         (h.SX0 - .42, HY1 - 1.2), (h.SX0 - .36, HY1 - 2.5), (h.SX0 + .1, HY1 - 3.15), (h.SX0 + 1.0, HY1 - 3.28), (h.LX1 - .5, HY1 - 3.28))
-_s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_way, axis=0), axis=1))]
-_cs = CubicSpline(_s, _way)
-SPEED = [(23.42, 0), (23.95, 2.7), (24.8, 3.0), (25.6, 2.6), (26.2, 2.7), (27.4, 3.1), (27.85, 2.6), (28.25, .16), (30.00, .10), (30.38, 2.8), (31, 3.4)]
+         (h.SX0 - .42, HY1 - 1.2), (h.SX0 - .36, HY1 - 2.5), (h.SX0 + .1, HY1 - 3.15), (h.SX0 + 1.0, HY1 - 3.28), (h.LX1 - .5, HY1 - 3.28), (h4.OX + .6, HY1 - 3.28), (h4.OX + 2.2, HY1 - 3.24), (h4.OX + 4.5, HY1 - 3.2))
+SPEED = [(23.42, 0), (23.95, 2.7), (24.8, 3.0), (25.6, 2.6), (26.2, 2.7), (27.4, 3.1), (27.85, 2.6), (28.25, .16), (30.00, .10), (30.38, 3.6), (30.9, 4.9), (31.6, 4.6), (32.2, 3.6)]
 DT = 1 / 240
-_t = np.arange(23, 32, DT)
-_v = np.array([keys(max(t, 23.42), SPEED)[0] for t in _t])
-_d = np.cumsum(_v) * DT
-_step = np.cumsum(np.where(_v > .05, 1.15 + .47 * _v, 0)) * DT
-STEPS = [float(np.interp(n, _step, _t)) for n in range(1, int(_step[-1]) + 1)]
+
+
+class Walk:
+    """A way over the floor. dist(times) -> metres walked so far and speed; STEPS = when a foot lands (for the sound)."""
+    def __init__(self, way, t0, t1, dist):
+        self.s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]
+        self.cs = CubicSpline(self.s, way)
+        self.t = np.arange(t0, t1, DT)
+        self.d, self.v = dist(self)
+        self.step = np.cumsum(np.where(self.v > .05, 1.15 + .47 * self.v, 0)) * DT
+        self.STEPS = [float(np.interp(n, self.step, self.t)) for n in range(1, int(self.step[-1]) + 1)]
+        assert self.d.max() < self.s[-1] + 1e-6, (self.d.max(), self.s[-1])                 # never past the end of the way
+
+    def at(self, t):
+        """-> position, speed, direction (degrees left of +y), phase of the steps, how much the body sways"""
+        d, v = float(np.interp(t, self.t, self.d)), float(np.interp(t, self.t, self.v))
+        q = self.cs(min(d + .50, self.s[-1])) - self.cs(max(d - .10, 0))
+        return self.cs(d), v, math.degrees(math.atan2(-q[0], q[1])), float(np.interp(t, self.t, self.step)) * math.pi, min(1, v / 3.0)
+
+
+def by_speed(table, t0):
+    def dist(w):
+        v = np.array([keys(max(t, t0), table)[0] for t in w.t])
+        return np.cumsum(v) * DT, v
+    return dist
+
+
+def by_marks(marks):
+    """marks: (time, number of the point on the way, 2.5 = half way between 2 and 3): soft between them, and standing still where two are the same."""
+    def dist(w):
+        f = PchipInterpolator([m[0] for m in marks], np.interp([m[1] for m in marks], range(len(w.s)), w.s))
+        c = np.clip(w.t, marks[0][0], marks[-1][0])
+        return f(c), f(c, 1)
+    return dist
+
+
+RUN = Walk(_way, 23, 33, by_speed(SPEED, 23.42))
+# up the stairs, along the gallery, through her door, and later on to her bed
+IN = R(.55, -.60)                                                           # here you stop: mom is asleep, and nobody else is there
+_up = A((h.SX0 + .49, h.SY0 + .22), (h.SX0 + .49, h.SY0 - .8), (h.SX0 + .49, h.SY1 + 1.1), (h.SX0 + .50, h.SY1 - .06), (GX - .20, h.SY1 - .54), (GX + .42, h.SY1 - .44), (GX + .76, h.SY1 + .10), (GX + .84, HY1 - 1.50), (GX + .92, HY1 - .98), (h.LX1 - .30, HY1 - .66), IN[:2],
+        R(1.15, -.32)[:2], R(1.75, .10)[:2], R(2.55, .50)[:2], KNEEL[:2])
+UP_ = Walk(_up, 2, 15, by_marks([(2.30, 0), (2.75, .45), (4.70, 3), (5.35, 5.2), (6.15, 8.0), (6.42, 8.55), (6.72, 8.75), (7.55, 10), (10.25, 10), (11.75, 12), (11.95, 12), (13.25, 14)]))
+# where you look on the way: (time, degrees left of "down the hallway", degrees up)
+LOOK_UP = [(2.0, 190, 23), (2.65, 190, 21), (3.15, 222, 20), (3.60, 264, 15), (4.10, 290, 5), (4.60, 309, 0), (5.10, 322, -2), (5.50, 327, -3), (5.90, 318, -4), (6.30, 280, -4), (6.72, 268, -5), (9.06, 266, -6), (9.42, 265.5, 11), (10.3, 265.5, 11), (11.75, 247, 16), (12.0, 247, 16), (12.75, 215, -4), (13.20, 198, -8), (14.74, 198, -8), (15.12, 207.5, 23)]
 # (time, degrees left of "down the hallway", degrees up). Kneeling by her bed the head stays still; it only follows once, down to her face
-BED = [(0, 204, 14), (15.10, 204, 14), (15.38, 207.5, 23), (17.98, 207.5, 23), (18.30, 204, 14), (20.95, 204, 14), (21.35, 201, 11), (23.18, 201, 11), (23.42, 197, 4), (23.80, 112, -6), (24.05, 103, -5)]
+BED = [(15.12, 207.5, 23), (17.98, 207.5, 23), (18.30, 204, 14), (20.95, 204, 14), (21.35, 201, 11), (23.18, 201, 11), (23.42, 197, 4), (23.80, 112, -6), (24.05, 103, -5)]
 # while you run: (time, how much you look somewhere else than where you go, where to, degrees up)
-LOOKS = [(23.4, 0, 0, -5), (25.35, 0, 0, -6), (25.95, 0, 0, -20), (26.55, 0, 100, -18), (27.05, .72, 100, -9), (27.45, .85, 118, -4), (27.70, .90, 160, 2), (28.24, 1, 217, 34), (30.04, 1, 217, 34), (30.36, 0, 217, 0), (30.5, 0, 217, -4), (32, 0, 217, -4)]
+LOOKS = [(23.4, 0, 0, -5), (25.35, 0, 0, -6), (25.95, 0, 0, -20), (26.55, 0, 100, -18), (27.05, .72, 100, -9), (27.45, .85, 118, -4), (27.70, .90, 160, 2), (28.24, 1, 217, 34), (30.04, 1, 217, 34), (30.36, .8, 217, 4), (30.70, .95, 231, -2), (31.05, .9, 246, -3), (31.42, 0, 266, -3), (33, 0, 266, -3)]          # ... and at the front door
 
 
 def ground(x, y, low):
@@ -127,23 +172,53 @@ def ground(x, y, low):
     return GZ * float(np.clip((h.SY0 - y) / (h.SY0 - h.SY1), 0, 1))
 
 
+def upstairs(t):
+    """Foot of the stairs -> her room -> down on your knees beside her."""
+    p, v, way, ph, k = UP_.at(t)
+    br = math.sin(2 * math.pi * .30 * t)
+    yaw, pitch = keys(t, LOOK_UP)
+    r, e = math.radians(way), k_(t, 12.35, KNEELS)
+    z = (ground(*p, False) + h.EYE - .05 * k + .055 * k * (abs(math.sin(ph)) - .5)) * (1 - e) + KNEEL[2] * e
+    side = .026 * k * math.sin(ph)
+    return A(p[0] + side * math.cos(r), p[1] + side * math.sin(r), z + .004 * br), yaw + .5 * k * math.sin(ph + .4), pitch + .9 * k * math.cos(2 * ph) + .18 * br, 1.2 * k * math.sin(ph) + .5, way
+
+
+def outside(t):
+    """The porch. You have turned round to the closed door; mom stands beside you."""
+    br = math.sin(2 * math.pi * (.62 * (t - PORCH) if t < 35 else .62 * (35 - PORCH) + .30 * (t - 35)))
+    k = 1 - .75 * k_(t, 33.2, 35.4)                                         # out of breath at first
+    j = .35 * k_(t, 41.02, 41.1)                                            # you see them
+    return (A(h4.OX + 3.02, C + .05, 1.52 + (.004 + .012 * k) * br), 91 + .25 * math.sin(t * .9) + j * math.sin(t * 70), 12 + (.2 + .5 * k) * br + 3.0 * k_(t, 39.45, 40.05) + j * math.sin(t * 61), .4, 90)
+
+
+C = (h.FRONT[0] + h.FRONT[1]) / 2
+HOOK = (A(GX + .45, HY1 - 1.75, GZ + 1.50), -45, 5)                         # the opening: close to her door
+
+
 def camera(t):
     """-> position, degrees left of "down the hallway", degrees up, tilt"""
+    return view(t)[:4]
+
+
+def view(t):
+    """camera(t), and the way your body points while the head may look somewhere else."""
     t = round(t, 6)
-    br = math.sin(2 * math.pi * .28 * t) * (1 - .8 * k_(t, 20.6, 21.0))     # you hold your breath when it looks at her
+    if t < UPSTAIRS:
+        br = math.sin(2 * math.pi * .30 * t)
+        return HOOK[0] + A(0, 0, .004 * br), HOOK[1] + .15 * math.sin(t * 1.3), HOOK[2] + .2 * br, .4, HOOK[1]
+    if t < 15.12:
+        return upstairs(t)
+    if t >= PORCH:
+        return outside(t)
+    br = math.sin(2 * math.pi * .28 * t) * (1 - .8 * k_(t, 20.6, 21.0)) * k_(t, 15.12, 15.4)     # you hold your breath when it looks at her
     if t < GO:
         yaw, pitch = keys(t, BED)
         j = .25 * k_(t, SHOUT, SHOUT + .06) * (1 - k_(t, SHOUT + .1, SHOUT + .4))
-        return KNEEL + A(0, 0, .004 * br + .02 * k_(t, SHOUT + .1, GO)), yaw + j * math.sin(t * 80), pitch + .18 * br + j * math.sin(t * 67), .5
-    d, v = float(np.interp(t, _t, _d)), float(np.interp(t, _t, _v))
-    p = _cs(d)
-    q = _cs(min(d + .50, _s[-1])) - _cs(max(d - .10, 0))
-    way = math.degrees(math.atan2(-q[0], q[1]))
+        return KNEEL + A(0, 0, .004 * br + .02 * k_(t, SHOUT + .1, GO)), yaw + j * math.sin(t * 80), pitch + .18 * br + j * math.sin(t * 67), .5, yaw
+    p, v, way, ph, k = RUN.at(t)
     w, to, pitch = keys(t, LOOKS)
-    yaw = turn_of(t, way)
-    yaw += (to - yaw) * w
-    k = min(1, v / 3.0)
-    ph = float(np.interp(t, _t, _step)) * math.pi
+    body = turn_of(t, way)
+    yaw = body + (to - body) * w
     r = math.radians(way)
     side, up = .030 * k * math.sin(ph), .050 * k * (abs(math.sin(ph)) - .5)
     z = ground(*p, t > 27.9) + h.EYE - .05 * k + up
@@ -153,8 +228,9 @@ def camera(t):
         a, b = keys(t, BED)
         c = k_(t, 23.75, 24.05)
         yaw, pitch = a * (1 - c) + yaw * c, b * (1 - c) + pitch * c
+        body = yaw
     calm = 1 - .6 * w
-    return A(p[0] + side * math.cos(r), p[1] + side * math.sin(r), z), yaw + .5 * k * calm * math.sin(ph + .4), pitch + .9 * k * calm * math.cos(2 * ph), 1.3 * k * calm * math.sin(ph) + .4
+    return A(p[0] + side * math.cos(r), p[1] + side * math.sin(r), z), yaw + .5 * k * calm * math.sin(ph + .4), pitch + .9 * k * calm * math.cos(2 * ph), 1.3 * k * calm * math.sin(ph) + .4, body
 
 
 def turn_of(t, way):
@@ -163,7 +239,16 @@ def turn_of(t, way):
 
 
 def grade(t):
-    return tuple(keys(t, [(0, 1.30, .42), (24.2, 1.30, .42), (24.7, 1.12, .42), (28.0, 1.10, .42), (28.3, 1.18, .45), (40, 1.18, .45)]))
+    return tuple(keys(t, [(0, 1.08, .40), (6.35, 1.08, .40), (7.0, 1.30, .42), (24.2, 1.30, .42), (24.7, 1.12, .42), (28.0, 1.10, .42), (28.3, 1.18, .45), (31.5, 1.18, .45), (31.8, 1.25, .45), (42, 1.25, .45)]))
+
+
+def fade(t):
+    if t >= CUT:
+        return 0.0
+    for a, b, c, e in FADES:
+        if a <= t <= e:
+            return 1 - ease((t - a) / (b - a)) if t < b else (0.0 if t < c else ease((t - c) / (e - c)))
+    return 1.0
 
 
 # ---------------------------------------------------------------- mom, the vent cover, the lights
@@ -177,6 +262,8 @@ def mom_face(t):
 def cover_deg(t):
     """It hangs by one screw and swings whenever the thing pushes past it."""
     a = 1.2 * math.sin(t * 2.4)
+    if t < 14.9:                                                            # something pushed past it only a moment ago
+        a += 9 * math.exp(-max(0, t - 6.4) / 3.4) * math.sin(t * 4.3) * (1 - k_(t, 13.6, 14.8))
     for t0, k in ((17.02, 9), (18.10, 7), (19.40, 3), (20.36, 3)):
         if t > t0:
             a += k * math.exp(-(t - t0) / .55) * math.sin((t - t0) * 9.5)
@@ -195,6 +282,79 @@ def power(t):
             u = (t - a) / (b - a)
             return .30 if u < .18 else (1.0 if u < .34 else (.35 if u < .5 else .9))
     return 0.0
+
+
+# ---------------------------------------------------------------- mom's door, the hands on it, the front door
+LETS_GO, SLOW = (1.02, .74), .50
+RIPPLE = [(.16 + .062 * f + .20 * i, i, f) for i in (0, 1) for f in (3, 2, 1, 0)]                 # first the fingers rise and fall once: (when each comes down, hand, finger)
+# ^ when the lower and the upper hand leave the edge of the door, and how long that takes
+
+
+def door_hands(t):
+    """Where part 3 ended, backwards: they lift off her door and slide back into the dark."""
+    lift = np.zeros((2, 5))
+    for t0, i, f in RIPPLE:
+        lift[i, f] = 24 * k_(t, t0 - .13, t0 - .05) * (1 - k_(t, t0 - .05, t0))
+    return closehand.round_door([1 - k_(t, a, a + SLOW) for a in LETS_GO], mom_deg(t), lift)
+
+
+def mom_deg(t):
+    a = max(0, t - 6.90)
+    return 27 - 4 * k_(t, 1.15, 1.75) + 61 * k_(t, PUSH, 6.94) - 1.6 * math.exp(-a / .16) * math.sin(15 * a) if t < 9 else 84
+
+
+def mom_lamp(t):
+    """The little lamp over her door flickers when it lets go."""
+    a = t - 1.18
+    return 1.0 if a < 0 or a > .40 else (.15 if (a * 30) % 5 < 2.4 else .8)
+
+
+OPENS = 31.02                                                               # mom throws the front door open
+
+
+def front_deg(t):
+    a = t - OPENS
+    return 0.0 if a <= 0 or t >= 32.1 else (100 * (a / .30) ** .8 if a < .30 else 92 + 8 * math.exp(-(a - .30) / .12) * math.cos(15 * (a - .30)))
+
+
+# ---------------------------------------------------------------- her hand round yours while you run
+GRAB = (23.92, 24.22)
+
+
+def clasp(t):
+    """-> matrix that puts the two hands in front of you, or None. They follow your body, not your eyes."""
+    if not GRAB[0] <= t < PORCH:
+        return None
+    loc, _, pitch, _, body = view(t)
+    _, v, _, ph, k = RUN.at(t)
+    g = 1 - k_(t, *GRAB)
+    off = Vector((.012 * k * math.sin(ph + .6) + .10 * g, .02 * math.sin(2 * ph) * k, .014 * k * math.cos(2 * ph + .5) - .22 * g))
+    m = Matrix.Rotation(math.radians(body), 4, 'Z') @ Matrix.Rotation(math.radians(.55 * min(0, pitch)), 4, 'X') @ Matrix.Translation(off)
+    return Matrix.Translation(Vector(loc)) @ m @ Matrix.Scale(.42, 4)       # small and close to your eye, so that it never cuts into a wall
+
+
+# ---------------------------------------------------------------- the porch
+MOM_AT = (h4.OX + 1.66, C - .17, 1.50)
+
+
+def mom_outside(t):
+    """-> face, direction of her face, of her shoulders, tilt, chin down, breath"""
+    ph = 2 * math.pi * .74 * (t - PORCH)
+    calm = 1 - .85 * k_(t, 34.2, 35.0)
+    held = 1 - k_(t, 35.5, 36.0)                                            # she hears it, and stops breathing
+    turn, body, tilt, nod = keys(t, [(PORCH, 112, 66, 0, 4), (33.6, 112, 66, 0, 4), (34.4, 88, 60, 2, 12), (36.10, 88, 60, 2, 12), (36.45, 84, 60, 1, 3), (WHO, 84, 60, 1, 3), (38.02, 7, 51, 5, 0), (42, 7, 51, 5, 0)])
+    face = 'rest'
+    if t > WHO + .25:
+        face = 'talk' if any(a <= t < b for a, b in ((37.98, 38.12), (38.20, 38.36), (38.46, 38.66))) else 'asks'
+    return face, turn, body, tilt, nod + 1.5 * calm * held * math.sin(ph), (.5 + .5 * math.sin(ph)) * calm * held
+
+
+def porch_push(t):
+    """How far the two hands are through the slats of the porch vent."""
+    out = []
+    for a, b in ((PUSHES, 40.55), (39.72, 40.72)):
+        out.append(-.30 + .72 * k_(t, a, a + .55) + .42 * k_(t, b, b + .30) + .22 * k_(t, 41.30, 41.44) + .012 * math.sin(t * 9 + a) * k_(t, a + .5, a + .7))
+    return out
 
 
 # ---------------------------------------------------------------- the creature
@@ -259,6 +419,11 @@ def check(what):
 
 
 # ---------------------------------------------------------------- render
+def reshape(o, b):
+    o.data.vertices.foreach_set('co', np.asarray(b.v, np.float32).ravel())
+    o.data.update()
+
+
 def render(raw, samples, height, frames):
     cam, M = h4.build_scene()
     os.makedirs(raw, exist_ok=True)
@@ -273,10 +438,23 @@ def render(raw, samples, height, frames):
         still.only(rims[n], body)
     rims['chase'].data.energy *= .8
     still.only(bpy.data.objects['Moon'], body, state='EXCLUDE')
-    ps1.add_snap(bpy.data.node_groups['PS1_Snap'])
     lamp = [n for n in bpy.data.materials['lamp'].node_tree.nodes if n.type == 'EMISSION'][0].inputs['Strength']
     full = dict(lamp=lamp.default_value, **{n: bpy.data.lights[n].energy for n in ('Bar', 'BarUp', 'MomLight')})
+    strip = [n for n in bpy.data.materials['strip'].node_tree.nodes if n.type == 'EMISSION'][0].inputs['Strength']
+    glass = strip.default_value
     mom = bpy.data.objects['MomAsleep']
+    skin = ps1.material('pale', ps1.image('pale', creature.T.skin()), (1, .99, .97))
+    at_door = [still.mesh_of(b, 'DoorHand%d' % i, skin) for i, b in enumerate(door_hands(0))]
+    still.only(h.area('FingerLight', (h.LX1 - 1.3, h.MOM[0] - .5, h.GZ + 2.1), h.mom_edge(20, 1.45), 14, .25), *at_door)
+    at_vent = [still.mesh_of(b, 'PorchHand%d' % i, skin) for i, b in enumerate(still.slat_fingers((0, 0)))]
+    still.only(h.area('HandKey', (h4.OX + 2.6, C - .8, 1.9), (h4.OX + 1.45, C, 2.45), 6, .3, None, (.80, .86, 1.0)), *at_vent)
+    she = h4.standing(M, MOM_AT, 'rest')
+    still.only(h.area('MomKey', (h4.OX + 3.3, C + 1.5, 1.75), (h4.OX + 1.6, C, 1.45), 16, .5, None, (.62, .74, 1.0)), *she)
+    held = mother.clasp(M).build()
+    held.visible_shadow = False
+    hand_light = h.area('ClaspLight', (0, 0, 0), (0, 0, -1), .34, .10, None, (.86, .92, 1.0))
+    still.only(hand_light, held)
+    ps1.add_snap(bpy.data.node_groups['PS1_Snap'])
     for f in frames:
         t = f / FPS
         loc, yaw, pitch, roll = camera(t)
@@ -290,12 +468,33 @@ def render(raw, samples, height, frames):
         a, b = k_(t, 20.30, 20.55), still.RIM
         rims['vent'].location = [x * (1 - a) + y * a for x, y in zip(b['vent'][0], b['awake'][0])]
         rims['vent'].data.energy = (b['vent'][2] * (1 - a) + b['awake'][2] * a) * (1.5 + 3.0 * (1 - k_(t, 16.80, 17.10)))
-        h.mom_door(84)
+        h.mom_door(mom_deg(t))
+        h4.front_door(front_deg(t))
+        strip.default_value = glass * (.38 if front_deg(t) < 1 else .06)    # the last light of the living room behind the glass
         h4.hang(cover_deg(t))
         mom.data.materials[0] = M['mom_' + mom_face(t)]
+        for n in ('MomAsleep', 'MomBody', 'MomHair'):                       # she is running beside you
+            bpy.data.objects[n].hide_render = t > 24.0
+        for o, b, a in zip(at_door, door_hands(t), LETS_GO):
+            o.hide_render = t > a + SLOW
+            reshape(o, b)
+        for o, b, a in zip(at_vent, still.slat_fingers(porch_push(t)), (PUSHES, 39.72)):
+            o.hide_render = t < a
+            reshape(o, b)
+        face, turn, trunk, tilt, nod, breath = mom_outside(max(t, PORCH))
+        for o in she:
+            o.hide_render = t < PORCH
+        she[0].data.materials[0] = M['mom_' + face]
+        h4.stand(*she, MOM_AT, turn, trunk, tilt, nod, breath)
+        m = clasp(t)
+        held.hide_render = hand_light.hide_render = m is None
+        if m:
+            held.matrix_world = m
+            hand_light.data.energy = .34 * (1 - .75 * k_(t, 31.35, 31.75))  # the porch lamp lights them well enough
+            hand_light.matrix_world = m @ Matrix.Translation((-.25, .05, .30)) @ Matrix.Rotation(math.radians(38), 4, 'X')
         k = power(t)
         bpy.data.lights['Bar'].energy, bpy.data.lights['BarUp'].energy = full['Bar'] * (.10 + .90 * k), full['BarUp'] * (.22 + .78 * k)
-        bpy.data.lights['MomLight'].energy, lamp.default_value = full['MomLight'] * (1.6 - .6 * k), full['lamp'] * (.35 + .65 * k)
+        bpy.data.lights['MomLight'].energy, lamp.default_value = full['MomLight'] * (1.6 - .6 * k) * mom_lamp(t), full['lamp'] * (.35 + .65 * k)
         s.render.filepath = os.path.join(raw, 'f%04d.png' % f)
         bpy.ops.render.render(write_still=True)
 

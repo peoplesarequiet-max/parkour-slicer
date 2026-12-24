@@ -7,17 +7,19 @@ import textures as T
 from room import Mesh
 
 #        height,  half width, front, back
-RINGS = ((-.122, .020, .062, -.020), (-.112, .040, .078, .000), (-.090, .055, .086, .030), (-.060, .065, .087, .055), (-.028, .071, .086, .078), (.004, .075, .087, .090),
+RINGS = ((-.1235, .002, .042, -.040), (-.122, .020, .062, -.020), (-.112, .040, .078, .000), (-.090, .055, .086, .030), (-.060, .065, .087, .055), (-.028, .071, .086, .078), (.004, .075, .087, .090),
          (.036, .076, .088, .096), (.068, .072, .083, .094), (.096, .058, .064, .080), (.114, .034, .036, .050), (.121, .004, .004, .006))
 N = 14
 
 
 def materials(M):
     #            eyes, mouth, look, worry          (up towards the ceiling = her right while she lies with her face to the window)
-    for n, a in dict(sleep=(0, 0), half=(.35, 0), awake=(.95, .06), glance=(1.15, .12, (-.6, -.1), .5), sees=(1.35, .30, (-1.0, -.1), 1.0), fear=(1.35, .95, (0, 0), 1.0), talk=(1.0, .28, (0, 0), .7), rest=(.85, .10, (0, 0), .5)).items():
+    for n, a in dict(sleep=(0, 0), half=(.35, 0), awake=(.95, .06), glance=(1.15, .12, (-.6, -.1), .5), sees=(1.35, .30, (-1.0, -.1), 1.0), fear=(1.35, .95, (0, 0), 1.0), talk=(1.0, .28, (0, 0), .7), rest=(.85, .10, (0, 0), .5), asks=(1.0, .06, (0, 0), .8)).items():
         M['mom_' + n] = ps1.material('mom_' + n, ps1.image('mom_' + n, T.mom_face(*a)))
     M['hair'] = ps1.material('hair', ps1.image('hair', T.hair()))
     M['skin'] = ps1.material('skin', ps1.image('skin', T.cloth(T.SKIN, 99) * .4 + np.array(T.SKIN) * .58))
+    M['yours'] = ps1.material('yours', ps1.image('yours', T.cloth((.62, .47, .39), 104) * .35 + np.array((.62, .47, .39)) * .62))          # your own skin
+    M['grey'] = ps1.material('grey', ps1.image('grey', T.cloth((.27, .31, .37), 105)))                                                          # your sleeve
     M['pyjama'] = ps1.material('pyjama', ps1.image('pyjama', T.cloth(T.PYJAMA, 100)))
     return M
 
@@ -101,4 +103,41 @@ def tube(m, pts, rad, mat, n=8, shade=None):
         w = d.cross(u)
         R.append([tuple(p + rad[k] * (math.cos(a) * u + math.sin(a) * w)) for a in (2 * math.pi * i / n for i in range(n))])
     loft(m, R, mat, lambda p, i, j: (i / 4, j * .8), shade)
+    return m
+
+
+def clasp(M, name='Clasp'):
+    """Her hand round yours while you run, seen from your eyes: x = right, y = the way you run, z = up, origin = your eye."""
+    m, V = Mesh(name), lambda *q: Vector(q)
+    # ---- your bare arm, and your hand under hers
+    wrist, C = V(-.005, .335, -.262), V(.045, .425, -.222)
+    a = (C - wrist).normalized()
+    tube(m, [V(-.105, .09, -.44), V(-.055, .21, -.350), V(-.020, .298, -.286)], (.050, .044, .034), M['grey'], 10, lambda p: .55 + .45 * min(1, max(0, (p[1] - .10) / .2)))
+    tube(m, [V(-.030, .272, -.304), wrist, wrist + a * .035], (.029, .027, .031), M['yours'], 10, lambda p: .9)
+
+    def finger(pts, rad, mat, shade):
+        tip = (pts[-1] - pts[-2]).normalized()
+        tube(m, pts + [pts[-1] + tip * rad[-1] * .5], (*rad, .0008), mat, 6, lambda p: shade)
+    n = V(-.12, -.40, .90).normalized()                                     # back of the hands, towards your eyes
+    s = a.cross(n).normalized()                                             # to the right
+    flat = lambda c, w, t, k=10: [tuple(c + s * w * math.cos(q) + n * t * math.sin(q)) for q in (2 * math.pi * i / k for i in range(k))]
+    loft(m, [flat(wrist + a * .025, .029, .022), flat(wrist + a * .055, .039, .020), flat(C + a * .030, .041, .017), flat(C + a * .060, .036, .012)], M['yours'], lambda p, i, j: (i / 5, j * .4), lambda p: .88)
+    for i in range(4):                                                      # your fingers hold on to the edge of her hand
+        b = C + a * .055 + s * (-.028 + .019 * i)
+        finger([b, b + a * .030 + n * .008, b + a * .030 + n * .040, b + a * .002 + n * .050], (.0100, .0094, .0088, .0068), M['yours'], .84)
+    # ---- mom's arm comes from the front right: red sleeve with a white cuff, her hand over the back of yours
+    w = V(.142, .520, -.178)
+    d = (C + n * .030 - w).normalized()                                     # the way her fingers point
+    u = (n - d * n.dot(d)).normalized()
+    q = d.cross(u).normalized()
+    ring = lambda c, x, t, k=10: [tuple(c + q * x * math.cos(o) + u * t * math.sin(o)) for o in (2 * math.pi * i / k for i in range(k))]
+    tube(m, [w - d * .012, V(.215, .600, -.158), V(.40, .80, -.120), V(.62, 1.02, -.06)], (.034, .046, .056, .066), M['pyjama'], 10, lambda p: .92)
+    tube(m, [w + d * .004, w - d * .026], (.0365, .0385), M['white'], 10, lambda p: .8)
+    loft(m, [ring(w, .023, .018), ring(w + d * .030, .030, .018), ring(w + d * .062, .040, .017), ring(w + d * .098, .040, .013)], M['skin'], lambda p, i, j: (i / 5, j * .4), lambda p: 1.0)
+    for i in range(4):
+        b = w + d * .094 + q * (-.030 + .0195 * i)
+        l = (.90, 1.0, .97, .80)[i]
+        finger([b, b + (d * .034 + u * .002) * l, b + (d * .050 - u * .022) * l, b + (d * .040 - u * .046) * l], (.0104, .0100, .0088, .0066), M['skin'], .94)
+    t = w + d * .036
+    finger([t - q * .026, t - q * .046 + d * .030 - u * .010, t - q * .040 + d * .062 - u * .026], (.0125, .0110, .0080), M['skin'], .9)
     return m
