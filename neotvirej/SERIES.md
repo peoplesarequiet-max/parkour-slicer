@@ -61,7 +61,7 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
   - 25.2-26.95 the front door from the inside: the handle goes down by itself and **stays down** ("Otevřít,"); 26.95-30 his room ("nebo vzbudit bráchu?" The cut is on "nebo"). At 28.44 the
     handle snaps back behind you, the lamp in the hall gives way. "Co uděláš?"
   - 30-33.8 the arm, in digital silence. The end jumps straight back into the ringing.
-  - Text: your whisper is white, what Kuba says is warm yellow. Sound: `src/zvuk.py`. -16.3 LUFS.
+  - Text: your whisper is white, what Kuba says is warm yellow. The whole question stands in one picture (vote). Sound: `src/zvuk.py`. -16.3 LUFS.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the
