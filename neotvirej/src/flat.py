@@ -314,10 +314,12 @@ FLAT = []                                                                   # th
 ARM_X = .50                                                                 # here her arm comes out from under it
 
 
-def cover(x, y, k=0.0):
-    """Where a point of the blanket lies. k: 0 = everybody sleeps, 1 = held up at the edge by an arm."""
+def cover(x, y, k=0.0, sit=0.0):
+    """Where a point of the blanket lies. k: 0 = everybody sleeps, 1 = held up at the edge by an arm. sit: 1 = he sits, and it has slid down to his waist."""
     y0, t = BED[2], BED[4]
     top, mid = lump(x)
+    if sit:
+        top += sit * (top * (1 / (1 + math.exp((x - .30) / .03)) - 1) + .10 * math.exp(-((x - .36) / .07) ** 2))
     z = t + .028 + .009 * math.sin(x * 23 + y * 9) + .007 * math.sin(y * 27 - x * 7)
     q = abs(y - mid) / .27
     z += top * max(0, 1 - q * q) ** .75
@@ -330,9 +332,9 @@ def cover(x, y, k=0.0):
     return w
 
 
-def lift_quilt(k):
+def lift_quilt(k, sit=0.0):
     v = bpy.data.objects['KidQuilt'].data
-    v.vertices.foreach_set('co', np.array([cover(x, y, k) for x, y in FLAT], np.float32).ravel())
+    v.vertices.foreach_set('co', np.array([cover(x, y, k, sit) for x, y in FLAT], np.float32).ravel())
     v.update()
 
 

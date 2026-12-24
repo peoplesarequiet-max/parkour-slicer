@@ -3,7 +3,7 @@
   film.py render RAWDIR SAMPLES HEIGHT A:B [A:B ...]      frames as they come out of Blender
   film.py check [okno|dvere|zrcadlo ...]                  sliding feet, reach, clipping, frozen or not
 Scenes: zvonek (it rings), pokoj (he sleeps), zvedas (you pick up), boty (his empty place), visi (the handset hangs), okno (Kuba under the lamp), dvere (the lift, through the
-peephole), klika (somebody presses the handle), nebo (his room again), zrcadlo (the arm)."""
+peephole), klika (somebody presses the handle), nebo (his room again), zrcadlo (he sits up)."""
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,7 +15,7 @@ import house as h, postavy as P, ps1
 import step2
 
 FPS = 30
-LEN = 33.8
+LEN = 33.5
 SHOTS = {'zvonek': (0, 2.75), 'pokoj': (2.75, 5.05), 'zvedas': (5.05, 8.0), 'boty': (8.0, 10.35), 'visi': (10.35, 11.75), 'okno': (11.75, 16.4), 'dvere': (16.4, 25.2),
          'klika': (25.2, 26.95), 'nebo': (26.95, 30.0), 'zrcadlo': (30.0, LEN)}
 #        voice, when, how loud
@@ -166,18 +166,13 @@ def kuba_landing(t):
 
 
 # ---------------------------------------------------------------- the mirror
-LIFTS = ((30.35, 0), (30.95, .45), (31.10, 1))                              # first the blanket rises, slowly
-BURSTS = ((31.00, 31.30, P.REST, P.OVER_DOOR), (31.78, 32.02, P.OVER_DOOR, P.CEILING), (32.48, 32.72, P.CEILING, P.CLOSED), (32.80, 33.25, P.CLOSED, P.BESIDE))
-EYES = 32.92                                                                # you notice
+SPAC_LIGHT = 2.4
+RISE, TURN, EYES = (30.95, 31.36), (32.05, 32.27), 32.70                    # he sits up in one go, does not move at all, then only his head turns, then your eyes
 
 
-def arm(t):
-    p = P.REST
-    for i, (a, b, u, v) in enumerate(BURSTS):
-        if t >= a:
-            k = smooth(t, a, b) if i == 3 else burst(t, a, b)
-            p = P.between(u, v, k, ((0, 0, 0), (0, 0, -.14), (0, 0, -.05), (0, 0, 0))[i]) if i else P.between(u, P.THROUGH, k / .55) if k < .55 else P.between(P.THROUGH, v, (k - .55) / .45, (0, -.26, 0))
-    return p
+def sleeper(t):
+    """-> how far he has sat up (0..1), how far his head has turned to you (0..1)"""
+    return burst(t, *RISE), burst(t, *TURN)
 
 
 # ---------------------------------------------------------------- the camera
@@ -209,6 +204,7 @@ def camera(t):
         at += sway(t, .25)
     else:
         at += sway(t)
+        fov -= marks(t, ((30.3, 0), (32.5, 28)))                            # you lean closer to the glass
     return at, yaw, pitch, fov
 
 
@@ -223,8 +219,12 @@ def setup(t, cam):
     h.aim(cam, at, yaw, pitch)
     O = bpy.data.objects
     O['KitchenWindow'].hide_render = n == 'okno'
-    out = n == 'zrcadlo' and t >= BURSTS[0][0]
-    O['Ruka'].hide_render = O['V_Ruka'].hide_render = not out
+    O['Ruka'].hide_render = O['V_Ruka'].hide_render = True                  # she is saved for part 2 (the user: too much for the start of a series)
+    up = n == 'zrcadlo' and t >= RISE[0]
+    for q in ('Spac', 'SpacHead', 'V_Spac', 'V_SpacHead'):
+        O[q].hide_render = not up
+    if up:
+        O['KidHair'].hide_render = O['V_KidHair'].hide_render = True
     O['MojeRuka'].hide_render = O['V_MojeRuka'].hide_render = True
     if n in VIEWS:
         F.dead(hall_lamp(t)), F.lift_quilt(0)
@@ -250,11 +250,10 @@ def setup(t, cam):
         P.pose_kuba('L_Kuba', **kuba_landing(t))
     else:
         F.dead(.40), F.handset(F.HANGS), F.front_handle(0)
-        O['V_HandLight'].data.energy, O['V_FaceLight'].data.energy = 3.6, .75
-        O['V_ArmLight'].data.energy = 3.8
-        F.lift_quilt(marks(t, LIFTS))
-        if out:
-            P.pose_arm(arm(t))
+        O['V_FaceLight'].data.energy, O['V_SpacLight'].data.energy = .75, SPAC_LIGHT
+        F.lift_quilt(0, sleeper(t)[0])
+        P.pose_sleeper(*sleeper(t))
+        F.sync_mirror('Spac', 'SpacHead')
         P.place_you(at[0], at[1], 180)
         for q in ('You', 'YouHead'):
             O[q].matrix_world.translation.z += (at[2] - P.EYES) * (1 if q == 'YouHead' else .7)
@@ -324,23 +323,21 @@ def check(what):
                         hits.setdefault(n, []).append((round(float(t), 2), x))
         print('%s: a planted boot moves at most %.6f m | legs stretched at most %.3f of their length | deepest point under the floor %.3f m | touches: %s' % (what, slide, worst, legs, {k: (v[0], v[-1], len(v)) for k, v in hits.items()} or 'nothing'))
     else:
-        frozen, last, hits, near = [], None, {}, {}
-        fixed = {n: tree(n) for n in ('Hall', 'KidRoom', 'KidDoor', 'You', 'YouHead')}
-        for t in T:
-            if t < BURSTS[0][0]:
-                continue
-            P.pose_arm(arm(t))
-            v = verts('Ruka')
-            if last is not None and any(q[1] <= t - 1 / FPS and t <= r[0] for q, r in zip(BURSTS, BURSTS[1:])):
+        frozen, last, hits = [], None, {}
+        for t in T[T >= RISE[0]]:
+            F.lift_quilt(0, sleeper(t)[0]), P.pose_sleeper(*sleeper(t))
+            bpy.context.view_layer.update()
+            v = np.vstack([verts('Spac'), verts('SpacHead')])
+            if last is not None and (RISE[1] < t - 1 / FPS and t < TURN[0] or t - 1 / FPS > TURN[1]):
                 frozen.append(float(np.abs(v - last).max()))
             last = v
-            me = tree('Ruka')
-            for n, k in fixed.items():
-                x = me.overlap(k)
-                if x:
-                    c = np.mean([v[list(bpy.data.objects['Ruka'].data.polygons[i].vertices)].mean(0) for i, _ in x], 0)
-                    hits.setdefault(n, []).append((round(float(t), 2), len(x), *np.round(c, 2).tolist()))
-        print('zrcadlo: in the freezes the arm moves %.6f m (%d frames) | goes through: %s' % (max(frozen), len(frozen), {k: v for k, v in hits.items()} or 'nothing'))
+            for a_ in ('Spac', 'SpacHead'):
+                me = tree(a_)
+                for n in ('KidRoom', 'KidBed', 'KidPillow', 'KidQuilt'):
+                    x = len(me.overlap(tree(n)))
+                    if x:
+                        hits.setdefault(a_ + ' ' + n, []).append((round(float(t), 2), x))
+        print('zrcadlo: between his two movements he moves %.6f m (%d frames) | touches: %s' % (max(frozen), len(frozen), {k: (v[0], v[-1], len(v)) for k, v in hits.items()} or 'nothing'))
 
 
 if __name__ == '__main__':

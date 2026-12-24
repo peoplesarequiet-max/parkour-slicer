@@ -1,4 +1,4 @@
-"""The people of the story: Kuba (outside and at the door), you (only ever in a mirror or a window) and the arm of Klekánice.
+"""The people of the story: Kuba (outside and at the door), you (only ever in a mirror or a window) who lies in Kuba's bed, and the arm of Klekánice (for part 2).
 
 People are made in their own axes: x = their left, y = the way they face, z = up from the floor under their feet."""
 import math, os, sys
@@ -10,6 +10,7 @@ import creature as C, mother, ps1
 import textures as T
 import tex as X
 from room import Mesh
+from flat import BED
 
 YOU, KUBA = 1.655, 1.20                                                     # heights
 EYES = 1.50                                                                 # your eyes: also the height of the camera
@@ -24,6 +25,8 @@ def materials(M):
     for n, c, s in (('hoodie', (.90, .66, .10), 250), ('string', (.86, .84, .78), 251), ('trousers', (.15, .17, .23), 252), ('sock', (.52, .50, .47), 253), ('jacket', (.72, .13, .10), 254), ('beanie', (.13, .26, .55), 255),
                     ('scarf', (.82, .72, .30), 256), ('snowpants', (.12, .13, .17), 257), ('boot', (.24, .16, .11), 258)):
         M[n] = ps1.material(n, ps1.image(n, T.cloth(c, s) * .5 + np.array(c) * .48))
+    M['pyzamo'] = ps1.material('pyzamo', ps1.image('pyzamo', T.cloth((.46, .54, .66), 260) * .5 + np.array((.46, .54, .66)) * .48))
+    M['spac'] = ps1.material('spac', ps1.image('spac', X.face(eyes=1.5, worry=0, skin=(.84, .70, .62), hair=(.10, .06, .04), fringe=.34, kid=True)))
     M['yskin'] = ps1.material('yskin', ps1.image('yskin', T.cloth((.78, .58, .47), 259) * .35 + np.array((.78, .58, .47)) * .62))
     M['old'] = ps1.material('old', ps1.image('old', X.oldskin()), (.86, .86, .83))
     M['nail'] = ps1.material('nail', color=(.10, .09, .08))
@@ -245,6 +248,35 @@ def build_grip(M, name='MojeRuka'):
     mother.tube(m, [V((.060, .092, -.004)), V((.052, .060, .034)), V((.050, .040, .062)), V((.052, .030, .084))], (.015, .0135, .0115, .0075), M['yskin'], 6, lit)
     mother.tube(m, [V((.076, .150, -.062)), V((.080, .164, -.074)), V((.105, .200, -.108)), V((.190, .290, -.200)), V((.330, .420, -.360))], (.032, .040, .042, .050, .058), M['hoodie'], 10, lit)
     return m.build()
+
+
+SEAT = (.24, BED[2] + .47, BED[4] + .10)                                # his hips on the mattress
+NECK = .40
+
+
+def build_sleeper(M):
+    """Who lies in Kuba's bed, from the waist up, in his pyjamas: 'Spac' with its origin in the hips, 'SpacHead' in the neck. Both face +y."""
+    m, lit = Mesh('Spac'), lambda p: .80 + .20 * min(1, max(0, p[2] / .4))
+    mother.loft(m, [ring(-.05, .098, .078), ring(.08, .104, .080), ring(.22, .112, .082), ring(.32, .122, .078), ring(.375, .088, .062), ring(.41, .036, .036)], M['pyzamo'], UV(4, .4), lit)
+    for s in (-1, 1):
+        mother.tube(m, [Vector(q) for q in ((s * .085, 0, .352), (s * .135, 0, .315), (s * .158, .012, .20), (s * .145, .070, .075), (s * .090, .150, .040))], (.022, .036, .034, .028, .024), M['pyzamo'], 8, lit)
+        hand(m, M['yskin'], (s * .090, .150, .040), (-s * .5, .85, -.15), (0, .15, 1), -s, .62)
+    mother.tube(m, [Vector((0, 0, .39)), Vector((0, .004, .45))], (.034, .034), M['yskin'], 8, lit)
+    q = Mesh('SpacHead')
+    c = (0, .012, .108)
+    skull(q, M['spac'], c, 1.0, .74)
+    cap = lambda z, w, f, b: [(c[0] + w * math.sin(a), c[1] + (f if math.cos(a) > 0 else b) * math.cos(a), c[2] + z) for a in (2 * math.pi * i / 14 for i in range(14))]
+    mother.loft(q, [cap(-.055, .080, -.030, .092), cap(-.010, .092, -.012, .106), cap(.040, .096, .070, .110), cap(.052, .095, .101, .110), cap(.090, .084, .088, .098), cap(.120, .054, .056, .064), cap(.132, .004, .004, .004)], M['hair'], UV(5, .3), lambda p: .85)
+    return m.build(), q.build()
+
+
+def pose_sleeper(up, turn):
+    """up: 0 = lies on his side with his back to the hall, 1 = sits. turn: 1 = his head has turned to you."""
+    Rm = lambda a, x: Matrix.Rotation(math.radians(a), 4, x)
+    # he lies facing the window (+y) and ends up facing the foot of the bed (-x)
+    b = Matrix.Translation(SEAT) @ Rm(90 * (1 - up), 'Y') @ Rm(90 * up, 'Z')
+    bpy.data.objects['Spac'].matrix_world = b
+    bpy.data.objects['SpacHead'].matrix_world = b @ Matrix.Translation((0, 0, NECK)) @ Rm(84 * turn, 'Z') @ Rm(-6 * turn, 'X')
 
 
 HAND = 1.42                                                                 # her hands are nearly half as big again as yours

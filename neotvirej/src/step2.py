@@ -22,12 +22,16 @@ VIEWS = {'kuba': ((F.KX1 - .30, 1.80, 1.68), -90, -40.5, 31, 1.40, .32),
 
 
 def build():
-    cam, M = F.build_scene(people=lambda M: (P.materials(M), P.build_you(M, 'you_fear'), P.place_you(*ME, 180), P.build_kuba(M), P.build_kuba(M, 'kuba_talk', 'L_Kuba'), P.build_arm(M, *ARM, side=-1, curl=(8, -14, -24), spread=1.7), P.build_grip(M)))
+    cam, M = F.build_scene(people=lambda M: (P.materials(M), P.build_you(M, 'you_fear'), P.place_you(*ME, 180), P.build_kuba(M), P.build_kuba(M, 'kuba_talk', 'L_Kuba'), P.build_arm(M, *ARM, side=-1, curl=(8, -14, -24), spread=1.7), P.build_grip(M), P.build_sleeper(M)))
     P.pose_kuba('X_Kuba', *KUBA, 90, 0, 38)
     P.pose_kuba('L_Kuba', .50, -1.32, 0, 0, 0, 24)
     F.only('V_HandLight', (1.30, -.10, 1.25), (1.06, -1.24, 1.72), 0, .25, (.80, .88, 1.0), ('V_Ruka',))
     F.only('V_ArmLight', (.95, -2.35, 1.35), (.50, -3.35, 2.05), 0, .30, (.70, .82, 1.0), ('V_Ruka',))
     F.only('V_FaceLight', (1.45, -.05, 1.35), (1.45, -.85, 1.50), 0, .25, (1.0, .86, .70), ('V_YouHead',))
+    F.only('V_SpacLight', (.30, -3.75, 1.55), (.24, -5.3, 1.05), 0, .35, (.72, .78, 1.0), ('V_Spac', 'V_SpacHead'))
+    P.pose_sleeper(0, 0)
+    for q in ('Spac', 'SpacHead', 'V_Spac', 'V_SpacHead'):
+        bpy.data.objects[q].hide_render = True
     F.only('L_FaceLight', (.525, -.20, 1.05), (.55, -.95, 1.02), 2.9, .20, (1.0, .80, .58), ('L_Kuba', 'L_KubaHead'))     # what falls out of your peephole and under your door
     for n in ('HallUp', 'V_HallUp', 'HallLamp', 'V_HallLamp'):
         F.spare(n, ('Ruka', 'V_Ruka'), n + 'Spare')                         # right under the lamp her hand would burn out
