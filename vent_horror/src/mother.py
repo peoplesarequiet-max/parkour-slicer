@@ -14,7 +14,7 @@ N = 14
 
 def materials(M):
     #            eyes, mouth, look, worry          (up towards the ceiling = her right while she lies with her face to the window)
-    for n, a in dict(sleep=(0, 0), awake=(.85, 0), sees=(1.35, .30, (-1.0, -.1), 1.0), fear=(1.35, .95, (0, 0), 1.0), talk=(1.0, .28, (0, 0), .7), rest=(.85, .10, (0, 0), .5)).items():
+    for n, a in dict(sleep=(0, 0), half=(.35, 0), awake=(.95, .06), glance=(1.15, .12, (-.6, -.1), .5), sees=(1.35, .30, (-1.0, -.1), 1.0), fear=(1.35, .95, (0, 0), 1.0), talk=(1.0, .28, (0, 0), .7), rest=(.85, .10, (0, 0), .5)).items():
         M['mom_' + n] = ps1.material('mom_' + n, ps1.image('mom_' + n, T.mom_face(*a)))
     M['hair'] = ps1.material('hair', ps1.image('hair', T.hair()))
     M['skin'] = ps1.material('skin', ps1.image('skin', T.cloth(T.SKIN, 99) * .4 + np.array(T.SKIN) * .58))

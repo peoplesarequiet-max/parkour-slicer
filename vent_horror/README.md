@@ -40,6 +40,9 @@ Its film clock starts at -2 s, so frames before zero have negative numbers. Line
     .venv/bin/python src/p4_step1_rooms.py 16                         # stills of the gallery, mom's room and the porch -> out/part4/
     .venv/bin/python src/p4_plan.py                                   # floor plan with your way and the air ducts
     .venv/bin/python src/p4_step2.py 16                               # stills of the creature and of mom, with a clipping report
+    .venv/bin/python src/film4.py check                               # sliding, reach, clipping: the vent and the railing
+    .venv/bin/python src/film4.py render RAWDIR 2 480 438:918         # frames of the movement test
+    .venv/bin/python src/p4_step3_motion.py encode RAWDIR out/part4/step3_motion.mp4
 
 ## Narration
 
