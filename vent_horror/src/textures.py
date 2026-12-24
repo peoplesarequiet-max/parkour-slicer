@@ -418,8 +418,9 @@ def grass():
 SKIN, HAIR, PYJAMA = (.80, .61, .49), (.26, .15, .09), (.50, .17, .16)      # the colours of her portrait
 
 
-def mom_face(eyes=0.0, mouth=0.0):
-    """Mom's face from the front, 64 x 64, row 0 = top of the head. eyes, mouth: 0 = closed, 1 = wide open."""
+def mom_face(eyes=0.0, mouth=0.0, look=(0, 0), worry=0.0):
+    """Mom's face from the front, 64 x 64, row 0 = top of the head. eyes, mouth: 0 = closed, 1 = wide open.
+    look: where the pupils go (-1..1; + = picture right, down). worry: inner ends of the brows go up."""
     n = 64
     y, x = np.mgrid[0:n, 0:n].astype(float)
     v, u = (y + .5) / n, (x + .5) / n
@@ -429,13 +430,15 @@ def mom_face(eyes=0.0, mouth=0.0):
     a = a * (1 - .30 * red) + np.array((.76, .36, .30)) * .30 * red
     for s in (-1, 1):
         q = np.abs(u - .5 - s * .165)
-        a[(q < .105) & (np.abs(v - .425 + .022 * (1 - (q / .105) ** 2)) < .012)] = np.array(HAIR) * 1.1                      # brow
+        d = s * (u - .5) - .165
+        a[(q < .105) & (np.abs(v - .425 + .022 * (1 - (q / .105) ** 2) + worry * (.004 - .22 * d)) < .013)] = np.array(HAIR) * 1.1                      # brow
         a[(q < .10) & (np.abs(v - .505) < .055)] *= .90                                                                      # socket
         lid = .036 * eyes * np.sqrt(np.clip(1 - (q / .088) ** 2, 0, 1))
         ball = (q < .088) & (np.abs(v - .505) < lid)
         a[ball] = (.88, .86, .82)
-        a[ball & (q < .034)] = (.24, .16, .10)
-        a[ball & (q < .015)] = (.02, .02, .02)
+        g = np.hypot(u - .5 - s * .165 - .040 * look[0], v - .505 - .020 * look[1])
+        a[ball & (g < .036)] = (.24, .16, .10)
+        a[ball & (g < .018)] = (.02, .02, .02)
         low = .505 + (.036 * eyes if eyes > .15 else .012) * np.sqrt(np.clip(1 - (q / .092) ** 2, 0, 1))
         a[(q < .092) & (np.abs(v - (low if eyes <= .15 else 1.01 - low)) < .011)] = np.array(HAIR) * .55                      # lashes
     a[(np.abs(u - .5) < .040) & (np.abs(v - .655) < .012)] *= .68           # under the nose

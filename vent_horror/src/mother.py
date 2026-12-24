@@ -13,8 +13,9 @@ N = 14
 
 
 def materials(M):
-    for n, e, m in (('sleep', 0, 0), ('awake', .85, 0), ('talk', .95, .45), ('fear', 1.2, .9)):
-        M['mom_' + n] = ps1.material('mom_' + n, ps1.image('mom_' + n, T.mom_face(e, m)))
+    #            eyes, mouth, look, worry          (up towards the ceiling = her right while she lies with her face to the window)
+    for n, a in dict(sleep=(0, 0), awake=(.85, 0), sees=(1.35, .30, (-1.0, -.1), 1.0), fear=(1.35, .95, (0, 0), 1.0), talk=(1.0, .28, (0, 0), .7), rest=(.85, .10, (0, 0), .5)).items():
+        M['mom_' + n] = ps1.material('mom_' + n, ps1.image('mom_' + n, T.mom_face(*a)))
     M['hair'] = ps1.material('hair', ps1.image('hair', T.hair()))
     M['skin'] = ps1.material('skin', ps1.image('skin', T.cloth(T.SKIN, 99) * .4 + np.array(T.SKIN) * .58))
     M['pyjama'] = ps1.material('pyjama', ps1.image('pyjama', T.cloth(T.PYJAMA, 100)))
@@ -53,7 +54,7 @@ def head(M, face='sleep', name='MomHead', long=.185):
     loft(m, rings, M['mom_' + face], lambda p, i, j: (.5 + p[0] / .165, (p[2] + .125) / .250))
     # ---- hair: a cap with a fringe, falling to the shoulders at the sides and the back
     H, cols = [], 18
-    for t in np.linspace(0, 1, 7):
+    for t in (0, .04, .12, .25, .42, .62, .82, 1):
         r = []
         for i in range(cols):
             a = 2 * math.pi * i / cols
@@ -65,10 +66,13 @@ def head(M, face='sleep', name='MomHead', long=.185):
             w = float(np.interp(z, [g[0] for g in RINGS], [g[1] for g in RINGS])) if z > -.03 else .072
             f = float(np.interp(z, [g[0] for g in RINGS], [g[2] for g in RINGS])) if z > 0 else .055
             b = float(np.interp(z, [g[0] for g in RINGS], [g[3] for g in RINGS])) if z > 0 else .092
+            if z > .096:                                                    # the crown closes round, clear of the skull
+                k = max(0.0, (.140 - z) / .044) ** .5
+                w, f, b = .062 * k, .068 * k, .084 * k
             o = .017 + .010 * (1 - q) + .003 * math.sin(i * 5.3 + t * 4)
             r.append(((w + o) * s, ((f if c > 0 else b) + (o if c < .5 else .010)) * c, z))
         H.append(r)
-    loft(m, H, M['hair'], lambda p, i, j: (i / cols * 3, j / 6), lambda p: .62 + .38 * min(1, max(0, (p[2] + .19) / .30)))
+    loft(m, H, M['hair'], lambda p, i, j: (i / cols * 3, j / 7), lambda p: .62 + .38 * min(1, max(0, (p[2] + .19) / .30)))
     return m
 
 
@@ -76,11 +80,15 @@ def bust(M, m, arms=True):
     """Neck, shoulders and pyjama top below a head at the origin."""
     ring = lambda z, w, d, y=0.0, n=12: [(w * math.copysign(abs(math.sin(a)) ** .8, math.sin(a)), y + d * math.copysign(abs(math.cos(a)) ** .8, math.cos(a)), z) for a in (2 * math.pi * i / n for i in range(n))]
     loft(m, [ring(-.235, .050, .050, -.015), ring(-.09, .044, .046, .0)], M['skin'], lambda p, i, j: (i / 6, j * .5), lambda p: .72)
-    loft(m, [ring(-.78, .165, .112), ring(-.60, .158, .108), ring(-.42, .175, .118), ring(-.30, .190, .108, -.01), ring(-.245, .165, .088, -.015), ring(-.205, .070, .062, -.018)], M['pyjama'],
+    loft(m, [ring(-.78, .165, .112), ring(-.60, .158, .108), ring(-.40, .175, .118), ring(-.265, .190, .108, -.01), ring(-.205, .160, .086, -.015), ring(-.165, .068, .062, -.018)], M['pyjama'],
          lambda p, i, j: (i / 4, j * .5), lambda p: .80 + .2 * min(1, (p[2] + .8) / .5))
+    loft(m, [ring(-.196, .098, .072, -.012), ring(-.150, .066, .064, -.006)], M['white'], lambda p, i, j: (i / 6, j * .4), lambda p: .55)                 # collar
+    for z in (-.29, -.37, -.45, -.53):                                      # buttons
+        y = float(np.interp(z, (-.60, -.40, -.265), (.108, .118, .098)))
+        m.box((-.009, y - .004, z - .009), (.009, y + .006, z + .009), M['white'])
     if arms:
         for s in (-1, 1):
-            tube(m, [(s * .185, -.01, -.275), (s * .225, .0, -.52), (s * .215, .07, -.76)], (.056, .046, .036), M['pyjama'])
+            tube(m, [(s * .180, -.01, -.245), (s * .225, .0, -.50), (s * .215, .07, -.76)], (.056, .046, .036), M['pyjama'])
     return m
 
 

@@ -170,7 +170,7 @@ def build_living(M):
     sh = shade_box(LX0, LX1, LY0, LY1, 0, LH, .26, .5)
     r = Mesh('Living')
     holed(r, 'x', LX0, LY0 - e, LY1 + e, -e, LH + e, M['plaster'], [(OPEN_Y, HY1, -1, 2.36)], sh, .5)
-    holed(r, 'x', LX1, LY0 - e, LY1 + e, -e, LH + e, M['plaster'], [(MOM[0], MOM[1], GZ, MOM[2])], sh, .5)
+    holed(r, 'x', LX1, LY0 - e, LY1 + e, -e, LH + e, M['plaster'], [(MOM[0], MOM[1], GZ, MOM[2])] + ([(FRONT[0] + .03, FRONT[1] - .03, -1, FRONT[2] - .03)] if MOMROOM else []), sh, .5)
     win = (LX0 + 2.6, LX0 + 5.4, .25, 4.6)
     holed(r, 'y', LY1, LX0 - e, LX1 + e, -e, LH + e, M['plaster'], [win], sh, .5)
     holed(r, 'y', LY0, LX0 - e, LX1 + e, -e, LH + e, M['plaster'], [], sh, .5)

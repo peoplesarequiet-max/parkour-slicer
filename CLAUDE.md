@@ -14,4 +14,5 @@ bed. In part 2 ("act like you're asleep") it climbed over the bed and hung upsid
 part 3 ("scream for help") it chased the viewer down a long white hallway over walls and ceiling, then vanished; mom is still asleep
 upstairs, and at the very end its fingers come round her door from the inside. It ended on a choice for the viewer: get out of the
 house, or wake up mom. Part 4, the last part, is in progress:
-the choice is wake up mom, and the creature comes out of mom's vent. See SERIES.md for what is approved and what is only proposed.
+the choice is wake up mom, and the creature comes out of mom's vent. The ending is approved:
+the whisper in all four parts was the creature. See SERIES.md.

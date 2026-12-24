@@ -108,14 +108,14 @@ door), and the fingers take the last two seconds.
 
 Decided by the user: the choice is **wake up mom**, this is the **last part**, and the creature **wants to crawl out of mom's vent, because that is where it
 vanished to** in part 3. The user asked Claude to think of the ending.
-Work files: `src/house4.py` (mom's room, porch), `src/mother.py` (mom), `src/p4_*.py`, `out/part4/`. Step 1 (stills of the rooms, plan, timeline) is made and waits for the user's OK.
+Work files: `src/house4.py` (mom's room, porch), `src/mother.py` (mom), `src/p4_*.py`, `out/part4/`. The ending, the timeline and step 1 (stills of the rooms, plan) are approved. Step 2 (stills of the creature and of mom, `src/p4_step2.py`) is made and waits for the user's OK.
 
-**Proposed ending (Claude's idea, NOT approved yet): the whisper was never you. It was the creature.** You and mom get out and shut the door. The whisper says "You made
+**The ending (Claude's idea, approved): the whisper was never you. It was the creature.** You and mom get out and shut the door. The whisper says "You made
 it out." Mom slowly turns to you: "Who said that?" Above her, fingers come through the vent in the porch ceiling: the first picture of part 1 again.
 Why it fits: the whisper always goes quiet while the creature moves; it always asked what you would do next; part 1 said "*my* vent"; and your own voice (the
-scream in part 3) is a different voice. It changes one decided rule ("the narrator is the person in the bed"), so it needs the user's yes.
+scream in part 3) is a different voice. So in part 4 your voice, mom's voice and the whisper must never sound alike.
 
-Timeline (proposed, about 42 s; * = Claude's own additions):
+Timeline (approved, about 42 s; * = Claude's own additions):
 
 | Time | What happens | Heard |
 |---|---|---|
@@ -135,7 +135,10 @@ Timeline (proposed, about 42 s; * = Claude's own additions):
 | 39-42 | In the porch ceiling above her is a vent. Pale fingers push through the slats. Cut to black | Nothing |
 
 Small things in the rooms*: sleeping pills on mom's nightstand (why she slept through the scream), her clock says 3:07 too, her room sticks out over the front
-door, so the ducts run from her vent to the vent in the porch ceiling.
+door, so the ducts run from her vent to the vent in the porch ceiling. That vent lies wide in the picture, like the one in part 1.
+
+Mom (`mother.py`): brown hair with a fringe, red pyjamas with a white collar, as in her portrait. Her faces are painted textures (`mom_face`): sleep, sees (eyes up at the
+ceiling), fear, talk. In her room the moon never lights the creature itself, only its shadow falls on the bed; it gets one weak light from the side.
 
 ## Decided: characters
 
@@ -143,7 +146,7 @@ door, so the ducts run from her vent to the vent in the porch ceiling.
   hollow dark eyes. Mostly in shadow, never fully lit. It has no name.
 - **How it moves.** Like a centipede: limbs move in a wave from front to back, the body bends side to side, planted hands
   never slide. Fast bursts, then sudden random freezes of 0.3-1 s, and in a freeze only the head turns to the camera.
-- **The narrator.** The person in the bed, never seen. A basic, genuine whisper in short sentences. Part 1 says "I" and "my";
+- **The narrator.** Seems to be the person in the bed; the end of part 4 shows that it was the creature all along. A basic, genuine whisper in short sentences. Part 1 says "I" and "my";
   from part 2 on, after the viewer has chosen, it says "you" and "your" (don't mix the two in one part).
   Speaks at the start to explain what is happening, stays silent once the creature is moving, and comes back at the end.
 
@@ -164,7 +167,6 @@ door, so the ducts run from her vent to the vent in the porch ceiling.
 
 ## Open
 
-- The ending of part 4 (the whisper was the creature) and its timeline: proposed, not approved.
 - The name of the series and of the creature, where it came from.
 
 ## How the user likes to work

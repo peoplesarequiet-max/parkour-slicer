@@ -39,6 +39,7 @@ Its film clock starts at -2 s, so frames before zero have negative numbers. Line
 
     .venv/bin/python src/p4_step1_rooms.py 16                         # stills of the gallery, mom's room and the porch -> out/part4/
     .venv/bin/python src/p4_plan.py                                   # floor plan with your way and the air ducts
+    .venv/bin/python src/p4_step2.py 16                               # stills of the creature and of mom, with a clipping report
 
 ## Narration
 

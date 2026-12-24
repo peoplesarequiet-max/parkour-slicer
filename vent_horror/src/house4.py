@@ -17,7 +17,7 @@ WIN = (1.65, 2.95, .85, 2.10)                                               # x0
 BED = (1.90, 3.94, -1.75, -.25, .52)                                        # x0, x1, y0, y1, top of the mattress
 HEAD = (3.52, -.56, .735)                                                   # middle of mom's head on the pillow
 PORCH, PZ = 5.75, h.GZ - .24                                                 # how far the upper floor sticks out, height of the porch ceiling
-GRILLE = (1.18, 1.76, -3.46, -3.10)                                         # x0, x1, y0, y1 in the porch ceiling
+GRILLE = (1.24, 1.60, -3.565, -2.985)                                         # x0, x1, y0, y1 in the porch ceiling
 
 
 def R(x, y, z=0.0):
@@ -38,14 +38,14 @@ def materials():
     return mother.materials(M)
 
 
-def grille(M, name, w, d, slats=6):
+def grille(M, name, w, d, slats=6, tilt=1):
     """The same vent cover as in your bedroom: lies in x and z, seen from -y, origin in the middle."""
     v, hw, hh, fr = Mesh(name), w / 2 + .035, d / 2 + .035, .05
     for a, c in (((-hw, -hh), (hw, -hh + fr)), ((-hw, hh - fr), (hw, hh)), ((-hw, -hh + fr), (-hw + fr, hh - fr)), ((hw - fr, -hh + fr), (hw, hh - fr))):
         v.box((a[0], -.012, a[1]), (c[0], .012, c[1]), M['metal'], .3, 3)
     for i in range(slats):
         z = -hh + fr + (i + .5) * (2 * (hh - fr) / slats)
-        v.grid((-hw + fr, -.008, z - .016), (2 * (hw - fr), 0, 0), (0, .018, .024), M['metal'], .16, (0, 0, 3, .3), 1.0)
+        v.grid((-hw + fr, -.008, z - .016 * tilt), (2 * (hw - fr), 0, 0), (0, .018, .024 * tilt), M['metal'], .16, (0, 0, 3, .3), 1.0)
     for s in (-1, 1):
         v.box((s * (hw - .025) - .008, -.017, -.008), (s * (hw - .025) + .008, -.010, .008), M['black'])
     return v.build()
@@ -200,6 +200,17 @@ def sleeping(M, face='sleep'):
     return o
 
 
+def standing(M, at, face='talk', turn=0.0, body=35.0, tilt=0.0):
+    """Mom on her feet. at = middle of her head in the house, turn = where her face points (0 = away from the front door), body = how far her shoulders are turned off it."""
+    m = mother.head(M, face, 'MomStanding')
+    o = m.build()
+    q = Matrix.Rotation(math.radians(turn - 90), 3, 'Z')
+    o.matrix_world = Matrix.Translation(Vector(at)) @ (q @ Matrix.Rotation(math.radians(tilt), 3, 'Y')).to_4x4()
+    b = mother.bust(M, Mesh('MomStandingBody')).build()
+    b.matrix_world = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(turn + body - 90), 3, 'Z').to_4x4()
+    return o, b
+
+
 def build_porch(M):
     X, Y = lambda x: OX + x, lambda y: OY + y
     y0, y1 = h.FRONT[0], h.FRONT[1]
@@ -222,8 +233,8 @@ def build_porch(M):
         p.grid((X(o[0]), Y(o[1]), PZ), u, v, M['duct'], .25, (0, 0, 2, 2), lambda q: max(0, .5 - (q[2] - PZ) * 1.4))
     p.grid((X(gx0), Y(gy0), PZ + .5), (gx1 - gx0, 0, 0), (0, gy1 - gy0, 0), M['void'])
     p.build()
-    g = grille(M, 'PorchVent', gx1 - gx0, gy1 - gy0)
-    g.location, g.rotation_euler = (X((gx0 + gx1) / 2), Y((gy0 + gy1) / 2), PZ - .012), (math.radians(-90), 0, 0)
+    g = grille(M, 'PorchVent', gy1 - gy0, gx1 - gx0, tilt=-.4)                        # lies wide in the picture when you look back at the door, like the one in part 1
+    g.location, g.rotation_euler = (X((gx0 + gx1) / 2), Y((gy0 + gy1) / 2), PZ - .012), Matrix(((0, 0, 1), (1, 0, 0), (0, 1, 0))).to_euler()
     d = Mesh('PorchDoor')
     h.door(d, M, 'x', X(0), y0, y1, 0, h.FRONT[2], 1, front='slate', frame='black')
     c = (y0 + y1) / 2
