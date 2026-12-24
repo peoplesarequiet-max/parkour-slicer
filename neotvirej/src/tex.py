@@ -155,9 +155,9 @@ def liftdoor():
 
 
 def wired():
-    """Wired glass."""
-    a = flat(48, 16, (.86, .82, .62))
-    a[::6], a[:, ::5] = (.38, .36, .28), (.38, .36, .28)
+    """Wired glass: you look through it, only the wire is solid."""
+    a = np.dstack([flat(48, 16, (.30, .29, .24)), np.zeros((48, 16))])
+    a[::6, :, 3], a[:, ::5, 3] = 1, 1
     return a
 
 

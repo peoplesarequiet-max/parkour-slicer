@@ -21,21 +21,15 @@ VIEWS = {'kuba': ((F.KX1 - .30, 1.80, 1.68), -90, -40.5, 31, 1.40, .32),
          'dvere': ((.525, -.20, 1.52), 180, -16, 100, 1.45, .10)}
 
 
-def dim(name, k):
-    for n in (name, 'V_' + name):
-        if n in bpy.data.lights or n in bpy.data.objects:
-            o = bpy.data.objects[n]
-            if o.data.users > 1:
-                o.data = o.data.copy()
-            o.data.energy *= k
-
-
 def build():
     cam, M = F.build_scene(people=lambda M: (P.materials(M), P.build_you(M, 'you_fear'), P.place_you(*ME, 180), P.build_kuba(M), P.build_kuba(M, 'kuba_talk', 'L_Kuba'), P.build_arm(M, *ARM, side=-1, curl=(8, -14, -24), spread=1.7)))
-    P.place_kuba(*KUBA, 90, 0, 38)
-    P.place_kuba(.50, -1.32, 0, 0, 0, 24, 'L_Kuba')
+    P.pose_kuba('X_Kuba', *KUBA, 90, 0, 38)
+    P.pose_kuba('L_Kuba', .50, -1.32, 0, 0, 0, 24)
     F.only('V_HandLight', (1.30, -.10, 1.25), (1.06, -1.24, 1.72), 0, .25, (.80, .88, 1.0), ('V_Ruka',))
     F.only('V_FaceLight', (1.45, -.05, 1.35), (1.45, -.85, 1.50), 0, .25, (1.0, .86, .70), ('V_YouHead',))
+    F.only('L_FaceLight', (.525, -.20, 1.05), (.55, -.95, 1.02), 1.5, .20, (1.0, .80, .58), ('L_Kuba', 'L_KubaHead'))     # what falls out of your peephole and under your door
+    for n in ('HallUp', 'V_HallUp', 'HallLamp', 'V_HallLamp'):
+        F.spare(n, ('Ruka', 'V_Ruka'), n + 'Spare')                         # right under the lamp her hand would burn out
     return cam, M
 
 

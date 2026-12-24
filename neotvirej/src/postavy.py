@@ -17,7 +17,7 @@ EYES = 1.50                                                                 # yo
 
 def materials(M):
     you = dict(hair=(.17, .11, .07), fringe=.30)
-    for n, a in dict(you_calm=dict(eyes=.95, worry=.5, **you), you_fear=dict(eyes=1.35, mouth=.25, worry=1.0, **you)).items():
+    for n, a in dict(you_calm=dict(eyes=.95, worry=.5, **you), you_fear=dict(eyes=1.35, mouth=.25, worry=1.0, **you), you_side=dict(eyes=1.6, mouth=.35, worry=1.2, look=(1.0, -.5), **you)).items():
         M[n] = ps1.material(n, ps1.image(n, X.face(**a)))
     for n, a in dict(kuba_up=dict(eyes=1.4, worry=.9, cold=1), kuba_talk=dict(eyes=1.4, mouth=.5, worry=1.0, cold=1)).items():
         M[n] = ps1.material(n, ps1.image(n, X.face(skin=(.84, .65, .55), hair=(.21, .125, .07), fringe=.30, kid=True, **a)))
@@ -106,23 +106,33 @@ def place_you(x, y, turn=0.0, look=0.0, nod=0.0, name='You'):
 
 
 def build_kuba(M, face='kuba_up', name='X_Kuba'):
-    """Seven years old, dressed for the snow. Body with its origin at the feet, head with its origin in the neck."""
-    m, lit = Mesh(name), lambda p: .70 + .30 * min(1, max(0, p[2] / .8))
-    for s in (-1, 1):
-        mother.loft(m, [ring(.10, .050, .055, s * .070), ring(.30, .056, .062, s * .070), ring(.50, .072, .080, s * .064)], M['snowpants'], UV(4, .7), lit)
+    """Seven years old, dressed for the snow. Body with its origin at the feet, head with its origin in the neck. pose_kuba() moves him."""
+    m, lit, parts = Mesh(name), lambda p: .70 + .30 * min(1, max(0, p[2] / .8)), {}
+
+    def part(key, make):
+        a = len(m.v)
+        make()
+        parts[key] = (a, len(m.v))
+    for i, s in enumerate((-1, 1)):
+        part(('leg', i), lambda: mother.loft(m, [ring(.10, .050, .055, s * .070), ring(.30, .058, .064, s * .070), ring(.50, .072, .080, s * .066)], M['snowpants'], UV(4, .7), lit))
         foot = lambda y, w, h_: [(s * (.072 + w), y, .0), (s * (.072 + w), y, h_ * .7), (s * (.072 + w * .5), y, h_), (s * (.072 - w * .5), y, h_), (s * (.072 - w), y, h_ * .7), (s * (.072 - w), y, .0)]
-        mother.loft(m, [foot(-.065, .036, .14), foot(-.03, .046, .16), foot(.04, .046, .14), foot(.07, .046, .080), foot(.135, .038, .056), foot(.150, .022, .030)], M['boot'], UV(6, .4), lambda p: .8)
+        part(('boot', i), lambda: mother.loft(m, [foot(-.065, .036, .14), foot(-.03, .046, .16), foot(.04, .046, .14), foot(.07, .046, .080), foot(.135, .038, .056), foot(.150, .022, .030)], M['boot'], UV(6, .4), lambda p: .8))
+    a0 = len(m.v)
     mother.loft(m, [ring(.455, .120, .100), ring(.48, .152, .124), ring(.55, .158, .130), ring(.565, .146, .118), ring(.66, .160, .130), ring(.675, .146, .116), ring(.77, .158, .122), ring(.785, .146, .110), ring(.865, .140, .096), ring(.905, .070, .062)], M['jacket'], UV(4, .4), lit)   # puffy: it swells between the seams
     m.box((-.004, .118, .49), (.004, .134, .86), M['string'], .2)           # zip
     mother.loft(m, [ring(.862, .098, .088, 0, .006), ring(.890, .106, .098, 0, .010), ring(.930, .092, .088, 0, .010), ring(.955, .070, .070, 0, .006)], M['scarf'], UV(3, .5), lambda p: .9)
     mother.loft(m, [[(-.075, .100, .885), (-.030, .110, .885), (-.030, .130, .88), (-.075, .122, .88)], [(-.082, .128, .72), (-.034, .134, .72), (-.034, .150, .72), (-.082, .144, .72)]], M['scarf'], UV(3, .8), lambda p: .85)
-    for s in (-1, 1):
-        a = [Vector(q) for q in ((s * .110, 0, .850), (s * .152, 0, .822), (s * .190, -.005, .74), (s * .205, .015, .62), (s * .190, .060, .50))]
-        mother.tube(m, a, (.026, .046, .054, .050, .042), M['jacket'], 9, lit)
-        d = (a[-1] - a[-2]).normalized()
-        mother.tube(m, [a[-1] - d * .005, a[-1] + d * .03, a[-1] + d * .085, a[-1] + d * .105], (.032, .040, .036, .012), M['beanie'], 7, lambda p: .85)       # mittens
-        mother.tube(m, [a[-1] + d * .02 + Vector((0, .02, 0)), a[-1] + d * .055 + Vector((-s * .012, .048, 0))], (.017, .011), M['beanie'], 5, lambda p: .85)
+    parts['trunk'] = (a0, len(m.v))
+    for i, s in enumerate((-1, 1)):
+        def arm():
+            a = [Vector(q) for q in ((s * .110, 0, .850), (s * .152, 0, .822), (s * .190, -.005, .74), (s * .205, .015, .62), (s * .190, .060, .50))]
+            mother.tube(m, a, (.026, .046, .054, .050, .042), M['jacket'], 9, lit)
+            d = (a[-1] - a[-2]).normalized()
+            mother.tube(m, [a[-1] - d * .005, a[-1] + d * .03, a[-1] + d * .085, a[-1] + d * .105], (.032, .040, .036, .012), M['beanie'], 7, lambda p: .85)       # mittens
+            mother.tube(m, [a[-1] + d * .02 + Vector((0, .02, 0)), a[-1] + d * .055 + Vector((-s * .012, .048, 0))], (.017, .011), M['beanie'], 5, lambda p: .85)
+        part(('arm', i), arm)
     o = m.build()
+    KUBAS[name] = parts, np.array([tuple(p) for p in m.v], float)
     h_, k = Mesh(name + 'Head'), 1.0
     c = (0, .012, .108)
     skull(h_, M[face], c, k, .74)
@@ -133,12 +143,94 @@ def build_kuba(M, face='kuba_up', name='X_Kuba'):
     return o, h_.build()
 
 
-def place_kuba(x, y, z, turn=0.0, look=0.0, up=0.0, name='X_Kuba'):
-    """turn: 0 = facing +y, 90 = facing -x (the house). up: chin up in degrees."""
-    b, q = bpy.data.objects[name], bpy.data.objects[name + 'Head']
+KUBAS = {}
+HIP, KNEE, ANKLE = .50, .30, .10
+STAND = ((-.070, 0, 0, 0), (.070, 0, 0, 0))                                 # both feet: x, y, height, pitch (toe down = +)
+
+
+def turnx(a):
+    """Rotation about x, degrees: something that hangs down swings forward (+y)."""
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return np.array(((1, 0, 0), (0, c, -s), (0, s, c)))
+
+
+def pose_kuba(name, x, y, z, turn=0.0, look=0.0, up=0.0, feet=STAND, arms=(0, 0), lean=0.0):
+    """Feet are given on the ground in his own axes, the legs follow (two bones). lean: forward, degrees. Returns how far the worst leg is stretched (1 = straight)."""
+    parts, base = KUBAS[name]
+    v = base.copy()
+    leg = HIP - ANKLE
+    need, boots, up_ = [], [], []
+    for i, (fx, fy, fz, pitch) in enumerate(feet):
+        s = -1 if i == 0 else 1
+        a, b = parts[('boot', i)]
+        q = (base[a:b] - np.array((s * .070, 0, ANKLE))) @ turnx(-pitch).T
+        fz = max(fz, -ANKLE - q[:, 2].min()) if pitch else fz               # he rolls over the toe or the heel, they do not sink in
+        boots.append(q), up_.append(fz)
+        dx = math.hypot(fx - s * .070, fy)
+        need.append(HIP - (fz + ANKLE + math.sqrt(max(0, (leg * .995) ** 2 - dx * dx))))
+    drop = max(0, *need)                                                    # the hips sink until both feet can stay where they are
+    worst = 0
+    for i, (fx, fy, fz, pitch) in enumerate(feet):
+        s = -1 if i == 0 else 1
+        A, H_ = np.array((fx, fy, up_[i] + ANKLE)), np.array((s * .070, 0, HIP - drop))
+        d = A - H_
+        l = np.linalg.norm(d)
+        worst = max(worst, l / leg)
+        e = d / l
+        p = np.array((0, 1, 0)) - e * e[1]
+        K = (A + H_) / 2 + p / np.linalg.norm(p) * math.sqrt(max(0, (leg / 2) ** 2 - (l / 2) ** 2))
+        a, b = parts[('leg', i)]
+        q = base[a:b].reshape(3, 12, 3)
+        tilt = lambda u: turnx(math.degrees(math.atan2(u[1], -u[2])))
+        for r, c, u in ((0, A, A - K), (1, K, A - H_), (2, H_, K - H_)):
+            c0 = np.array((s * (.070 if r < 2 else .066), 0, (ANKLE, KNEE, HIP)[r]))
+            v[a + 12 * r:a + 12 * r + 12] = (q[r] - c0) @ tilt(u).T + c
+        a, b = parts[('boot', i)]
+        v[a:b] = boots[i] + A
+    R, hip = turnx(-lean), np.array((0, 0, HIP))
+    for i, s in enumerate((-1, 1)):
+        a, b = parts[('arm', i)]
+        sh = np.array((s * .130, 0, .830))
+        v[a:b] = (v[a:b] - sh) @ turnx(arms[i]).T + sh
+    for key in ('trunk', ('arm', 0), ('arm', 1)):
+        a, b = parts[key]
+        v[a:b] = (v[a:b] - hip) @ R.T + hip - np.array((0, 0, drop))
+    o, q = bpy.data.objects[name], bpy.data.objects[name + 'Head']
+    o.data.vertices.foreach_set('co', v.astype(np.float32).ravel())
+    o.data.update()
     Z = lambda a: Matrix.Rotation(math.radians(a), 4, 'Z')
-    b.matrix_world = Matrix.Translation((x, y, z)) @ Z(turn)
-    q.matrix_world = Matrix.Translation((x, y, z + .925)) @ Z(turn + look) @ Matrix.Rotation(math.radians(up), 4, 'X')
+    o.matrix_world = Matrix.Translation((x, y, z)) @ Z(turn)
+    n = (np.array((0, 0, .925)) - hip) @ R.T + hip - np.array((0, 0, drop))
+    q.matrix_world = Matrix.Translation((x, y, z)) @ Z(turn) @ Matrix.Translation(tuple(n)) @ Z(look) @ Matrix.Rotation(math.radians(up), 4, 'X')
+    return worst
+
+
+def gait(t, t0, step, n, dist, lift=.05, over=1.0):
+    """Walks straight ahead: n steps of `step` seconds over `dist` metres, from t0 on. Returns how far he is, and both feet relative to him.
+    A foot is either planted (it does not move at all) or in the air. over > 1: he runs, both feet can be up."""
+    q, r = (t - t0) / step, 1.2                                             # r: steps it takes to get going, and to stop
+
+    def body(q):
+        q = min(max(q, 0), n)
+        v = dist / (n - r)
+        return v * q * q / 2 / r if q < r else dist - v * (n - q) ** 2 / 2 / r if q > n - r else v * (q - r / 2)
+    k, s = min(max(q, 0), n), body(q)
+    feet = []
+    for i in range(2):
+        at, h_, pitch = 0.0, 0.0, 0.0
+        for j in range(i, n + 1, 2):                                        # step j is made by foot j % 2 
+            a, land = t0 + (j - (over - 1)) * step, body(j + 2 - over / 2) if j < n - 1 else dist      # it comes down where he will be halfway through this step
+            b = t0 + (j + 1) * step
+            if t >= b:
+                at = land
+            elif t > a:
+                u = (t - a) / (b - a)
+                w = u * u * (3 - 2 * u)
+                h_, pitch = lift * math.sin(math.pi * u), 28 * math.sin(2 * math.pi * u) * (1 if u < .5 else .5)
+                at = at + (land - at) * w
+        feet.append(((-.070, .070)[i], at - s, h_, pitch))
+    swing = 24 * math.sin(math.pi * (k + .5)) * min(1, k, n - k) if 0 < k < n else 0
+    return s, feet, (swing, -swing)
 
 
 HAND = 1.42                                                                 # her hands are nearly half as big again as yours
@@ -201,3 +293,36 @@ def build_arm(M, *pose, name='Ruka', **kw):
     o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
     return o
+
+
+# ---- how the arm comes: it is folded away under the blanket, then three bursts. Between them it does not move at all.
+REST = dict(joints=((.50, 5.50, .50), (.50, 5.47, .50), (.51, 5.45, .50), (.51, 5.43, .50)), at=(.52, 5.42, .485), fwd=(0, -1, 0), nrm=(0, 0, -1), curl=(-30, -50, -60), spread=.4)
+THROUGH = dict(joints=((.50, 5.50, .50), (.56, 4.90, .74), (.44, 4.35, .98), (.52, 3.80, 1.18)), at=(.54, 2.98, 1.30), fwd=(.05, -1, .25), nrm=(0, -.25, -1), curl=(-10, -20, -25), spread=.6)      # out through the open door, palm up, so that it can grab the wall above it
+OVER_DOOR = dict(joints=((.50, 5.50, .50), (.60, 4.80, .78), (.38, 4.05, 1.12), (.50, 3.02, 1.66)), at=(.55, 3.372, 2.085), fwd=(.10, 0, 1), nrm=(0, -1, 0), curl=C.FLAT, spread=1.5)      # the hand slaps on the wall above his door
+CEILING = dict(joints=((.50, 5.50, .50), (.61, 4.66, .73), (.36, 3.78, 1.36), (.50, 2.92, 2.06)), at=(.40, 2.12, 2.532), fwd=(.12, -1, 0), nrm=(0, 0, -1), curl=C.FLAT, spread=1.5)
+BESIDE = dict(joints=((.50, 5.50, .50), (.62, 4.62, .72), (.33, 3.72, 1.40), (.60, 2.50, 2.24)), at=(1.10, 1.16, 1.83), fwd=(.12, -.22, -1), nrm=(-.10, .95, -.25), curl=(8, -14, -24), spread=1.7)
+CLOSED = dict(BESIDE, curl=(-8, -42, -58), spread=.7)
+
+
+def between(a, b, k, away=(0, 0, 0)):
+    """One pose of the arm on its way to another. away: how far it swings clear of the walls halfway."""
+    mix = lambda p, q: tuple(np.asarray(p, float) * (1 - k) + np.asarray(q, float) * k)
+    out = {n: mix(a[n], b[n]) for n in ('at', 'fwd', 'nrm', 'curl')}
+    out['at'] = tuple(np.add(out['at'], np.multiply(away, math.sin(math.pi * k))))
+    out['spread'] = a['spread'] * (1 - k) + b['spread'] * k
+    out['joints'] = [mix(p, q) for p, q in zip(a['joints'], b['joints'])]
+    if np.linalg.norm(out['nrm']) < .2:
+        out['nrm'] = b['nrm']
+    return out
+
+
+def arm_pose(p):
+    return arm_verts(p['joints'], p['at'], p['fwd'], p['nrm'], side=-1, curl=p['curl'], spread=p['spread'])
+
+
+def pose_arm(p, name='Ruka'):
+    b = arm_pose(p)
+    o = bpy.data.objects[name]
+    o.data.vertices.foreach_set('co', np.array(b.v, np.float32).ravel())
+    o.data.update()
+    return b

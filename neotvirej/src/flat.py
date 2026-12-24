@@ -26,6 +26,7 @@ KWIN = (1.05, 2.60, .92, 2.20)                                              # y0
 PHONE = (.62, 1.44)                                                         # intercom on the wall x = 0: y, z
 GROUND = -8.2
 LAMP = (KX1 + 10.0, 2.3, 4.6)                                                # street lamp: x, y, height
+BELLS = (LAMP[0] - .15, LAMP[1] - 1.18)                                      # the post with the bells, down by the lamp
 LY0, LX0, LX1, LH = -2.75, -1.45, 2.55, 2.55                                # landing (y from LY0 to -.14)
 LIFT = (.12, .98, 2.02)
 VFOV = math.radians(72)
@@ -41,9 +42,11 @@ def materials():
         M[n] = ps1.material(n, ps1.image(n, T.cloth(c, s)))
     for n, c, e in (('black', (.022, .022, .025), 0), ('steel', (.46, .47, .48), 0), ('brass', (.50, .38, .16), 0), ('white', (.80, .79, .74), 0), ('plastic', (.71, .66, .53), 0), ('plastic2', (.60, .55, .43), 0), ('cord', (.56, .51, .40), 0),
                     ('void', (.004, .004, .005), 0), ('red', (1, .06, .03), 1.6), ('redoff', (.22, .03, .02), 0), ('bulb', (1.0, .80, .52), 1.0), ('moon', (1.0, .78, .34), 1.1), ('sodium', (1.0, .62, .24), 1.5), ('cabin', (1.0, .90, .62), .95),
-                    ('spy', (1.0, .86, .55), 1.0)):
+                    ('spy', (1.0, .86, .55), 1.0), ('bells', (1.0, .74, .36), .9)):
         M[n] = ps1.material(n, color=c, emit=e)
-    M['wired'] = ps1.material('wired', ps1.image('wired', X.wired()), emit=.80)
+    M['wired'] = ps1.material('wired', ps1.image('wired', X.wired()), cutout=True)
+    M['cab'] = ps1.material('cab', ps1.image('cab', T.cloth((.78, .70, .50), 260) * .5 + np.array((.78, .70, .50)) * .48))
+    M['cablamp'] = ps1.material('cablamp', color=(1.0, .92, .70), emit=1.0)
     M['facade'] = ps1.material('facade', ps1.image('facade', X.facade(False)))
     M['lit'] = ps1.material('lit', ps1.image('lit', X.facade(True) + X.facade(False) * np.array((.16, .13, .13))), emit=1.0)
     M['sky'] = ps1.material('sky', ps1.image('sky', X.sky()), emit=.8)
@@ -347,6 +350,16 @@ def build_yard(M):
     for z in (1.75, 1.10):
         mother.tube(r, [(kx, ky, g + z), (kx, ky + 2.0, g + z)], (.030, .030), M['steel'], 6)
     r.box((kx - .04, ky, g + 1.775), (kx + .04, ky + 2.0, g + 1.82), M['snow'])
+    # the bell panel: a post by the path with rows of lit names. He speaks into it.
+    px, py = BELLS
+    r.box((px - .13, py - .07, g), (px + .13, py + .07, g + 1.42), M['grey'], .4, 2)
+    r.box((px - .15, py - .09, g + 1.42), (px + .15, py + .09, g + 1.50), M['snow'], .4)
+    r.box((px - .10, py + .07, g + .72), (px + .10, py + .078, g + 1.34), M['steel'], .4)
+    for i in range(7):
+        for k in (-1, 1):
+            r.box((px + k * .048 - .032, py + .078, g + .98 + i * .046), (px + k * .048 + .032, py + .081, g + 1.008 + i * .046), M['bells'])
+    for i in range(4):
+        r.box((px - .05, py + .078, g + .80 + i * .025), (px + .05, py + .080, g + .81 + i * .025), M['black'])
     # bench, bins, cars under snow
     r.box((lx - .3, ly + 1.7, g + .42), (lx + .1, ly + 3.3, g + .47), M['wood'], .5, 2)
     r.box((lx - .3, ly + 1.7, g + .47), (lx + .1, ly + 3.3, g + .53), M['snow'], .5)
@@ -416,9 +429,24 @@ def build_landing(M):
     r.box((-.385, LY0 + .014, 1.10), (-.365, LY0 + .018, 1.12), M['sodium'])
     mother.loft(r, [[(.55 + q * math.cos(k * math.pi / 4), -1.45 + q * math.sin(k * math.pi / 4), z) for k in range(8)] for q, z in ((.13, LH - .01), (.13, LH - .07), (.001, LH - .11))], M['bulb'], lambda p, i, j: (i / 8, j / 3))
     r.build()
-    s = Mesh('L_Shaft')                                                     # black behind the gap round the lift door
-    s.grid((LIFT[0] - .3, LY0 - .06, -.1), (LIFT[1] - LIFT[0] + .6, 0, 0), (0, 0, 2.4), M['void'], .5)
+    s, (x0, x1) = Mesh('L_Shaft'), (LIFT[0] - .16, LIFT[1] + .16)             # the black shaft, and in it the cabin: no inner door, as in every old lift
+    for o, u, v in (((x0, LY0 - 1.35, -3.2), (x1 - x0, 0, 0), (0, 0, 6.4)), ((x0, LY0 - .001, -3.2), (0, -1.35, 0), (0, 0, 6.4)), ((x1, LY0 - .001, -3.2), (0, -1.35, 0), (0, 0, 6.4))):
+        s.grid(o, u, v, M['void'], .8)
+    # the frame the door falls into, so that no light comes past its edges
+    for a, b in (((LIFT[0] - .03, LY0 - .075, 0), (LIFT[0] + .035, LY0 - .045, 2.06)), ((LIFT[1] - .035, LY0 - .075, 0), (LIFT[1] + .03, LY0 - .045, 2.06)), ((LIFT[0], LY0 - .075, 1.94), (LIFT[1], LY0 - .045, 2.10))):
+        s.box(a, b, M['void'], .5)
     s.build()
+    c = Mesh('L_Cab')
+    x0, x1, y0, yf = LIFT[0] - .06, LIFT[1] + .06, LY0 - 1.20, LY0 - .10
+    sh = h.shade_box(x0, x1, y0, yf + .6, 0, 2.15, .30, .30)
+    for o, u, v, m, uv in (((x0, y0, 0), (x1 - x0, 0, 0), (0, 0, 2.15), 'cab', (0, 0, 2, 4)), ((x0, y0, 0), (0, yf - y0, 0), (0, 0, 2.15), 'cab', (0, 0, 2, 4)), ((x1, y0, 0), (0, yf - y0, 0), (0, 0, 2.15), 'cab', (0, 0, 2, 4)),
+                           ((x0, y0, 0), (x1 - x0, 0, 0), (0, yf - y0, 0), 'lino', (0, 0, 1, 1)), ((x0, y0, 2.15), (x1 - x0, 0, 0), (0, yf - y0, 0), 'grey', (0, 0, 1, 1))):
+        c.grid(o, u, v, M[m], .28, uv, sh)
+    c.box((x0, yf - .02, -.12), (x1, yf, 0), M['steel'], .4)
+    c.box((x0, yf - .02, 2.15), (x1, yf, 2.25), M['steel'], .4)
+    c.box((x0 + .02, y0, 1.0), (x1 - .02, y0 + .03, 1.05), M['steel'], .4)
+    c.grid((.37, LY0 - .82, 2.145), (.36, 0, 0), (0, .36, 0), M['cablamp'], .3)
+    c.build()
     # the lift door is on hinges; the light of the cabin shines through its narrow wired window
     d, wd = Mesh('L_LiftDoor'), LIFT[1] - LIFT[0] - .01
     s0, s1, z0, z1 = wd / 2 - .075, wd / 2 + .075, .95, 1.72
@@ -446,6 +474,7 @@ def lights():
     A('X_Sky', (lx + 2, ly, GROUND + 16), (lx + 2, ly, GROUND), 1350, 34, color=(.55, .56, .90)).data.use_shadow = False
     A('X_Bounce', (lx - 1.2, ly - .5, GROUND + .05), (lx - 1.2, ly - .5, 9), 34, 3.2, color=(1.0, .68, .40)).data.use_shadow = False      # what the snow gives back
     A('L_Lamp', (.55, -1.45, LH - .13), (.55, -1.45, 0), 40, .24, color=(1.0, .88, .62))
+    A('L_CabLamp', (.55, LY0 - .62, 2.10), (.55, LY0 - .50, 0), 46, .34, color=(1.0, .88, .60))
     A('L_Up', (.55, -1.45, .4), (.55, -1.45, LH), 13, 2.4, color=(1.0, .88, .66)).data.use_shadow = False
     w = bpy.data.worlds.new('Night')
     w.use_nodes = True
@@ -497,15 +526,40 @@ def only(name, at, to, energy, size, color, objects):
     return o
 
 
-def dark_landing(cabin=1.0):
-    """The lamp on the landing is off. Only the cabin of the lift shines, through its narrow window."""
-    bpy.data.objects['L_Lamp'].data.energy, bpy.data.objects['L_Up'].data.energy = 1.4, 3.6
+def spare(lamp, objects, name):
+    """This lamp does not touch these objects."""
+    c = bpy.data.collections.new(name)
+    for n in objects:
+        c.objects.link(bpy.data.objects[n])
+    for q in c.collection_objects:
+        q.light_linking.link_state = 'EXCLUDE'
+    bpy.data.objects[lamp].light_linking.receiver_collection = c
+
+
+def dark_landing():
+    """The lamp on the landing is off. Only the cabin of the lift shines."""
+    bpy.data.objects['L_Lamp'].data.energy, bpy.data.objects['L_Up'].data.energy = .5, 2.6
     glow('bulb', .02)
-    if 'L_Cabin' not in bpy.data.objects:
-        x = (LIFT[0] + LIFT[1]) / 2
-        h.area('L_Cabin', (x, LY0 + .06, 1.34), (x, 0, .75), 48, .15, .77, (1.0, .86, .55))
-    bpy.data.objects['L_Cabin'].data.energy = 48 * cabin
-    glow('wired', .8 * cabin)
+
+
+def lift(z, door=0.0):
+    """z = height of the cabin floor (0 = here), door = how far the door on the landing is open, degrees."""
+    bpy.data.objects['L_Cab'].location.z = z
+    bpy.data.objects['L_CabLamp'].location.z = z + 2.10
+    for n in ('L_LiftDoor', 'L_LiftGlass'):
+        bpy.data.objects[n].rotation_euler = (0, 0, math.radians(door))
+
+
+def street_lamp(k):
+    """1 = on, 0 = off."""
+    bpy.data.objects['X_Lamp'].data.energy, bpy.data.objects['X_Bounce'].data.energy = 235 * k, 34 * k
+    glow('sodium', 1.5 * k + .02)
+
+
+def sync_mirror(*names):
+    S = Matrix.Diagonal((1, -1, 1, 1))
+    for n in names:
+        bpy.data.objects['V_' + n].matrix_world = S @ bpy.data.objects[n].matrix_world
 
 
 _lens = {}

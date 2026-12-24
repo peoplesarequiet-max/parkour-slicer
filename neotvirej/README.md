@@ -5,9 +5,13 @@ Needs Python with `bpy numpy pillow scipy` and `ffmpeg`. Run in this folder:
 
     python src/step1.py 16                        # stills of the places -> out/part1/ (or only some: step1.py 16 okno zrcadlo)
     python src/step2.py 16                        # stills of the characters (or only some: step2.py 16 zrcadlo dvere)
+    python src/film.py check                       # sliding feet, reach, clipping, freezes of the film
+    python src/film.py render RAWDIR 4 480 360:756 # frames 360 to 755 (30 per second); run several ranges side by side
+    python src/motion.py RAWDIR OUT.mp4            # the frames as a video without sound
     python src/plan.py                            # floor plan
     python src/hlasy.py MODELDIR voice            # the Czech lines (already made, in voice/)
 
 - `src/flat.py`: the flat, the landing with the lift, the yard. The mirror is a second copy of the flat behind a hole in the wall, as PS1 games did it.
 - `src/postavy.py`: Kuba, you, and the arm of Klekánice. You are only visible in the mirror world.
+- `src/film.py`: part 1 as a function of time: Kuba's walk, the lift, the arm, the camera, the light.
 - `src/tex.py`: all textures.

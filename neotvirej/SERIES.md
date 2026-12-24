@@ -12,7 +12,7 @@ The boy downstairs is the real Kuba. She lies in his bed.
 
 | Part | What happens | Ends on |
 |---|---|---|
-| 1 | Kuba rings, Kuba sleeps. He stands under the lamp, then the lift comes up and somebody knocks | Vote: **Otevřít, nebo vzbudit bráchu?** Behind you a far too long pale arm slides out of his bed |
+| 1 | Kuba rings, Kuba sleeps. He stands under the lamp, then the lift comes up and somebody knocks | Vote: **Otevřít, nebo vzbudit bráchu?** Behind you a far too long pale arm comes out of his bed |
 | 2 | Whichever they choose, the boy at the door is the real one: "Kdo spí v mojí posteli?" She unfolds | A vote |
 | 3 | You both flee in the old lift without an inner door, she climbs down the shaft after you | A vote |
 | 4 | Kuba gets home, but the bells ring while you are still outside. You ring your own flat: "To jsem já. Otevři mi." You look up, and **you are already standing in the window** | Leads straight back into part 1 |
@@ -28,7 +28,7 @@ Every part hides a clue. Part 1: Kuba's shoes are missing from the hall. The lin
 | 11-16 | You let the handset hang* and look out of the kitchen window: a small figure in the snow* under a lamp. It looks up. The lamp goes out | Tinny, out of the hanging handset*: "Vidím tě v okně." |
 | 16-24 | The lift comes up by itself and stops at your floor. Through the peephole the landing is dark | Silence, then a quiet knock |
 | 24-30 | "Otevřít, nebo vzbudit bráchu?" | "Co uděláš?" |
-| 30-33 | In the hall mirror, behind you*: a pale arm, far too long, slides out of your brother's bed | Nothing |
+| 30-33 | In the hall mirror, behind you*: a pale arm, far too long, comes out of your brother's bed, along the ceiling, and hangs down beside your hood | Nothing |
 
 Why the mirror: it shows what you look like, so that part 4 (you in your own window) is understood at once.
 
@@ -49,7 +49,11 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
 
 - Story and part 1: approved. Voices: approved from a sample (`out/part1/hlasy_ukazka.mp3`).
 - **Step 1, stills of the places** (`out/part1/step1_*.png`, floor plan `step1_plan.png`): approved.
-- **Step 2, stills of the characters** (`out/part1/step2_*.png`, `src/postavy.py`): made and sent, waiting for the OK.
+- **Step 2, stills of the characters** (`out/part1/step2_*.png`, `src/postavy.py`): approved.
+- **Step 3, movement test** (`out/part1/step3_pohyb.mp4`, `src/film.py`): made and sent, waiting for the OK. No sound yet. Three pieces of the timeline:
+  - *Yard* (12-16.4 s): Kuba speaks into the bell panel. At 13.35 only his head turns, up to your window. The lamp flickers and dies at 14.75. At 15.3 he runs for the house, right under you.
+  - *Landing* (16.4-25.2 s): the peephole never moves. Dark; the light of the cabin climbs up the little window (17.2-19.0); the door opens (19.75) and he stands there facing you; seven steps; the lift door closes behind him and takes the light away; he looks up at you and knocks (24.15).
+  - *Mirror* (30-33.8 s): the blanket rises, then three bursts with freezes in which nothing moves at all: the hand on the wall above his door (31.0), along the ceiling (31.8), down beside your hood (32.5). At 32.9 your eyes go to the side. Cut.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the
