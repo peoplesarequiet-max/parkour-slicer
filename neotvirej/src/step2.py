@@ -22,7 +22,7 @@ VIEWS = {'kuba': ((F.KX1 - .30, 1.80, 1.68), -90, -40.5, 31, 1.40, .32),
 
 
 def build():
-    cam, M = F.build_scene(people=lambda M: (P.materials(M), P.build_you(M, 'you_fear'), P.place_you(*ME, 180), P.build_kuba(M), P.build_kuba(M, 'kuba_talk', 'L_Kuba'), P.build_arm(M, *ARM, side=-1, curl=(8, -14, -24), spread=1.7)))
+    cam, M = F.build_scene(people=lambda M: (P.materials(M), P.build_you(M, 'you_fear'), P.place_you(*ME, 180), P.build_kuba(M), P.build_kuba(M, 'kuba_talk', 'L_Kuba'), P.build_arm(M, *ARM, side=-1, curl=(8, -14, -24), spread=1.7), P.build_grip(M)))
     P.pose_kuba('X_Kuba', *KUBA, 90, 0, 38)
     P.pose_kuba('L_Kuba', .50, -1.32, 0, 0, 0, 24)
     F.only('V_HandLight', (1.30, -.10, 1.25), (1.06, -1.24, 1.72), 0, .25, (.80, .88, 1.0), ('V_Ruka',))

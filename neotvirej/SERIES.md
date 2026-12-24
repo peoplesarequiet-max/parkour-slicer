@@ -50,10 +50,18 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
 - Story and part 1: approved. Voices: approved from a sample (`out/part1/hlasy_ukazka.mp3`).
 - **Step 1, stills of the places** (`out/part1/step1_*.png`, floor plan `step1_plan.png`): approved.
 - **Step 2, stills of the characters** (`out/part1/step2_*.png`, `src/postavy.py`): approved.
-- **Step 3, movement test** (`out/part1/step3_pohyb.mp4`, `src/film.py`): made and sent, waiting for the OK. No sound yet. Three pieces of the timeline:
+- **Step 3, movement test** (`out/part1/step3_pohyb.mp4`, `src/film.py`): approved. Three pieces of the timeline:
   - *Yard* (12-16.4 s): Kuba speaks into the bell panel. At 13.35 only his head turns, up to your window. The lamp flickers and dies at 14.75. At 15.3 he runs for the house, right under you.
   - *Landing* (16.4-25.2 s): the peephole never moves. Dark; the light of the cabin climbs up the little window (17.2-19.0); the door opens (19.75) and he stands there facing you; seven steps; the lift door closes behind him and takes the light away; he looks up at you and knocks (24.15).
   - *Mirror* (30-33.8 s): the blanket rises, then three bursts with freezes in which nothing moves at all: the hand on the wall above his door (31.0), along the ceiling (31.8), down beside your hood (32.5). At 32.9 your eyes go to the side. Cut.
+- **Step 4, the whole part as a preview with sound** (`out/part1/step4_nahled.mp4`, 33.8 s): made and sent, waiting for the OK. New in it:
+  - 0-2.75 the intercom rings, the handset shakes ("Dole zvoní brácha."); 2.75-5.05 his room ("Jenže brácha spí."), it rings again behind you; 5.05-8.0 your hand in the yellow sleeve lifts the
+    handset ("To jsem já. Otevři mi."), mum's note stays in the picture; 8.0-10.35 you look at Kuba's empty hook and empty place in the shoe rack ("Je mi zima, prosím." The clue);
+    10.35-11.75 you let go, the handset swings on its cord; then the yard, "Vidím tě v okně." the moment he has looked up, and the lamp dies on the last word.
+  - 25.2-26.95 the front door from the inside: the handle goes down by itself and **stays down** ("Otevřít,"); 26.95-30 his room ("nebo vzbudit bráchu?" The cut is on "nebo"). At 28.44 the
+    handle snaps back behind you, the lamp in the hall gives way. "Co uděláš?"
+  - 30-33.8 the arm, in digital silence. The end jumps straight back into the ringing.
+  - Text: your whisper is white, what Kuba says is warm yellow. Sound: `src/zvuk.py`. -16.3 LUFS.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the

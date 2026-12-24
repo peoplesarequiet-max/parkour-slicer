@@ -8,6 +8,8 @@ Needs Python with `bpy numpy pillow scipy` and `ffmpeg`. Run in this folder:
     python src/film.py check                       # sliding feet, reach, clipping, freezes of the film
     python src/film.py render RAWDIR 4 480 360:756 # frames 360 to 755 (30 per second); run several ranges side by side
     python src/motion.py RAWDIR OUT.mp4            # the frames as a video without sound
+    python src/zvuk.py zvuk.wav                    # the soundtrack with the voices, timed by film.py
+    python src/konec.py RAWDIR zvuk.wav OUT.mp4 1080   # look, fades, Czech text, sound -> the video (konec.py text OUT.png: all texts on one sheet)
     python src/plan.py                            # floor plan
     python src/hlasy.py MODELDIR voice            # the Czech lines (already made, in voice/)
 

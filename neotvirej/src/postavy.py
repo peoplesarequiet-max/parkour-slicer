@@ -233,6 +233,20 @@ def gait(t, t0, step, n, dist, lift=.05, over=1.0):
     return s, feet, (swing, -swing)
 
 
+def build_grip(M, name='MojeRuka'):
+    """Your right hand round the handset, in the axes of the handset (x = away from the wall, y = right, z = up), and the yellow sleeve."""
+    m, V = Mesh(name), Vector
+    lit = lambda p: .90
+    pal = lambda c, a, b, tilt: [(c[0] + b * math.cos(o), c[1] + a * math.sin(o) * tilt, c[2] + a * math.sin(o)) for o in (2 * math.pi * i / 10 for i in range(10))]
+    mother.loft(m, [pal((.074, .150, -.062), .025, .021, .5), pal((.068, .118, -.040), .031, .021, .4), pal((.064, .078, -.014), .041, .019, .3), pal((.063, .046, .004), .040, .014, .2)], M['yskin'], UV(5, .4), lit)
+    for i, z in enumerate((.031, .012, -.007, -.026)):
+        k = (1, 1.06, 1, .86)[i]
+        mother.tube(m, [V((.063, .052, z)), V((.071, .016, z + .008)), V((.062, -.020 * k, z + .012)), V((.040, -.030 * k, z + .010))], (.0115 * k, .0112 * k, .0100 * k, .0070 * k), M['yskin'], 6, lit)
+    mother.tube(m, [V((.060, .092, -.004)), V((.052, .060, .034)), V((.050, .040, .062)), V((.052, .030, .084))], (.015, .0135, .0115, .0075), M['yskin'], 6, lit)
+    mother.tube(m, [V((.076, .150, -.062)), V((.080, .164, -.074)), V((.105, .200, -.108)), V((.190, .290, -.200)), V((.330, .420, -.360))], (.032, .040, .042, .050, .058), M['hoodie'], 10, lit)
+    return m.build()
+
+
 HAND = 1.42                                                                 # her hands are nearly half as big again as yours
 FINGER = 1.30                                                               # and the fingers longer still
 

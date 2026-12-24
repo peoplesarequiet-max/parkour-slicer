@@ -70,8 +70,8 @@ def reveal(m, M, axis, a, b, u0, u1, z0, z1, mat='trim', sill=None):
         m.grid(P(a, u0, z), V(P(a, u0, z), P(b, u0, z)), V(P(a, u0, z), P(a, u1, z)), M[k], .4, (0, 0, .2, 2), s)
 
 
-def handle(m, M, axis, at, into, u, z, to):
-    for q, r, d0, d1, dz in ((u - .02, u + .02, 0, .008, .09), (u - .010, u + .010, .008, .055, .010), (min(u, u + .12 * to), max(u, u + .12 * to), .045, .065, .009)):
+def handle(m, M, axis, at, into, u, z, to, parts=slice(None)):
+    for q, r, d0, d1, dz in ((u - .02, u + .02, 0, .008, .09), (u - .010, u + .010, .008, .055, .010), (min(u, u + .12 * to), max(u, u + .12 * to), .045, .065, .009))[parts]:
         p, s = [np.array((at + into * e, k, zz) if axis == 'x' else (k, at + into * e, zz)) for e, k, zz in ((d0, q, z - dz), (d1, r, z + dz))]
         m.box(np.minimum(p, s), np.maximum(p, s), M['steel'])
 
@@ -100,13 +100,17 @@ def build_hall(M):
     frame(r, M, 'y', 0, 1, *FRONT)
     x0, x1, top = FRONT
     r.grid((x0, .006, .01), (x1 - x0, 0, 0), (0, 0, top - .01), M['frontdoor'], .2)
-    handle(r, M, 'y', .006, 1, x0 + .075, 1.02, 1)
+    handle(r, M, 'y', .006, 1, x0 + .075, 1.02, 1, slice(1))
+    q = Mesh('FrontHandle')
+    handle(q, M, 'y', 0, 1, 0, 0, 1, slice(1, None))
+    q.build().location = (x0 + .075, .006, 1.02)
     r.box((x0 + .02, .006, 1.20), (x0 + .16, .036, 1.29), M['brass'])
     r.box((x0 + .055, .036, 1.225), (x0 + .085, .050, 1.265), M['steel'])
     r.box((x0 - .045, .028, 1.40), (x0 + .02, .044, 1.43), M['brass'])
-    for i in range(9):                                                      # the chain hangs down, unused
-        k = i / 8
-        r.box((x0 + .030 + .10 * k - .006, .016, 1.405 - .20 * math.sin(k * math.pi) - .004), (x0 + .030 + .10 * k + .006, .026, 1.405 - .20 * math.sin(k * math.pi) + .012), M['brass'])
+    for i in range(17):                                                     # the chain hangs down, unused
+        k = i / 16
+        z = 1.40 - .085 * math.sin(k * math.pi)
+        r.box((x0 + .03 + .16 * k - .007, .012, z - .014), (x0 + .03 + .16 * k + .007, .030, z + .010), M['brass'])
     c = (x0 + x1) / 2
     r.box((c - .022, .006, 1.50), (c + .022, .014, 1.544), M['brass'])
     r.box((c - .009, .014, 1.513), (c + .009, .0155, 1.531), M['spy'])
@@ -153,21 +157,57 @@ def build_phone(M):
     m.box((.046, y - .021, z - .060), (.050, y - .009, z - .048), M['red'])
     # the note under it
     m.grid((.006, y - .125, z - .440), (0, .205, .010), (.004, -.010, .186), M['note'], .06, (0, 0, 1, 1), 1.0)
-    # the curly cord: from the box down in a loop to the handset
-    pts = []
-    for k in range(97):
-        t = k / 96
-        p = Vector((.026, y + .02 + .052 * t, z - .115 - .105 * math.sin(math.pi * t) ** .8 + .02 * t))
-        pts.append(p + Vector((math.cos(k * 1.9), math.sin(k * 1.9) * .8, .3 * math.sin(k * 1.9))) * .0075)
-    mother.tube(m, pts, [.0030] * 97, M['cord'], 4)
     m.build()
     o = Mesh('Handset')
     prof = ((-.108, .021, .010, .000), (-.104, .026, .020, .000), (-.072, .026, .022, .001), (-.056, .020, .012, .012), (.0, .018, .011, .016), (.056, .020, .012, .012), (.072, .026, .022, .001), (.104, .026, .020, .000), (.108, .021, .010, .000))
     ring = lambda zz, w, d, off: [(off + .024 + d * sx * (1 if sx > 0 else 1.0), w * sy, zz) for sx, sy in ((-1, -.7), (-.6, -1), (.6, -1), (1, -.6), (1, .6), (.6, 1), (-.6, 1), (-1, .7))]
     mother.loft(o, [ring(*p) for p in prof], M['plastic'], lambda p, i, j: (i / 8, j / 8), lambda p: 1.0)
     q = o.build()
-    q.location = (.046, y + .028, z + .002)
+    q.location = CRADLE
+    c = Mesh('Cord')
+    mother.tube(c, cord(q.location + Vector(PLUG)), [.0030] * 97, M['cord'], 4)
+    c.build()
     return q
+
+
+CRADLE = (.046, PHONE[0] + .028, PHONE[1] + .002)                           # where the handset hangs
+PLUG = (.024, 0, -.108)                                                     # the cord goes into its lower end
+SOCKET = (.026, PHONE[0] - .030, PHONE[1] - .115)                           # and out of the box here
+
+
+HANGS = Matrix.Translation(Vector(SOCKET) + Vector((.022, 0, -.40))) @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation(-Vector(PLUG))      # dropped: it hangs on its cord, head down
+
+
+def cord(b):
+    """The curly cord from the box to b: it sags in a loop, and is pulled straight when the handset is far away."""
+    a, b = Vector(SOCKET), Vector(b)
+    d = (b - a).length
+    sag, r = .45 * math.sqrt(max(0, .24 ** 2 - d * d)), .0075 * (1 - .45 * min(1, max(0, d - .24) / .4))
+    u = (b - a).normalized() if d > .1 else Vector((0, .5, -1)).normalized()
+    s = Vector((1, 0, 0)) - u * u.x
+    s.normalize()
+    w = u.cross(s)
+    pts = []
+    for k in range(97):
+        t = k / 96
+        p = a.lerp(b, t) - Vector((0, 0, sag * math.sin(math.pi * t) ** .8))
+        pts.append(p + (s * math.cos(k * 1.9) + w * math.sin(k * 1.9)) * r * min(1, 12 * t, 12 * (1 - t)))
+    return pts
+
+
+def handset(m):
+    """m: 4x4 matrix of the handset, None = it hangs where it belongs. The cord follows."""
+    m = Matrix.Translation(CRADLE) if m is None else m
+    bpy.data.objects['Handset'].matrix_world = m
+    q = Mesh('tmp')
+    mother.tube(q, cord(m @ Vector(PLUG)), [.0030] * 97, None, 4)
+    v = bpy.data.objects['Cord'].data
+    v.vertices.foreach_set('co', np.array([tuple(p) for p in q.v], np.float32).ravel())
+    v.update()
+
+
+def front_handle(deg):
+    bpy.data.objects['FrontHandle'].rotation_euler = (0, math.radians(deg), 0)
 
 
 def build_kid(M):

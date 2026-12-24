@@ -1,4 +1,4 @@
-"""The Czech voices of part 1 -> voice/p1_*.wav (24 kHz mono), and the approved sample.      hlasy.py MODELDIR OUTDIR
+"""The Czech voices of part 1 -> voice/p1_*.wav (24 kHz mono), and the approved sample.      hlasy.py MODELDIR OUTDIR [NAME ...]
 
 MODELDIR holds Supertonic 3 (huggingface.co/Supertone/supertonic-3: config.json, onnx/, voice_styles/). Needs: supertonic onnxruntime numpy scipy.
 You = voice M5 without its vocal cords (whisper of vent_horror/src/voice.py). Kuba = F3, 13 % smaller; the intercom is added on top with phone()."""
@@ -14,7 +14,9 @@ LINES = {'p1_zvoni': ('you', 'Dole zvoní brácha.', 1.05),
          'p1_spi': ('you', 'Jenže brácha spí.', .95),
          'p1_ja': ('kuba', 'To jsem já. Otevři mi.', .95),                   # in one go: short words on their own come out unclear
          'p1_zima': ('kuba', 'Je mi zima, prosím.', .95),
-         'p1_okno': ('kuba', 'Vidím tě v okně.', .88)}
+         'p1_okno': ('kuba', 'Vidím tě v okně.', .88),
+         'p1_volba': ('you', 'Otevřít, nebo vzbudit bráchu?', .95),
+         'p1_co': ('you', 'Co uděláš?', .88)}
 
 
 def band(y, lo, hi, order=3):
@@ -59,6 +61,8 @@ if __name__ == '__main__':
     tts, out = TTS(model_dir=sys.argv[1], auto_download=False), sys.argv[2]
     os.makedirs(out, exist_ok=True)
     for name, (who, text, speed) in LINES.items():
+        if sys.argv[3:] and name not in sys.argv[3:]:
+            continue
         y = {'you': you, 'kuba': kuba}[who](tts, text, speed)
         V.save(os.path.join(out, name + '.wav'), y)
         print('%-9s %.2f s | %s' % (name, len(y) / SR, text))

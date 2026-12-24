@@ -2,18 +2,28 @@
 
   film.py render RAWDIR SAMPLES HEIGHT A:B [A:B ...]      frames as they come out of Blender
   film.py check [okno|dvere|zrcadlo ...]                  sliding feet, reach, clipping, frozen or not
-Scenes so far: 'okno' (Kuba under the lamp), 'dvere' (the lift, seen through the peephole), 'zrcadlo' (the arm)."""
+Scenes: zvonek (it rings), pokoj (he sleeps), zvedas (you pick up), boty (his empty place), visi (the handset hangs), okno (Kuba under the lamp), dvere (the lift, through the
+peephole), klika (somebody presses the handle), nebo (his room again), zrcadlo (the arm)."""
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bpy
 import numpy as np
+from mathutils import Matrix, Vector
 import flat as F
 import house as h, postavy as P, ps1
 import step2
 
 FPS = 30
-SHOTS = {'okno': (11.0, 16.4), 'dvere': (16.4, 25.2), 'zrcadlo': (30.0, 33.8)}
+LEN = 33.8
+SHOTS = {'zvonek': (0, 2.75), 'pokoj': (2.75, 5.05), 'zvedas': (5.05, 8.0), 'boty': (8.0, 10.35), 'visi': (10.35, 11.75), 'okno': (11.75, 16.4), 'dvere': (16.4, 25.2),
+         'klika': (25.2, 26.95), 'nebo': (26.95, 30.0), 'zrcadlo': (30.0, LEN)}
+#        voice, when, how loud
+SAY = (('p1_zvoni', .78, 1.0), ('p1_spi', 3.20, 1.0), ('p1_ja', 5.96, 1.0), ('p1_zima', 8.50, 1.0), ('p1_okno', 13.34, 1.0), ('p1_volba', 26.42, 1.0), ('p1_co', 28.75, 1.0))
+#        from, to, words, middle (0 = top), size, who
+TEXTS = ((0, 2.75, 'Dole zvoní|brácha.', .160, 12, 'ty'), (3.15, 4.75, 'Jenže|brácha spí.', .160, 12, 'ty'), (5.92, 7.97, 'To jsem já.|Otevři mi.', .160, 12, 'kuba'),
+         (8.45, 10.0, 'Je mi zima,|prosím.', .160, 12, 'kuba'), (13.30, 15.00, 'Vidím tě|v okně.', .160, 14, 'kuba'), (26.38, 26.95, 'Otevřít,', .160, 14, 'ty'),
+         (26.95, 28.62, 'nebo vzbudit|bráchu?', .160, 11, 'ty'), (28.70, 30.0, 'Co uděláš?', .160, 14, 'ty'))
 FADE = .16                                                                  # quick, the user's wish: down, up
 
 
@@ -52,13 +62,57 @@ def sway(t, k=1.0):
 def fade(t):
     a, b = SHOTS[shot(t)]
     down = 1.0 if shot(t) == 'zrcadlo' else np.clip((b - 1 / FPS - t) / FADE, 0, 1)      # the last picture is cut off, not faded
-    return float(min(np.clip((t - a + 1 / FPS) / FADE, 0, 1), down))
+    return float(min(1 if a == 0 else np.clip((t - a + 1 / FPS) / FADE, 0, 1), down))      # never a black opening
 
 
 def grade(t):
     if shot(t) == 'dvere':                                                  # your eye gets used to the dark, and is dazzled by the cabin
         return marks(t, ((OPEN[0], 2.1), (OPEN[1], 1.45), (CLOSE[0], 1.45), (CLOSE[1] + .3, 2.1))), .10
-    return {'okno': (1.40, .32), 'zrcadlo': (1.55, .36)}[shot(t)]
+    return {'okno': (1.40, .32), 'zrcadlo': (1.55, .36), 'zvonek': (1.30, .35), 'zvedas': (1.30, .35), 'visi': (1.35, .35), 'pokoj': (1.55, .36), 'nebo': (1.60, .36), 'boty': (1.45, .36), 'klika': (1.50, .34)}[shot(t)]
+
+
+# ---------------------------------------------------------------- the intercom
+RINGS = ((0, .72), (4.55, 5.62))
+REACH, LIFT_, DROP = (5.12, 5.48), (5.62, 6.12), 10.35
+CORD = .40                                                                  # so long is the cord with the handset hanging on it
+
+
+def ringing(t):
+    return any(a <= t < b for a, b in RINGS)
+
+
+def handset(t):
+    """-> matrix of the handset, how far your hand still is from it (0 = holds it, None = not there)"""
+    T, R = Matrix.Translation, lambda a, x: Matrix.Rotation(math.radians(a), 4, x)
+    c = Vector(F.CRADLE)
+    if t >= DROP:                                                           # falls the length of the cord, jerks, swings, hits the wall
+        s = t - DROP + .10
+        z = min(.5 * 9.81 * s * s, CORD) - .055 * math.sin(min(max(0, s - .286) * 13, 9)) * math.exp(-max(0, s - .286) * 5) * (s > .286)
+        a = 27 * math.exp(-s / 1.5) * math.sin(2 * math.pi * s / 1.32 + .5)
+        out = .020 + .055 * abs(math.cos(s * 6.5)) * math.exp(-s * 1.5)
+        spin = 70 * math.exp(-s / .9) * math.sin(s * 5)
+        return T(Vector(F.SOCKET) + Vector((out, 0, 0))) @ R(a, 'X') @ T((0, 0, -z)) @ R(spin, 'Z') @ R(180, 'X') @ T(-Vector(F.PLUG)), None
+    if t < LIFT_[0]:
+        k = 1 - smooth(t, *REACH)
+        if ringing(t):
+            f = round(t * FPS)
+            return T(c + Vector((0, 0, (0, .0016)[f % 2]))) @ R((-.7, .8, -.3)[f % 3], 'X'), k
+        return T(c), k
+    k = smooth(t, *LIFT_)
+    pull = min(1, 2.2 * k)
+    return T(c + Vector((.07 * pull + .36 * k, .34 * k ** 1.5, .03 * math.sin(math.pi * k) - .03 * k))) @ R(-16 * k, 'X') @ R(34 * k, 'Z'), 0.0
+
+
+PRESS = ((25.52, 0), (25.86, 34))                                           # slowly down, and it stays down
+BACK = 28.44                                                                # you hear it snap back when you no longer look
+
+
+def hall_lamp(t):
+    """1 on the first day. When the handle moves it gives way, at the end it is nearly dead."""
+    for a, b, k in ((0, 25.90, 1), (25.90, 25.97, .30), (25.97, 26.03, .8), (26.03, 26.10, .35), (26.10, 28.55, .72), (28.55, 28.62, .25), (28.62, 28.72, .6)):
+        if a <= t < b:
+            return k
+    return .40
 
 
 # ---------------------------------------------------------------- the yard, from the kitchen window
@@ -127,9 +181,24 @@ def arm(t):
 
 
 # ---------------------------------------------------------------- the camera
+#        from, to, yaw, pitch, field of view
+VIEWS = {'zvonek': ((.66, .76, 1.38), (.54, .72, 1.38), 104, 4, (60, 58)),
+         'pokoj': ((.60, .92, 1.52), (.60, 1.32, 1.50), -4.5, -6, (54, 54)),
+         'zvedas': ((.66, .76, 1.37), (.62, .74, 1.36), 104, 0, (62, 60)),
+         'boty': ((1.32, 1.72, 1.45), (1.20, 1.80, 1.36), 66, -20, (66, 60)),
+         'visi': ((.80, .82, 1.32), (.76, .80, 1.30), 104, -8, (66, 66)),
+         'klika': ((.56, 2.02, 1.44), (.55, 1.72, 1.42), 181, -8, (62, 60)),
+         'nebo': ((.64, 1.30, 1.50), (.62, 1.95, 1.47), -5.5, -6, (54, 54))}
+
+
 def camera(t):
     """at, yaw, pitch, field of view"""
     n = shot(t)
+    a, b = SHOTS[n]
+    k = (t - a) / (b - a)
+    if n in VIEWS:                                                          # you come a little closer, straight ahead. You never turn your head
+        p, q, yaw, pitch, (f0, f1) = VIEWS[n]
+        return np.array(p, float) * (1 - k) + np.array(q, float) * k + sway(t), yaw, pitch, f0 + (f1 - f0) * k
     at, yaw, pitch, fov = step2.VIEWS[{'okno': 'kuba', 'dvere': 'dvere', 'zrcadlo': 'zrcadlo'}[n]][:4]
     at = np.array(at, float)
     if n == 'okno':
@@ -156,7 +225,23 @@ def setup(t, cam):
     O['KitchenWindow'].hide_render = n == 'okno'
     out = n == 'zrcadlo' and t >= BURSTS[0][0]
     O['Ruka'].hide_render = O['V_Ruka'].hide_render = not out
-    if n == 'okno':
+    O['MojeRuka'].hide_render = O['V_MojeRuka'].hide_render = True
+    if n in VIEWS:
+        F.dead(hall_lamp(t)), F.lift_quilt(0)
+        m, away = handset(t) if t < SHOTS['okno'][0] else (F.HANGS, None)
+        F.handset(m)
+        F.glow('red', 2.6 if ringing(t) and int(t * 10) % 2 == 0 else 1.6 if t > LIFT_[0] else .35)
+        if n == 'zvedas' and away is not None:
+            O['MojeRuka'].hide_render = False
+            O['MojeRuka'].matrix_world = m @ Matrix.Translation(Vector((.10, .20, -.30)) * away)
+        F.front_handle(marks(t, PRESS))
+        for o in bpy.data.objects:                                          # the mirror world is only needed where the mirror is seen
+            if n != 'klika' and o.name[:2] == 'V_':
+                o.hide_render = True
+        if n == 'klika':
+            P.place_you(at[0], at[1], 180)
+            F.sync_mirror('You', 'YouHead')
+    elif n == 'okno':
         F.street_lamp(lamp(t))
         P.pose_kuba('X_Kuba', **kuba_yard(t))
     elif n == 'dvere':
@@ -164,7 +249,7 @@ def setup(t, cam):
         F.lift(cabin(t), lift_door(t))
         P.pose_kuba('L_Kuba', **kuba_landing(t))
     else:
-        F.dead(.40)
+        F.dead(.40), F.handset(F.HANGS), F.front_handle(0)
         O['V_HandLight'].data.energy, O['V_FaceLight'].data.energy = 3.6, .75
         O['V_ArmLight'].data.energy = 3.8
         F.lift_quilt(marks(t, LIFTS))
