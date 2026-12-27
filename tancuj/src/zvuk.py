@@ -220,8 +220,8 @@ def effects(music):
         for b in range(4, film.BEATS, 8):
             add(dry, B(b + 3), hej(), .15)
     # ---- it points at you
-    add(fx, E + .02, np.sin(2 * np.pi * 41 * line(.7)) * np.exp(-line(.7) / .22), .5)
-    add(fx, E + 1.05, growl(.85), .26)
+    add(fx, E + .02, np.sin(2 * np.pi * 41 * line(.7)) * np.exp(-line(.7) / .09), .4)
+    add(fx, E + 1.15, growl(.80), .24)
     return dry + fx + verb(fx, 1.1, 150, 4200, 23) * .30 + verb(dry, .5, 250, 4000, 24) * .16
 
 
@@ -230,7 +230,7 @@ def build(mode='beat', song=None, second=0.0):
     said, duck = np.zeros((N, 2)), np.zeros(N)
     for n, t in film.SAY:
         y = voice(n)
-        add(said, t, y, 1.15)
+        add(said, t, y, 1.5 if n == 'm4' else 1.15)
         duck[at(t - .04):at(t + len(y) / SR + .04)] = 1
     k = int(.05 * SR)
     duck = np.convolve(duck, np.ones(k) / k, 'same')[:, None]
