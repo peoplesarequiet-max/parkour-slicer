@@ -45,10 +45,66 @@ def frames(c, side):
     return a, [np.cross(C.unit(q), w) for q, w in zip(t, a)]
 
 
+SKIRT = 9
+LEG = (.53, .53)                                                            # thigh, shin
+ARM = (.60, .50, .44, .42)                                                  # shoulder, three elbows, wrist
+
+
+def solve(p):
+    """A pose as it is written down -> arrays, all of the same shape, so that two poses can be mixed."""
+    if 'c' in p:
+        return p
+    A = []
+    for k, a in enumerate(p['arms']):
+        c = V(a.get('curl', C.FLAT))
+        A.append(dict(joints=V(a['joints']), at=V(a['at']), fwd=C.unit(V(a['fwd'])), nrm=C.unit(V(a['nrm'])), curl=np.tile(c, (5, 1)) if c.ndim == 1 else c, spread=a.get('spread', 1.2), size=a.get('size', P.HAND), finger=a.get('finger', P.FINGER)))
+    return dict(c=smooth_curve(p['spine'], RINGS), d=smooth_curve(p['skirt'], SKIRT), hem=p.get('hem', .25), size=p.get('size', 1.12), head=V(p['head']), legs=[dict(ankle=V(q[-2]), toe=V(q[-1])) for q in p['legs']], arms=A)
+
+
+PARTS = ('spine', 'head', 'leg0', 'leg1', 'arm0', 'arm1')
+
+
+def mix(p, q, k, lift=.12, away=.14):
+    """k: 0 = p .. 1 = q, one number or one for each of PARTS. A foot is lifted when it moves, a hand comes off the wall."""
+    k = {n: k for n in PARTS} if not isinstance(k, dict) else k
+    p, q = solve(p), solve(q)
+    m = lambda a, b, k_: a + (b - a) * k_
+    out = {n: m(p[n], q[n], k['spine']) for n in ('c', 'd', 'hem', 'size')}
+    out['head'] = m(p['head'], q['head'], k['head'])
+    out['legs'], out['arms'] = [], []
+    for i, (a, b) in enumerate(zip(p['legs'], q['legs'])):
+        s = k['leg%d' % i]
+        up = V((0, 0, lift * math.sin(math.pi * s))) if np.linalg.norm(a['ankle'] - b['ankle']) > .02 else 0
+        out['legs'].append({n: m(a[n], b[n], s) + up for n in ('ankle', 'toe')})
+    for i, (a, b) in enumerate(zip(p['arms'], q['arms'])):
+        s = k['arm%d' % i]
+        r = {n: m(a[n], b[n], s) for n in a}
+        r['fwd'], r['nrm'] = C.unit(r['fwd']), C.unit(r['nrm'])
+        if np.linalg.norm(a['at'] - b['at']) > .02:
+            r['at'] = r['at'] + r['nrm'] * away * math.sin(math.pi * s)
+        out['arms'].append(r)
+    return out
+
+
+def chain(root, joints, wrist, lengths):
+    """The elbows, as near as possible to where they were asked for, with bones that keep their length."""
+    J, L = [V(root)] + [V(j) for j in joints] + [V(wrist)], lengths
+    d = np.linalg.norm(J[-1] - J[0])
+    if d > sum(L) * .995:                                                   # out of reach: the bones give way a little rather than the hand letting go
+        L = [l * d / (sum(L) * .995) for l in L]
+    for _ in range(14):
+        for i in range(len(L) - 1, 0, -1):
+            J[i] = J[i + 1] + C.unit(J[i] - J[i + 1]) * L[i]
+        for i in range(1, len(L)):
+            J[i] = J[i - 1] + C.unit(J[i] - J[i - 1]) * L[i - 1]
+    return J[1:-1]
+
+
 def body(p):
     b = C.Builder()
-    side = V(p.get('side', (1, 0, 0)))
-    c = smooth_curve(p['spine'], RINGS)
+    p = solve(p)
+    side = V((1, 0, 0))
+    c = p['c']
     fu, fv = frames(c, side)
     s = np.linspace(0, 1, RINGS)
     ru, rv = [np.interp(s, [q[0] for q in SHAPE], [q[k] for q in SHAPE]) for k in (1, 2)]
@@ -62,10 +118,9 @@ def body(p):
         b.v[a + i] = b.v[a + i] - (c[k0 + 1] - c[k0]) * (.9 * math.sin(i * 2.6) + .5 * math.sin(i * 4.7)) + fu[k0] * math.sin(i * 2 * math.pi / SIDES) * .018
     b.tube(c[k1 - 1:], fu[k1 - 1:], fv[k1 - 1:], ru[k1 - 1:], rv[k1 - 1:], 0, SIDES, [(q,) * 3 for q in ribs[k1 - 1:]], 0, 4, bump=bones[k1 - 1:])
     # a skirt of rags from the hips down
-    n = 9
-    d = smooth_curve(p['skirt'], n)
+    n, d = SKIRT, p['d']
     gu, gv = frames(d, side)
-    w = np.interp(np.linspace(0, 1, n), (0, .12, .5, 1), (.100, .150, .185, p.get('hem', .25)))
+    w = np.interp(np.linspace(0, 1, n), (0, .12, .5, 1), (.100, .150, .185, p['hem']))
     a = len(b.v)
     b.tube(d, gu, [-q for q in gv], w, w * .78, 1, 14, [(.95 - .45 * i / n,) * 3 for i in range(n)], 0, 2.4, caps=(False, False))
     for i in range(14):
@@ -73,9 +128,13 @@ def body(p):
             q = a + j * 14 + i
             b.v[q] = d[j] + (b.v[q] - d[j]) * (1 + .13 * j / n * math.cos(i * math.pi))
         b.v[a + (n - 1) * 14 + i] = b.v[a + (n - 1) * 14 + i] + C.unit(d[-1] - d[-2]) * (.08 * math.sin(i * 2.3) + .05 * math.sin(i * 5.3))
-    for i, (knee, ankle, toe) in enumerate(p['legs']):
-        hip = V(p['spine'][0]) + side * (-.06, .06)[i]
-        J = [hip, V(knee), V(ankle)]
+    for i, l in enumerate(p['legs']):
+        toe = l['toe']
+        hip, ankle = c[0] + side * (-.06, .06)[i], l['ankle']
+        e, r = ankle - hip, np.linalg.norm(ankle - hip)
+        h_ = min(r, sum(LEG) * .999)
+        a_ = (LEG[0] ** 2 - LEG[1] ** 2 + h_ * h_) / (2 * h_)
+        J = [hip, hip + e / r * a_ * r / h_ + C.ortho(V((0, -1, .15)), e / r) * math.sqrt(max(0, LEG[0] ** 2 - a_ ** 2)), ankle]      # the knee points at you
         ctr, rad = [], []
         for q, r in zip(J, J[1:]):
             for t, w_ in ((0, .050), (.12, .034), (.5, .036), (.9, .030)):
@@ -91,12 +150,14 @@ def body(p):
 
 
 def arms(p, c, fu):
-    out = []
+    out, p = [], solve(p)
     i = SHOULDER * (RINGS - 1)
     o = c[int(i)] + (c[int(i) + 1] - c[int(i)]) * (i % 1)
     for k, a in enumerate(p['arms']):
         q = (-1, 1)[k]
-        out.append(P.arm_verts([o + fu[int(i)] * q * .150] + [V(j) for j in a['joints']], a['at'], a['fwd'], a['nrm'], side=a.get('side', q), curl=a.get('curl', C.FLAT), spread=a.get('spread', 1.2), size=a.get('size', P.HAND), finger=a.get('finger', P.FINGER)))
+        s = o + fu[int(i)] * q * .150
+        w = a['at'] - a['fwd'] * .016 * a['size'] + a['nrm'] * .030 * a['size']
+        out.append(P.arm_verts([s] + chain(s, a['joints'], w, ARM), a['at'], a['fwd'], a['nrm'], side=q, curl=a['curl'], spread=a['spread'], size=a['size'], finger=a['finger']))
     return out
 
 
@@ -146,22 +207,61 @@ def pose(p):
         d = bpy.data.objects[n].data
         d.vertices.foreach_set('co', np.array(q.v, np.float32).ravel())
         d.update()
+    p = solve(p)
     turn, nod, tilt = p['head']
     R = lambda x, k: Matrix.Rotation(math.radians(x), 4, k)
-    bpy.data.objects['KlekHead'].matrix_world = Matrix.Translation(tuple(c[-1])) @ R(180 + turn, 'Z') @ R(-nod, 'X') @ R(tilt, 'Y') @ Matrix.Scale(p.get('size', 1.12), 4)
+    bpy.data.objects['KlekHead'].matrix_world = Matrix.Translation(tuple(c[-1])) @ R(180 + turn, 'Z') @ R(-nod, 'X') @ R(tilt, 'Y') @ Matrix.Scale(p['size'], 4)
     return [b] + a
 
 
+def build_neck(M):
+    """First only the neck grows, out of the child's pyjamas. 'KlekKrk' in world coordinates."""
+    mesh(M, 'KlekKrk', neck(.02), ('old',))
+
+
+def neck(l, base=(.24, 5.67, .93)):
+    """l: how long it has become, metres."""
+    b, n, c0 = C.Builder(), 17, V(base)
+    s = np.linspace(0, 1, n)
+    c = np.stack([c0[0] + .06 * l * np.sin(s * 5.2), c0[1] - .42 * l * s ** 2.2, c0[2] + (l + .05) * s], 1)
+    fu, fv = frames(c, (1, 0, 0))
+    b.tube(c, fu, fv, .036 - .006 * np.sin(s * math.pi), .036 - .006 * np.sin(s * math.pi), 0, 8, [(1 - .16 * (i % 2),) * 3 for i in range(n)], 0, 3, bump=[.010 * (i % 2) for i in range(n)])
+    b.top = c[-1]
+    return b
+
+
+def pose_neck(l):
+    b = neck(l)
+    d = bpy.data.objects['KlekKrk'].data
+    d.vertices.foreach_set('co', np.array(b.v, np.float32).ravel())
+    d.update()
+    return b.top
+
+
 # ---------------------------------------------------------------- her poses
+FLOOR = dict(nrm=(0, 0, 1), fwd=(0, -1, 0), spread=1.4)
+#  Out of the bed, on her hands: the back still under the blanket
+LEZE = dict(spine=((.30, 5.60, .72), (.30, 5.56, 1.04), (.32, 5.38, 1.40), (.36, 5.08, 1.58), (.42, 4.78, 1.52), (.47, 4.54, 1.36), (.50, 4.40, 1.18)), skirt=((.30, 5.60, .76), (.30, 5.78, .64), (.30, 5.98, .56)),
+            legs=(((.24, 5.62, .52), (.24, 5.40, .50)), ((.38, 5.62, .52), (.40, 5.40, .50))),
+            arms=(dict(joints=((.06, 5.02, 1.16), (.02, 4.90, .74), (.06, 4.80, .34)), at=(.15, 4.64, .004), **FLOOR), dict(joints=((.78, 4.98, 1.16), (.92, 4.80, .74), (.90, 4.66, .34)), at=(.80, 4.44, .004), **FLOOR)),
+            head=(0, 0, 22), hem=.16)
 #  In his room, on her feet, as tall as the room lets her be. The head hangs down just under the lintel of his door.
 STOJI = dict(spine=((.40, 4.86, 1.02), (.40, 4.90, 1.35), (.42, 4.94, 1.72), (.45, 4.90, 2.06), (.48, 4.70, 2.30), (.50, 4.42, 2.28), (.51, 4.22, 2.04), (.515, 4.12, 1.80)), skirt=((.40, 4.86, 1.06), (.40, 4.86, .62), (.40, 4.84, .10)),
-             legs=(((.30, 4.76, .54), (.30, 4.84, .06), (.27, 4.60, .015)), ((.50, 4.74, .54), (.50, 4.84, .06), (.54, 4.61, .015))),
+             legs=(((.30, 4.84, .06), (.27, 4.60, .015)), ((.50, 4.84, .06), (.54, 4.61, .015))),
              arms=(dict(joints=((.10, 4.86, 1.62), (.16, 4.66, 1.20), (.10, 4.60, .82)), at=(.13, 4.52, .50), fwd=(.05, -.10, -1), nrm=(-1, -.3, 0), curl=(-6, -14, -22), spread=.8),
                    dict(joints=((.82, 4.86, 1.60), (.76, 4.66, 1.16), (.84, 4.60, .80)), at=(.80, 4.50, .46), fwd=(-.05, -.10, -1), nrm=(1, -.3, 0), curl=(-6, -14, -22), spread=.8)),
              head=(0, 6, 12))
-#  Through his door: she bends under the lintel and straightens up again on this side, along the ceiling. The hands hold on to the frame and the wall.
+#  Under the lintel: the head first, then the hands round the frame
+PRUCHOD = dict(spine=((.44, 4.62, 1.02), (.44, 4.62, 1.36), (.46, 4.44, 1.64), (.48, 4.10, 1.76), (.50, 3.72, 1.76), (.51, 3.34, 1.70), (.52, 3.02, 1.56)), skirt=((.44, 4.62, 1.06), (.44, 4.66, .62), (.44, 4.68, .10)),
+               legs=(((.32, 4.56, .06), (.29, 4.32, .015)), ((.56, 4.60, .06), (.60, 4.37, .015))),
+               arms=(dict(joints=((.30, 3.66, 1.40), (.34, 3.30, 1.10), (.34, 3.02, 1.00)), at=(.004, 2.98, 1.24), fwd=(0, -.35, 1), nrm=(1, 0, 0), curl=C.FLAT, spread=1.4),
+                     dict(joints=((.78, 3.62, 1.44), (.88, 3.18, 1.28), (1.12, 3.02, 1.10)), at=(1.18, 3.394, 1.34), fwd=(.10, 0, 1), nrm=(0, -1, 0), curl=C.FLAT, spread=1.5)),
+               head=(0, 0, 24), hem=.23)
+#  Through his door: she has bent under the lintel and straightens up again on this side, along the ceiling. The hands hold on to the walls.
 DVERE = dict(spine=((.50, 4.20, 1.05), (.50, 4.02, 1.36), (.50, 3.74, 1.66), (.51, 3.36, 1.80), (.55, 2.94, 2.02), (.60, 2.56, 2.28), (.64, 2.24, 2.30), (.66, 2.06, 2.10)), skirt=((.50, 4.20, 1.08), (.50, 4.34, .62), (.50, 4.42, .10)),
-             legs=(((.40, 4.02, .56), (.38, 4.30, .06), (.35, 4.06, .015)), ((.60, 4.00, .56), (.62, 4.28, .06), (.66, 4.05, .015))),
-             arms=(dict(joints=((.24, 3.02, 1.58), (.20, 2.74, 1.40), (.16, 2.62, 1.68)), at=(.004, 2.56, 1.86), fwd=(0, -.55, 1), nrm=(1, 0, 0), curl=C.FLAT, spread=1.4),
+             legs=(((.38, 4.30, .06), (.35, 4.06, .015)), ((.62, 4.28, .06), (.66, 4.05, .015))),
+             arms=(dict(joints=((.30, 3.02, 1.58), (.34, 2.74, 1.40), (.30, 2.64, 1.62)), at=(.004, 2.56, 1.86), fwd=(0, -.55, 1), nrm=(1, 0, 0), curl=C.FLAT, spread=1.4),
                    dict(joints=((1.06, 3.04, 1.60), (1.34, 2.72, 1.36), (1.44, 2.44, 1.62)), at=(1.696, 2.62, 1.80), fwd=(0, -.45, 1), nrm=(-1, 0, 0), curl=C.FLAT, spread=1.4)),
              head=(-4, 8, -16), hem=.22)
+#  Her face comes down to yours. Nothing else of her moves.
+OBLICEJ = dict(DVERE, spine=((.50, 4.20, 1.05), (.50, 4.02, 1.36), (.50, 3.74, 1.66), (.51, 3.34, 1.82), (.54, 2.86, 2.08), (.57, 2.36, 2.30), (.60, 1.90, 2.24), (.61, 1.54, 1.90), (.61, 1.34, 1.50), (.61, 1.28, 1.30)), head=(0, 0, 20))

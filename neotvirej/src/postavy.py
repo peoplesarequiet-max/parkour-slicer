@@ -154,7 +154,8 @@ def build_kuba(M, face='kuba_up', name='X_Kuba', snow=False):
     mother.loft(h_, [cap(.034, .083, .093, .104), cap(.030, .091, .101, .112), cap(.072, .091, .100, .112), cap(.076, .084, .093, .104), cap(.110, .070, .076, .088), cap(.138, .040, .042, .052), cap(.146, .004, .004, .004)], M['beanie'], UV(4, .4), lambda p: 1.0)
     p = Vector((0, c[1] - .006, c[2] + k * .165))
     mother.loft(h_, [[tuple(p + Vector((.034 * math.sin(q) * math.cos(a), .034 * math.sin(q) * math.sin(a), .034 * math.cos(q)))) for a in (2 * math.pi * i / 7 for i in range(7))] for q in np.linspace(.05, 3.09, 5)], M['scarf'], UV(3, .4))
-    if snow:
+    if snow:                                                                # part 2 sees him from behind: hair, or his face would be on both sides
+        mother.loft(h_, [cap(z, w, -.022, b) for z, w, b in ((-.078, .066, .082), (-.040, .084, .099), (.0, .0905, .108), (.040, .0905, .110))], M['hair'], UV(5, .3), lambda p: .85)
         for i, (q, r) in enumerate((((0, -.010, .136), (.062, .066, .016)), ((.052, .040, .112), (.036, .036, .012)), ((-.060, .020, .100), (.030, .036, .014)), ((-.030, .100, .078), (.030, .012, .010)), ((.040, .098, .080), (.024, .012, .009)), ((0, -.006, .196), (.028, .028, .010)))):
             blob(h_, M['snowy'], (q[0], c[1] + q[1], c[2] + q[2]), *r, seed=10 + i)
     return o, h_.build()

@@ -27,14 +27,15 @@ def zavira(deg):
     at, e, n = on_door(deg, .350, 1.44, -.018)
     g = min(1, deg / GRIP)
     return dict(spine=((.62, 2.62, 1.05), (.62, 2.70, 1.45), (.60, 2.62, 1.86), (.54, 2.30, 2.22), (.44, 1.84, 2.36), (.27, 1.40, 2.24), (.19, 1.16, 1.92)), skirt=((.62, 2.62, 1.08), (.62, 2.66, .60), (.62, 2.68, .10)),
-                legs=(((.52, 2.46, .56), (.50, 2.66, .06), (.47, 2.42, .015)), ((.72, 2.46, .56), (.72, 2.66, .06), (.76, 2.43, .015))),
+                legs=(((.50, 2.66, .06), (.47, 2.42, .015)), ((.72, 2.66, .06), (.76, 2.43, .015))),
                 arms=(dict(joints=((.34, 1.74, 1.52), (.32, 1.46, 1.20), (.35, 1.26, .98)), at=(.33, 1.08, .78), fwd=(0, -.3, -1), nrm=(-1, 0, 0), curl=(-6, -14, -22), spread=.8),
-                      dict(joints=((.92, 1.66, 1.96), (.98, 1.30, 1.72), (.90, 1.02, 1.58)), at=tuple(at), fwd=tuple(e), nrm=tuple(n), curl=((-22, -96, -172),) * 4 + ((14, 10, 0),), spread=1.0, side=1, size=1.7, finger=2.0)),
+                      dict(joints=((.92, 1.66, 1.96), (.98, 1.30, 1.72), (.90, 1.02, 1.58)), at=tuple(at), fwd=tuple(e), nrm=tuple(n), curl=((-22, -96, -172),) * 4 + ((14, 10, 0),), spread=1.0, size=1.7, finger=2.0)),
                 head=(6, 14, 14), hem=.22)
 
 
 #        camera, yaw (0 = to his room, 180 = to the front door), pitch, field of view, exposure, darker edges
-VIEWS = {'retizek': ((.150, .56, 1.29), 190, -9, 58, 1.40, .30),
+VIEWS = {'leze': ((.62, .80, 1.30), 1.5, 2, 58, 2.15, .30), 'pruchod': ((.60, .55, 1.32), 0, 4, 66, 2.05, .30), 'oblicej': ((.60, .46, 1.40), 0, 3, 70, 1.95, .30),
+         'retizek': ((.150, .56, 1.29), 190, -9, 58, 1.40, .30),
          'usmev': ((.60, 1.85, 1.34), 4.4, -4, 25, 1.75, .34),
          'stoji': ((.62, .62, 1.26), 1.5, 3, 60, 2.15, .30),
          'dvere': ((.84, .42, 1.32), 5, 10, 74, 1.95, .30),
@@ -47,7 +48,7 @@ def build():
         P.materials(M), K.materials(M)
         P.build_sleeper(M)
         P.build_kuba(M, 'kuba_talk', 'L_Kuba', snow=True)
-        K.build(M, K.STOJI)
+        K.build(M, K.STOJI), K.build_neck(M)
     cam, M = F.build_scene(people)
     for o in bpy.data.objects:
         if o.type in ('MESH', 'LIGHT'):
@@ -57,7 +58,7 @@ def build():
     F.only('KlekPrsty', (.12, -.75, 1.75), (.36, .50, 1.44), 0, .20, (1.0, .90, .72), ('KlekRuka1',))
     F.spare('KidFill', ('KlekHead',), 'KidFillSpare')
     F.only('KlekFace', (.62, 1.0, 1.25), (.52, 3.4, 2.1), 0, .35, (1.0, .84, .64), ('KlekHead',))
-    F.only('KlekLight', (.95, 1.2, .90), (.55, 3.4, 1.9), 0, .5, (.74, .80, 1.0), ('Klek', 'KlekRuka0', 'KlekRuka1'))
+    F.only('KlekLight', (.95, 1.2, .90), (.55, 3.4, 1.9), 0, .5, (.74, .80, 1.0), ('Klek', 'KlekRuka0', 'KlekRuka1', 'KlekKrk'))
     F.only('KubaFace', (.17, .22, 1.34), (.37, -.62, 1.08), 0, .16, (1.0, .90, .76), ('L_Kuba', 'L_KubaHead'))
     h.area('Schody', (F.LX1 + .7, -1.50, 1.9), (F.LX1 + 1.1, -2.6, .3), 0, .5, color=(.62, .72, 1.0))
     return cam, M
@@ -69,6 +70,7 @@ def who(sleeper=False, klek=False, kuba=False):
         O[n].hide_render = not sleeper
     for n in K.NAMES:
         O[n].hide_render = not klek
+    O['KlekKrk'].hide_render = True
     for n in ('L_Kuba', 'L_KubaHead'):
         O[n].hide_render = not kuba
     O['KidHair'].hide_render = sleeper or klek
@@ -94,9 +96,9 @@ def still(n):
         P.pose_kuba('L_Kuba', .37, -.62, 0, 6, 0, 24)
     elif n == 'usmev':
         who(True), F.lift_quilt(0, 1), P.pose_sleeper(1, 1), K.face('SpacHead', 'spac_usmev'), light('SpacLight', 3.0), light('SpacFace', 26)
-    elif n in ('stoji', 'dvere'):
-        who(klek=True), F.lift_quilt(0, 1), K.pose(K.STOJI if n == 'stoji' else K.DVERE), F.dead(.14)
-        light('KlekFace', 16 if n == 'stoji' else .30), light('KlekLight', 7 if n == 'stoji' else 4.4), F.glow('bulb', .012)
+    elif n in ('leze', 'stoji', 'pruchod', 'dvere', 'oblicej'):
+        who(klek=True), F.lift_quilt(0, 1), K.pose(getattr(K, n.upper())), F.dead(.14)
+        light('KlekFace', 16 if n in ('stoji', 'leze') else .30), light('KlekLight', 7 if n in ('stoji', 'leze') else 4.4), F.glow('bulb', .012)
     elif n == 'vyber':
         who(kuba=True), F.front_door(88), F.lift(0, 102), landing(.55), F.glow('bulb', .6), light('KubaFace', 0)
         light('Schody', 22)

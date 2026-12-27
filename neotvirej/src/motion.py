@@ -1,4 +1,4 @@
-"""Puts rendered frames together to a video without sound.   motion.py RAWDIR OUT.mp4"""
+"""Puts rendered frames together to a video without sound.   motion.py RAWDIR OUT.mp4 [film2]"""
 import glob, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -7,7 +7,8 @@ from PIL import Image
 
 
 def one(p):
-    import film
+    import importlib
+    film = importlib.import_module(sys.argv[3] if len(sys.argv) > 3 else 'film')
     im = film.finish(np.array(Image.open(p).convert('RGB')), int(p[-8:-4]) / film.FPS)
     return np.array(Image.fromarray(im).resize((1080, 1920), Image.NEAREST))
 
