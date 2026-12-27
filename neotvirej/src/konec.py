@@ -1,13 +1,13 @@
-"""Part 1: PS1 look, fades, Czech text and sound -> MP4.   konec.py RAWDIR SOUND.wav OUT.mp4 WIDTH     (or: konec.py text OUT.png = every text on one sheet)
+"""Part 1: PS1 look, fades, Czech text and sound -> MP4.   konec.py RAWDIR SOUND.wav OUT.mp4 WIDTH     (or: konec.py text OUT.png = every text on one sheet)   part 2: + film2 at the end
 
 Works on raw frames of any size. A frame that was not rendered holds the previous one."""
-import os, subprocess, sys
+import importlib, os, subprocess, sys
 from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
 from PIL import Image
-import film
+film = importlib.import_module(sys.argv[-1] if sys.argv[-1] == 'film2' else 'film')
 sys.path.append(os.path.join(HERE, '..', '..', 'vent_horror', 'src'))
 
 # 5 x 7 pixel letters, two rows below for tails. The marks (carka, hacek, krouzek) sit in two extra rows above
@@ -21,7 +21,7 @@ G = {'A': '01110 10001 10001 11111 10001 10001 10001', 'C': '01111 10000 10000 1
      'n': '00000 00000 11110 10001 10001 10001 10001', 'o': '00000 00000 01110 10001 10001 10001 01110', 'p': '00000 00000 11110 10001 10001 10001 11110 10000 10000', 'r': '00000 00000 10111 11000 10000 10000 10000',
      's': '00000 00000 01111 10000 01110 00001 11110', 't': '01000 01000 11110 01000 01000 01000 00110', 'u': '00000 00000 10001 10001 10001 10001 01111', 'v': '00000 00000 10001 10001 10001 01010 00100',
      'y': '00000 00000 10001 10001 10001 10001 01111 00001 01110', 'z': '00000 00000 11111 00010 00100 01000 11111', '.': '00000 00000 00000 00000 00000 01100 01100', ',': '00000 00000 00000 00000 00000 01100 01100 00100 01000',
-     '?': '01110 10001 00001 00110 00100 00000 00100', '!': '00100 00100 00100 00100 00100 00000 00100', ' ': ''}
+     ':': '00000 01100 01100 00000 00000 01100 01100', '?': '01110 10001 00001 00110 00100 00000 00100', '!': '00100 00100 00100 00100 00100 00000 00100', ' ': ''}
 CARKA, HACEK, KROUZEK = ('00010', '00100'), ('01010', '00100'), ('00100', '01010')
 MARK = dict(zip('áéíóúýřščžěňďůŘŠČŽÚ', [(b, CARKA) for b in 'aeIouy'] + [(b, HACEK) for b in 'rsczen'] + [('d', HACEK), ('u', KROUZEK)] + [(b, HACEK) for b in 'RSCZ'] + [('O', CARKA)]))
 # your whisper is white, as in the first series. What Kuba says is warm: even without sound you see that it is somebody else
@@ -111,7 +111,7 @@ def main(raw, wav, out, width):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'text':
-        a = np.full((1200, 1080 * 4, 3), 70, np.uint8)
+        a = np.full((600 * -(-len(film.TEXTS) // 4), 1080 * 4, 3), 70, np.uint8)
         for i, (t0, _, s, cy, size, who) in enumerate(film.TEXTS):
             m = write_on(np.full((1920, 1080, 3), 70, np.uint8), t0)[:600]
             a[(i // 4) * 600:(i // 4) * 600 + 600, (i % 4) * 1080:(i % 4) * 1080 + 1080] = m

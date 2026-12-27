@@ -16,7 +16,16 @@ LINES = {'p1_zvoni': ('you', 'Dole zvoní brácha.', 1.05, 105, {}, 0),
          'p1_zima': ('kuba', 'Je mi zima. Prosím!', .957, 107, dict(shiver=.28), 0),      # with a comma "zima" comes out as "zema"
          'p1_okno': ('kuba', 'Vidím tě v okně.', .915, 103, dict(flat=.5), 0),
          'p1_volba': ('you', 'Otevřít, nebo vzbudit bráchu?', .988, 103, {}, 0),
-         'p1_co': ('you', 'Co uděláš?', .88 * .94, 102, {}, 0)}
+         'p1_co': ('you', 'Co uděláš?', .88 * .94, 102, {}, 0),
+         # part 2. klek = whoever lies in Kuba's bed: his voice, far too calm. skrz = your own voice, from behind your own door
+         'p2_rozhodli': ('you', 'Rozhodli jste: otevřít.', 1.0, 103, {}, 0),
+         'p2_kdo': ('kuba', 'Kdo to spí v mojí posteli?', .92, 101, {}, 0),
+         'p2_nepoustej': ('klek', 'Nepouštěj ho. To nejsem já.', .90, 102, dict(flat=.35), .30),
+         'p2_pes': ('you', 'Jak se jmenuje náš pes?', .95, 103, {}, 0),
+         'p2_alik': ('klek', 'Alík. Jmenuje se Alík.', .85, 112, dict(flat=.5), 0),
+         'p2_nemame': ('kuba', 'My přece žádnýho psa nemáme.', .92, 105, {}, 0),
+         'p2_volba': ('you', 'Výtah, nebo schody?', .95, 103, {}, 0),
+         'p2_ja': ('skrz', 'To jsem já. Otevři mi.', .88, 101, {}, .30)}
 
 
 def band(y, lo, hi, order=3):
@@ -53,10 +62,12 @@ def tinny(y):
 def as_heard(name, y):
     """A recorded line as it goes into the soundtrack, still at 24 kHz: through the intercom if it is Kuba, and as loud as it has to be."""
     who = LINES[name][0]
-    if who == 'kuba':
+    if name[:2] == 'p2':                                                    # no intercom any more: he stands in front of you
+        y = band(y, *dict(kuba=(110, 9500), klek=(140, 5200), you=(60, 11000), skrz=(170, 3300))[who], 2)
+    elif who == 'kuba':
         y = phone(y)
         y = tinny(y) if name == 'p1_okno' else y
-    y = y / np.sqrt(np.mean(y[np.abs(y) > .1 * np.abs(y).max()] ** 2)) * dict(you=.150, kuba=.165)[who]
+    y = y / np.sqrt(np.mean(y[np.abs(y) > .1 * np.abs(y).max()] ** 2)) * dict(you=.150, kuba=.165, klek=.140, skrz=.150)[who]
     return np.tanh(y * 1.7) / 1.7
 
 
@@ -111,9 +122,9 @@ if __name__ == '__main__':
         if sys.argv[3:] and name not in sys.argv[3:]:
             continue
         np.random.seed(take)                                                # the same take every time
-        y = {'you': you, 'kuba': kuba}[who](tts, text, speed)
+        y = {'you': you, 'kuba': kuba, 'klek': kuba, 'skrz': you}[who](tts, text, speed)
         y = act(y, **how) if how else y
         y = shorter(y, pause) if pause else y
-        y = y / np.abs(y).max() * .7 if who == 'kuba' else y
+        y = y / np.abs(y).max() * .7 if who in ('kuba', 'klek') else y
         V.save(os.path.join(out, name + '.wav'), y)
         print('%-9s %.2f s | %s' % (name, len(y) / SR, text))

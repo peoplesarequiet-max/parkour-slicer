@@ -1,10 +1,10 @@
 """Part 2, "Kontrolní otázka", as a function of time. Seconds of film time, 30 frames per second.
 
-  film2.py render RAWDIR SAMPLES HEIGHT A:B [A:B ...]     frames as they come out of Blender
+  film2.py render RAWDIR SAMPLES HEIGHT A:B [A:B ...]     frames as they come out of Blender (0-2.8 s: zrcadlo2.py, the mirror is in part 1's scene)
   film2.py check                                          planted feet and hands, bones, what goes through what
-Scenes: zrcadlo (he still sits there: part 1's own scene), retizek (Kuba behind the chain), postel, dvere2, usmev (the answers), vstava (she unfolds), utek (you run), vyber (lift or
+Scenes: zrcadlo (he still sits there), retizek (Kuba behind the chain), postel, otazka, alik, dvere2 (your question, two answers), usmev, vstava (she unfolds), utek (you run), vyber (lift or
 stairs), zavira (your door closes)."""
-import math, os, sys
+import math, os, sys, wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bpy
@@ -16,9 +16,15 @@ import scena2 as Z
 from film import burst, marks, smooth, sway
 
 FPS = 30
-LEN = 35.2
-SHOTS = {'zrcadlo': (0, 2.9), 'retizek': (2.9, 7.6), 'postel': (7.6, 13.2), 'alik': (13.2, 15.0), 'dvere2': (15.0, 18.0), 'usmev': (18.0, 20.2), 'vstava': (20.2, 27.0), 'utek': (27.0, 28.3),
+LEN = 36.6
+SHOTS = {'zrcadlo': (0, 2.8), 'retizek': (2.8, 6.7), 'postel': (6.7, 9.6), 'otazka': (9.6, 11.9), 'alik': (11.9, 14.85), 'dvere2': (14.85, 18.0), 'usmev': (18.0, 20.2), 'vstava': (20.2, 27.0), 'utek': (27.0, 28.3),
          'vyber': (28.3, 31.2), 'zavira': (31.2, LEN)}
+#        voice, when, how loud
+SAY = (('p2_rozhodli', .62, 1.0), ('p2_kdo', 4.40, 1.0), ('p2_nepoustej', 6.98, 1.0), ('p2_pes', 9.95, 1.0), ('p2_alik', 12.30, 1.0), ('p2_nemame', 15.30, 1.0), ('p2_volba', 29.25, 1.0), ('p2_ja', 34.25, 1.0))
+#        from, to, words, middle (0 = top), size, who. What the two of them say has one colour: you cannot tell them apart. The last line is as white as your own whisper
+TEXTS = ((0, 2.8, 'Rozhodli jste:|otevřít.', .160, 11, 'ty'), (4.36, 6.60, 'Kdo to spí|v mojí|posteli?', .190, 12, 'kuba'), (6.94, 8.20, 'Nepouštěj|ho.', .160, 13, 'kuba'), (8.20, 9.55, 'To nejsem|já.', .160, 13, 'kuba'),
+         (9.90, 11.80, 'Jak se|jmenuje|náš pes?', .190, 12, 'ty'), (12.26, 13.05, 'Alík.', .160, 14, 'kuba'), (13.05, 14.75, 'Jmenuje se|Alík.', .160, 14, 'kuba'),
+         (15.26, 17.85, 'My přece|žádnýho psa|nemáme.', .190, 12, 'kuba'), (29.20, 31.15, 'Výtah,|nebo|schody?', .200, 13, 'ty'), (34.20, LEN, 'To jsem já.|Otevři mi.', .160, 14, 'ty'))
 FADE = .16
 HARD = ('usmev', 'vstava', 'utek')                                          # these begin with a cut: nothing may give you time to breathe
 
@@ -27,6 +33,27 @@ def shot(t):
     for n, (a, b) in SHOTS.items():
         if a <= t < b - 1e-6:
             return n
+
+
+_said = {}
+
+
+def says(*names):
+    """-> f(t): is the mouth open? It follows the loudness of the recorded line, ten times a second, as in an old game."""
+    def f(t):
+        t = math.floor(t * 10 + 1e-6) / 10
+        for n, a, _ in SAY:
+            if n in names and a <= t + .05:
+                if n not in _said:
+                    with wave.open(os.path.join(HERE, '..', 'voice', n + '.wav')) as w:
+                        y = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768
+                        k = w.getframerate() // 10
+                    _said[n] = np.sqrt((y[:len(y) // k * k].reshape(-1, k) ** 2).mean(1))
+                e, i = _said[n], round((t - a) * 10)
+                if 0 <= i < len(e) and e[i] > .55 * np.median(e[e > .2 * e.max()]):
+                    return True
+        return False
+    return f
 
 
 # ---------------------------------------------------------------- she
@@ -42,6 +69,7 @@ STEPS = ((ALL(23.05, 23.62) | {'arm0': (23.05, 23.42), 'arm1': (23.20, 23.62), '
 K.KOUKA = K.solve(K.STOJI) | {'head': np.array((0, 0, -24.0))}
 CLOSE, SLIP, SLAM = (31.55, 32.55), (32.95, 33.12), (33.14, 33.26)           # your door: slowly almost shut, the fingers let go, bang
 WIDE, AJAR = 62, 24
+FLICKER = (1.72, 1.88)                                                      # the light in the mirror gives way for five frames
 LOOKS = 33.95                                                               # the light in the peephole goes out: somebody stands behind it
 
 
@@ -79,6 +107,18 @@ def behind_door(t):
 
 
 # ---------------------------------------------------------------- Kuba
+SPRING = (2.80, 2.98)                                                       # you open: the door flies up to the length of the chain
+
+
+def kuba_door(t):
+    """Behind the chain. He looks up at you, then past you into the flat, and after your question at you again."""
+    look = marks(t, ((3.90, 5), (4.12, -8), (9.0, -8), (9.6, 5), (14.85, -8), (15.05, -8), (15.30, 5)))
+    up = marks(t, ((3.90, 25), (4.12, 10), (9.0, 10), (9.6, 25), (14.85, 10), (15.05, 10), (15.30, 25)))
+    cold = .5 * math.sin(t * 2 * math.pi * 8.2) * (.5 + .5 * math.sin(t * 2.1))       # he shivers
+    b = .5 + .5 * math.sin(t * 2 * math.pi / 1.9)
+    return dict(x=.37, y=-.62, z=0, turn=6 + .5 * cold, look=look + .5 * cold, up=up, feet=P.STAND, arms=(2 * b, 2 * b + cold), lean=1.2 * b)
+
+
 RUN = dict(t0=27.0 - .35, step=.17, n=9, dist=1.95)
 
 
@@ -105,13 +145,15 @@ def grade(t):
     n = shot(t)
     if n == 'vstava':
         return marks(t, ((21.5, 1.85), (22.8, 2.15), (25.4, 2.05), (26.0, 1.95))), .30
-    return {'retizek': (1.40, .30), 'postel': (1.75, .34), 'alik': (1.75, .34), 'dvere2': (1.40, .30), 'usmev': (1.75, .34), 'utek': (1.50, .30), 'vyber': (1.40, .28), 'zavira': (1.65, .32)}[n]
+    return {'zrcadlo': (1.55, .36), 'retizek': (1.40, .30), 'otazka': (1.40, .30), 'postel': (1.75, .34), 'alik': (1.75, .34), 'dvere2': (1.40, .30), 'usmev': (1.75, .34), 'utek': (1.50, .30), 'vyber': (1.40, .28), 'zavira': (1.65, .32)}[n]
 
 
 def fade(t):
     n = shot(t)
     if DARK[0] <= t + 1e-6 < DARK[1]:
         return .05
+    if FLICKER[0] <= t + 1e-6 < FLICKER[1]:
+        return (.35, .10, .06, .06, .45)[min(4, int((t - FLICKER[0]) * FPS + 1e-3))]
     a, b = SHOTS[n]
     after = shot(b + .01)
     up = 1 if a == 0 or n in HARD else np.clip((t - a + 1 / FPS) / FADE, 0, 1)
@@ -129,9 +171,9 @@ def camera(t):
     if n in ('postel', 'alik', 'usmev'):
         at, yaw, pitch, fov = V('usmev')
         return at + sway(t, .5), yaw, pitch, fov - marks(t, ((18.0, 0), (20.2, 5)))
-    if n in ('retizek', 'dvere2'):
+    if n in ('retizek', 'otazka', 'dvere2'):
         at, yaw, pitch, fov = V('retizek')
-        return at + sway(t, .6), yaw, pitch, fov
+        return at + sway(t, .6), yaw, pitch, fov - marks(t, ((9.6, 0), (9.7, 5), (14.8, 5), (17.6, 11)))
     if n == 'vstava':
         back = marks(t, ((21.1, 0), (22.5, .28), (24.4, .28), (25.5, .62), (25.9, .62), (26.3, .92)))                                 # step by step, until the front door is at your back
         at = np.array((.62 - .02 * back, 1.30 - .92 * back, 1.36 + .03 * back)) + sway(t, 1.5)
@@ -145,7 +187,20 @@ def camera(t):
         at, yaw, pitch, fov = V('vyber')
         return at + sway(t, 2.2), yaw, pitch, fov - 3 * k
     at, yaw, pitch, fov = V('zavira')
-    return at + sway(t, 1.6), marks(t, ((33.40, yaw), (34.30, -12.5))), pitch, fov - marks(t, ((33.40, 0), (34.60, 17), (LEN + .6, 22)))      # your eyes go to the peephole
+    return at + sway(t, 1.6), marks(t, ((33.40, yaw), (34.30, -12.5))), pitch, fov - marks(t, ((33.40, 0), (34.60, 17), (35.80, 22)))      # your eyes go to the peephole
+
+
+def door_chain(t):
+    """How far the door is open while the chain holds it: it flies open, jerks at the chain, stays."""
+    k = np.clip((t + 1 / FPS - SPRING[0]) / (SPRING[1] - SPRING[0]), 0, 1)
+    return 31 * k - (3.5 * math.exp(-(t - SPRING[1]) * 9) * abs(math.sin((t - SPRING[1]) * 24)) if t > SPRING[1] else 0)
+
+
+def kuba_face(n):
+    m = bpy.data.objects['L_KubaHead'].data.materials
+    for i, q in enumerate(m):
+        if q.name[:5] == 'kuba_':
+            m[i] = bpy.data.materials[n]
 
 
 NOLIGHT = ('KlekFace', 'KlekLight', 'KubaFace', 'Schody', 'SpacFace', 'KlekPrsty', 'SpacLight')
@@ -170,13 +225,14 @@ def setup(t, cam):
     F.handset(F.HANGS), F.lift(0, 0), Z.landing(1), F.dead(hall(t)), F.glow('spyout', .9), F.glow('bulb', .012 if n in ('vstava', 'zavira') else .6 if n in ('utek', 'vyber') else .3)
     for q in NOLIGHT:
         Z.light(q, 0)
-    if n in ('retizek', 'dvere2'):
-        Z.who(True, kuba=True), F.lift_quilt(0, 1), P.pose_sleeper(1, 1), F.front_door(31, chain=1), Z.light('KubaFace', 2.0)
-        P.pose_kuba('L_Kuba', .37, -.62, 0, 6, 0, 24)
+    if n in ('retizek', 'otazka', 'dvere2'):
+        Z.who(True, kuba=True), F.lift_quilt(0, 1), P.pose_sleeper(1, 1), F.front_door(door_chain(t), chain=1), Z.light('KubaFace', 2.0)
+        P.pose_kuba('L_Kuba', **kuba_door(t))
+        kuba_face('kuba_talk' if says('p2_kdo', 'p2_nemame')(t) else 'kuba_up')
     elif n in ('postel', 'alik', 'usmev'):
         Z.who(True), F.lift_quilt(0, 1), P.pose_sleeper(1, 1), F.front_door(31, chain=1)
         Z.light('SpacLight', 3.0), Z.light('SpacFace', 26)
-        K.face('SpacHead', 'spac' if t < GRIN[0] else 'spac_usmev' if t < GRIN[1] else 'klek_usmev')
+        K.face('SpacHead', 'spac_mluvi' if says('p2_nepoustej', 'p2_alik')(t) else 'spac' if t < GRIN[0] else 'spac_usmev' if t < GRIN[1] else 'klek_usmev')
     elif n == 'vstava':
         F.front_door(0, chain=0), F.lift_quilt(0, 1)
         O['KidHair'].hide_render = True
@@ -199,10 +255,10 @@ def setup(t, cam):
             on_face('KlekFace', head, at, marks(t, ((22.7, 1.3), (25.3, 1.3), (25.9, .30), (26.38, .30), (26.6, .9))))
             Z.light('KlekLight', marks(t, ((25.0, 7), (26.0, 4.4))))
     elif n == 'utek':
-        Z.who(kuba=True), F.front_door(90, chain=0), F.lift(0, 102)
+        Z.who(kuba=True), F.front_door(90, chain=0), F.lift(0, 102), kuba_face('kuba_talk')
         P.pose_kuba('L_Kuba', **kuba(t))
     elif n == 'vyber':
-        Z.who(kuba=True), F.front_door(90, chain=0), F.lift(0, 102), Z.landing(.55), Z.light('Schody', 22)
+        Z.who(kuba=True), F.front_door(90, chain=0), F.lift(0, 102), Z.landing(.55), Z.light('Schody', 22), kuba_face('kuba_talk')
         P.pose_kuba('L_Kuba', **kuba(t))
     else:
         d = door(t)
