@@ -38,7 +38,7 @@ tiktok dances and the citizens do too in sync. The song im using is jebe x memor
 
 Shadows only from the lamps Celni, Kuzel, Disko: the others cost half of the time and change nothing you can see.
 
-## Where it stands (27 December 2026)
+## Where it stands (27 December 2026): finished
 
-Preview with sound sent: `out/tancuj_nahled.mp4` (28.8 s, 1080x1920, -14.8 LUFS, peak -1.4 dB), dance on the temporary beat. Next: the user's comments and the song file, set `BPM` and the drop,
-then the final render (6 samples, 640) and the posting tips.
+The user added the song themselves and uses `out/tancuj_nahled.mp4` as it is (28.8 s, 1080x1920, -14.8 LUFS, peak -1.4 dB): "the version u provided is enough". No final render is needed.
+If they ever want a sharper one or another tempo: 6 samples at 640, `BPM` and the drop as described above.
