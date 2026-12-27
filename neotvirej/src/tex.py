@@ -161,6 +161,14 @@ def wired():
     return a
 
 
+def glass():
+    """A mirror nobody stands in front of."""
+    a = flat(64, 24, (.20, .17, .13)) * np.linspace(1.15, .7, 64)[:, None, None]
+    y, x = np.mgrid[0:64, 0:24]
+    a[((x * 1.6 + y) % 40) < 7] *= 1.35
+    return a
+
+
 def number():
     a = flat(24, 20, (.66, .64, .57))
     a[:] = (.66, .64, .57)
@@ -221,8 +229,9 @@ def tiles():
     return a
 
 
-def face(eyes=1.0, mouth=0.0, look=(0, 0), worry=0.5, skin=(.78, .58, .47), hair=(.19, .11, .06), fringe=0.0, cold=0.0, kid=False):
-    """A face from the front, 64 x 64, row 0 = top of the head. It could be a boy or a girl. eyes, mouth: 0 = closed, 1 = wide. fringe: how far the hair hangs down. cold: red nose and cheeks."""
+def face(eyes=1.0, mouth=0.0, look=(0, 0), worry=0.5, skin=(.78, .58, .47), hair=(.19, .11, .06), fringe=0.0, cold=0.0, kid=False, grin=0.0, pin=1.0):
+    """A face from the front, 64 x 64, row 0 = top of the head. It could be a boy or a girl. eyes, mouth: 0 = closed, 1 = wide. fringe: how far the hair hangs down. cold: red nose and cheeks.
+    grin: 1 = from ear to ear, more teeth than a child has. pin: size of the pupils."""
     n = 64
     y, x = np.mgrid[0:n, 0:n].astype(float)
     v, u = (y + .5) / n, (x + .5) / n
@@ -240,13 +249,21 @@ def face(eyes=1.0, mouth=0.0, look=(0, 0), worry=0.5, skin=(.78, .58, .47), hair
         ball = (q < e) & (np.abs(v - .505) < lid)
         a[ball] = (.86, .85, .82)
         g = np.hypot(u - .5 - s * .165 - .040 * look[0], v - .505 - .020 * look[1])
-        a[ball & (g < (.052 if kid else .040))] = (.20, .15, .10)
-        a[ball & (g < (.030 if kid else .020))] = (.02, .02, .02)
+        a[ball & (g < (.052 if kid else .040) * pin)] = (.20, .15, .10)
+        a[ball & (g < (.030 if kid else .020) * pin)] = (.02, .02, .02)
         if eyes <= .15:
             a[(q < .088) & (np.abs(v - .517) < .010)] = np.array(hair) * .6
     a[(np.abs(u - .5) < .036) & (np.abs(v - .655) < .011)] *= .66
     w, o = (.055 if kid else .085) - .02 * mouth, .055 * mouth
-    if mouth > .1:
+    if grin:
+        wd = .06 + .20 * grin
+        du = np.clip(np.abs(u - .5) / wd, 0, 1)
+        mid, half = .800 - .115 * grin * du ** 2, (.012 + .040 * grin) * np.sqrt(1 - du ** 2)
+        on = np.abs(u - .5) < wd
+        a[on & (np.abs(v - mid) < half + .014)] = np.array(skin) * (.50, .30, .30)
+        a[on & (np.abs(v - mid) < half)] = (.80, .77, .64)
+        a[on & (np.abs(v - mid) < half) & ((x % 4 == 1) | (np.abs(v - mid) < .008))] = (.13, .05, .04)
+    elif mouth > .1:
         a[np.hypot((u - .5) / w, (v - .765) / (o + .010)) < 1] = np.array(skin) * (.72, .56, .56)
         a[np.hypot((u - .5) / (w * .76), (v - .765) / o) < 1] = (.09, .02, .02)
     else:

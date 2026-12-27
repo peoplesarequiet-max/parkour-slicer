@@ -29,6 +29,7 @@ def materials(M):
     M['spac'] = ps1.material('spac', ps1.image('spac', X.face(eyes=1.5, worry=0, skin=(.84, .70, .62), hair=(.10, .06, .04), fringe=.34, kid=True)))
     M['yskin'] = ps1.material('yskin', ps1.image('yskin', T.cloth((.78, .58, .47), 259) * .35 + np.array((.78, .58, .47)) * .62))
     M['old'] = ps1.material('old', ps1.image('old', X.oldskin()), (.86, .86, .83))
+    M['snowy'] = ps1.material('snowy', color=(.80, .84, .92))
     M['nail'] = ps1.material('nail', color=(.10, .09, .08))
     M['rag'] = ps1.material('rag', ps1.image('rag', X.rag()))
     return M
@@ -108,7 +109,14 @@ def place_you(x, y, turn=0.0, look=0.0, nod=0.0, name='You'):
     q.matrix_world = Matrix.Translation((x, y, EYES)) @ Z(turn + look) @ Matrix.Rotation(math.radians(-nod), 4, 'X')
 
 
-def build_kuba(M, face='kuba_up', name='X_Kuba'):
+def blob(m, mat, c, rx, ry, rz, seed=0):
+    """A small heap of snow."""
+    g = np.random.default_rng(seed)
+    w = g.uniform(.80, 1.15, 9)
+    mother.loft(m, [[(c[0] + rx * w[i] * math.sin(q) * math.cos(a), c[1] + ry * w[i] * math.sin(q) * math.sin(a), c[2] + rz * math.cos(q)) for i, a in enumerate(2 * math.pi * i / 9 for i in range(9))] for q in np.linspace(.05, 2.2, 5)], mat, UV(3, .4), lambda p: 1.0)
+
+
+def build_kuba(M, face='kuba_up', name='X_Kuba', snow=False):
     """Seven years old, dressed for the snow. Body with its origin at the feet, head with its origin in the neck. pose_kuba() moves him."""
     m, lit, parts = Mesh(name), lambda p: .70 + .30 * min(1, max(0, p[2] / .8)), {}
 
@@ -125,6 +133,9 @@ def build_kuba(M, face='kuba_up', name='X_Kuba'):
     m.box((-.004, .118, .49), (.004, .134, .86), M['string'], .2)           # zip
     mother.loft(m, [ring(.862, .098, .088, 0, .006), ring(.890, .106, .098, 0, .010), ring(.930, .092, .088, 0, .010), ring(.955, .070, .070, 0, .006)], M['scarf'], UV(3, .5), lambda p: .9)
     mother.loft(m, [[(-.075, .100, .885), (-.030, .110, .885), (-.030, .130, .88), (-.075, .122, .88)], [(-.082, .128, .72), (-.034, .134, .72), (-.034, .150, .72), (-.082, .144, .72)]], M['scarf'], UV(3, .8), lambda p: .85)
+    if snow:
+        for i, (c, r) in enumerate((((-.095, .0, .880), (.060, .058, .022)), ((.100, -.005, .876), (.055, .060, .020)), ((.0, .098, .905), (.050, .026, .014)), ((-.060, -.030, .895), (.050, .050, .018)), ((.070, .126, .672), (.036, .014, .012)), ((-.095, .108, .568), (.040, .018, .012)))):
+            blob(m, M['snowy'], c, *r, seed=i)
     parts['trunk'] = (a0, len(m.v))
     for i, s in enumerate((-1, 1)):
         def arm():
@@ -143,6 +154,9 @@ def build_kuba(M, face='kuba_up', name='X_Kuba'):
     mother.loft(h_, [cap(.034, .083, .093, .104), cap(.030, .091, .101, .112), cap(.072, .091, .100, .112), cap(.076, .084, .093, .104), cap(.110, .070, .076, .088), cap(.138, .040, .042, .052), cap(.146, .004, .004, .004)], M['beanie'], UV(4, .4), lambda p: 1.0)
     p = Vector((0, c[1] - .006, c[2] + k * .165))
     mother.loft(h_, [[tuple(p + Vector((.034 * math.sin(q) * math.cos(a), .034 * math.sin(q) * math.sin(a), .034 * math.cos(q)))) for a in (2 * math.pi * i / 7 for i in range(7))] for q in np.linspace(.05, 3.09, 5)], M['scarf'], UV(3, .4))
+    if snow:
+        for i, (q, r) in enumerate((((0, -.010, .136), (.062, .066, .016)), ((.052, .040, .112), (.036, .036, .012)), ((-.060, .020, .100), (.030, .036, .014)), ((-.030, .100, .078), (.030, .012, .010)), ((.040, .098, .080), (.024, .012, .009)), ((0, -.006, .196), (.028, .028, .010)))):
+            blob(h_, M['snowy'], (q[0], c[1] + q[1], c[2] + q[2]), *r, seed=10 + i)
     return o, h_.build()
 
 
@@ -283,12 +297,12 @@ HAND = 1.42                                                                 # he
 FINGER = 1.30                                                               # and the fingers longer still
 
 
-def arm_verts(P, at, fwd, nrm, side=1, curl=C.FLAT, spread=1.15):
+def arm_verts(P, at, fwd, nrm, side=1, curl=C.FLAT, spread=1.15, size=HAND, finger=FINGER):
     """P: shoulder and every elbow in between (she has too many), the wrist follows from the hand. Returns a creature.Builder: material 0 = skin, 1 = rag."""
     b, V = C.Builder(), lambda q: np.asarray(q, float)
     at, nrm = V(at), C.unit(V(nrm))
     fwd = C.ortho(V(fwd), nrm)
-    wr = at - fwd * .016 * HAND + nrm * .030 * HAND
+    wr = at - fwd * .016 * size + nrm * .030 * size
     J = [V(q) for q in P] + [wr]
     ctr, rad, col = [], [], []
     for i in range(len(J) - 1):                                             # thin bones, thick joints, a little flesh below each joint
@@ -309,7 +323,7 @@ def arm_verts(P, at, fwd, nrm, side=1, curl=C.FLAT, spread=1.15):
     for k in range(k0, len(b.v)):                                           # bigger, and stretched along the fingers
         q = b.v[k] - at
         f, h_ = np.dot(q, fwd), np.dot(q, nrm)
-        b.v[k] = at + (q - fwd * f) * HAND + fwd * f * HAND * (FINGER if f > .09 else 1) + fwd * (.09 * HAND * (1 - FINGER) if f > .09 else 0)
+        b.v[k] = at + (q - fwd * f) * size + fwd * f * size * (finger if f > .09 else 1) + fwd * (.09 * size * (1 - finger) if f > .09 else 0)
     # a rag of a sleeve, torn at the end
     d, e = J[1] - J[0], []
     for q in (-.05, .22, .50, .74):

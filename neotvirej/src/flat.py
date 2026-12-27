@@ -30,6 +30,7 @@ BELLS = (LAMP[0] - .15, LAMP[1] - 1.18)                                      # t
 LY0, LX0, LX1, LH = -2.75, -1.45, 2.55, 2.55                                # landing (y from LY0 to -.14)
 LIFT = (.12, .98, 2.02)
 VFOV = math.radians(72)
+OPEN = False                                                                # part 2 sets this before it builds: the front door is a real door, hall and landing are one place, there is no mirror world
 
 
 def materials():
@@ -47,6 +48,9 @@ def materials():
     M['wired'] = ps1.material('wired', ps1.image('wired', X.wired()), cutout=True)
     M['cab'] = ps1.material('cab', ps1.image('cab', T.cloth((.78, .70, .50), 260) * .5 + np.array((.78, .70, .50)) * .48))
     M['cablamp'] = ps1.material('cablamp', color=(1.0, .92, .70), emit=1.0)
+    M['redrail'] = ps1.material('redrail', color=(.52, .10, .07))
+    M['spyout'] = ps1.material('spyout', color=(1.0, .86, .55), emit=.9)
+    M['glass'] = ps1.material('glass', ps1.image('glass', X.glass()))
     M['facade'] = ps1.material('facade', ps1.image('facade', X.facade(False)))
     M['lit'] = ps1.material('lit', ps1.image('lit', X.facade(True) + X.facade(False) * np.array((.16, .13, .13))), emit=1.0)
     M['sky'] = ps1.material('sky', ps1.image('sky', X.sky()), emit=.8)
@@ -80,7 +84,7 @@ def build_hall(M):
     e = .05
     sh = h.shade_box(0, W, 0, D, 0, H, .36, .40)
     r = Mesh('Hall')
-    h.holed(r, 'y', 0, -e, W + e, 0, H + e, M['tapeta'], [(MIRROR[0], MIRROR[1], MIRROR[2], MIRROR[3])], sh, .3)
+    h.holed(r, 'y', 0, -e, W + e, 0, H + e, M['tapeta'], [(MIRROR[0], MIRROR[1], MIRROR[2], MIRROR[3])] + ([(FRONT[0], FRONT[1], -1, FRONT[2])] if OPEN else []), sh, .3)
     h.holed(r, 'y', D, -e, W + e, 0, H + e, M['tapeta'], [(KDOOR[0], KDOOR[1], -1, KDOOR[2])], sh, .3)
     h.holed(r, 'x', 0, -e, D + e, 0, H + e, M['tapeta'], [], sh, .3)
     h.holed(r, 'x', W, -e, D + e, 0, H + e, M['tapeta'], [(KOPEN[0], KOPEN[1], -1, KOPEN[2])], sh, .3)
@@ -99,6 +103,16 @@ def build_hall(M):
     # front door from the inside: two locks, a chain, the peephole
     frame(r, M, 'y', 0, 1, *FRONT)
     x0, x1, top = FRONT
+    r, hall = Mesh('FrontDoor') if OPEN else r, r
+    if OPEN:                                                                # both sides: outside a peephole, a name plate, a handle
+        reveal(hall, M, 'y', -.14, 0, x0, x1, 0, top, sill='trim')
+        hall.grid((MIRROR[0], -.004, MIRROR[2]), (MIRROR[1] - MIRROR[0], 0, 0), (0, 0, MIRROR[3] - MIRROR[2]), M['glass'], .3)
+        r.box((x0 + .005, -.040, .012), (x1 - .005, .0055, top - .006), M['frontdoor'], .2)
+        handle(r, M, 'y', -.040, -1, x0 + .075, 1.02, 1)
+        c = (x0 + x1) / 2
+        r.box((c - .022, -.048, 1.50), (c + .022, -.040, 1.544), M['brass'])
+        r.box((c - .011, -.0495, 1.511), (c + .011, -.048, 1.533), M['spyout'])
+        r.box((c - .085, -.045, 1.60), (c + .085, -.040, 1.665), M['brass'])
     r.grid((x0, .006, .01), (x1 - x0, 0, 0), (0, 0, top - .01), M['frontdoor'], .2)
     handle(r, M, 'y', .006, 1, x0 + .075, 1.02, 1, slice(1))
     q = Mesh('FrontHandle')
@@ -106,14 +120,21 @@ def build_hall(M):
     q.build().location = (x0 + .075, .006, 1.02)
     r.box((x0 + .02, .006, 1.20), (x0 + .16, .036, 1.29), M['brass'])
     r.box((x0 + .055, .036, 1.225), (x0 + .085, .050, 1.265), M['steel'])
-    r.box((x0 - .045, .028, 1.40), (x0 + .02, .044, 1.43), M['brass'])
-    for i in range(17):                                                     # the chain hangs down, unused
+    (hall if OPEN else r).box((x0 - .045, .028, 1.40), (x0 + .02, .044, 1.43), M['brass'])
+    for i in range(0 if OPEN else 17):                                                     # the chain hangs down, unused
         k = i / 16
         z = 1.40 - .085 * math.sin(k * math.pi)
         r.box((x0 + .03 + .16 * k - .007, .012, z - .014), (x0 + .03 + .16 * k + .007, .030, z + .010), M['brass'])
     c = (x0 + x1) / 2
     r.box((c - .022, .006, 1.50), (c + .022, .014, 1.544), M['brass'])
     r.box((c - .009, .014, 1.513), (c + .009, .0155, 1.531), M['spy'])
+    if OPEN:
+        r.v = [Vector((p[0] - x1, p[1], p[2])) for p in r.v]                # it turns on its hinges
+        r.build().location = (x1, 0, 0)
+        k = Mesh('Chain')
+        mother.tube(k, [(0, 0, .01 * i) for i in range(LINKS)], [.009, .009, .004, .004] * (LINKS // 4), M['brass'], 5)
+        k.build()
+    r = hall
     # mirror frame
     a, b, z0, z1 = MIRROR
     for q, s, t, u in ((a - .035, a, z0 - .035, z1 + .035), (b, b + .035, z0 - .035, z1 + .035), (a, b, z0 - .035, z0), (a, b, z1, z1 + .035)):
@@ -208,6 +229,26 @@ def handset(m):
 
 def front_handle(deg):
     bpy.data.objects['FrontHandle'].rotation_euler = (0, math.radians(deg), 0)
+
+
+LINKS = 48
+
+
+def front_door(deg, handle=0.0, chain=None):
+    """Part 2. 0 = closed, 90 = wide open into the hall. chain: 1 = it holds the door, 0 = it hangs down from the frame."""
+    x0, x1, _ = FRONT
+    m = Matrix.Translation((x1, 0, 0)) @ Matrix.Rotation(math.radians(-deg), 4, 'Z')
+    bpy.data.objects['FrontDoor'].matrix_world = m
+    bpy.data.objects['FrontHandle'].matrix_world = m @ Matrix.Translation((x0 + .075 - x1, .006, 1.02)) @ Matrix.Rotation(math.radians(handle), 4, 'Y')
+    a, b = Vector((x0 - .014, .044, 1.415)), m @ Vector((x0 + .055 - x1, .046, 1.40))
+    k = 0 if chain is None else chain
+    b = b.lerp(a + Vector((.004, .012, -.30)), 1 - k)
+    sag = .5 * math.sqrt(max(0, .50 ** 2 - (b - a).length ** 2)) if k > .02 else 0
+    q = Mesh('tmp')
+    mother.tube(q, [a.lerp(b, i / (LINKS - 1)) - Vector((0, 0, sag * math.sin(math.pi * i / (LINKS - 1)))) for i in range(LINKS)], [.0055, .0055, .0022, .0022] * (LINKS // 4), None, 5)
+    v = bpy.data.objects['Chain'].data
+    v.vertices.foreach_set('co', np.array([tuple(p) for p in q.v], np.float32).ravel())
+    v.update()
 
 
 def build_kid(M):
@@ -438,7 +479,7 @@ def build_landing(M):
     doors = {LY0: [(LIFT[0], LIFT[1], -1, LIFT[2])], y1: [(FRONT[0], FRONT[1], -1, FRONT[2])]}
     for z0, z1, mat in ((0, line, 'oilpaint'), (line, LH + e, 'plaster')):
         for y in (LY0, y1):
-            h.holed(r, 'y', y, LX0 - e, LX1 + e, z0, z1, M[mat], doors[y] if y == LY0 else [], sh, .3)
+            h.holed(r, 'y', y, LX0 - e, LX1 + e, z0, z1, M[mat], doors[y] if y == LY0 or OPEN else [], sh, .3)
         h.holed(r, 'x', LX0, LY0 - e, y1 + e, z0, z1, M[mat], [], sh, .3)
         h.holed(r, 'x', LX1, LY0 - e, y1 + e, z0, z1, M[mat], [(-2.60, -1.35, -1, 2.35)], sh, .3)
     r.box((LX0, LY0, line - .012), (LIFT[0] - .08, LY0 + .006, line + .012), M['black'], .5)
@@ -452,6 +493,10 @@ def build_landing(M):
     r.grid((LX1, -2.62, -1.6), (3, 0, 0), (0, 0, 4), M['plaster'], .4, (0, 0, 3, 4), lambda p: max(.05, .6 - (p[0] - LX1) * .3))
     r.grid((LX1 + 3, -2.62, -1.6), (0, 1.3, 0), (0, 0, 4), M['void'], .5)
     frame(r, M, 'x', LX1, -1, -2.60, -1.35, 2.35, 'grey', .05)
+    if OPEN:                                                                # part 2 looks down there: a handrail
+        mother.tube(r, [(LX1 - .16, -2.54, .98), (LX1 + .02, -2.54, .98), (LX1 + 2.6, -2.54, .98 - 2.58 * .165 / .28)], (.030, .030, .030), M['redrail'], 6)
+        for i in range(8):
+            r.box((LX1 + .14 + i * .28, -2.555, -(i + 1) * .165), (LX1 + .16 + i * .28, -2.535, .93 - (i + .4) * .165), M['steel'], .5)
     # lift: frame, call button, the floor number
     frame(r, M, 'y', LY0, 1, *LIFT, 'grey', .08, .035)
     x = LIFT[1] + .22
@@ -554,9 +599,9 @@ def dead(k):
     """The lamp in the hall: 1 = on, 0 = off."""
     """Below 1 the street light that falls in through the kitchen is seen."""
     for n, e in (('HallLamp', 27), ('HallUp', 10)):
-        for q in (n, 'V_' + n):
+        for q in (n, 'V_' + n)[:1 if OPEN else 2]:
             bpy.data.objects[q].data.energy = e * k
-    for q in ('Spill', 'V_Spill'):
+    for q in ('Spill', 'V_Spill')[:1 if OPEN else 2]:
         bpy.data.objects[q].data.energy = 20 * (1 - k)
     glow('bulb', k * (.45 if k < .9 else 1))
 
@@ -625,7 +670,8 @@ def build_scene(people=None):
     lights()
     if people:
         people(M)                                                           # before the mirror is made, so that they are in it
-    mirror_world()
+    if not OPEN:
+        mirror_world()
     cam = h.camera()
     lens(cam, 72)
     show()

@@ -32,6 +32,23 @@ Every part hides a clue. Part 1: Kuba's shoes are missing from the hall. The lin
 
 Why the mirror: it shows what you look like, so that part 4 (you in your own window) is understood at once.
 
+## Part 2, "Kontrolní otázka" (the trick question): story approved, about 35 s
+
+The vote (27 December 2026): **otevřít**. The user chose this story out of three.
+
+| Time | What happens | Heard |
+|---|---|---|
+| 0-3 | In the mirror he still sits in bed, looking at you | "Rozhodli jste: otevřít." |
+| 3-8 | The door on its chain. Kuba, covered in snow, looks past you down the hall | Kuba: "Kdo to spí v mojí posteli?" |
+| 8-12 | From the bed, in the same voice | "Nepouštěj ho. To nejsem já." |
+| 12-18 | You ask both the same question. From the bed; then from the door | "Jak se jmenuje náš pes?" "Jmenuje se Alík." "My přece žádnýho psa nemáme." |
+| 18-20 | The one in bed smiles | Silence |
+| 20-27 | She unfolds, taller and taller, up to the ceiling. The lamp dies | |
+| 27-31 | You both run out to the landing | "Výtah, nebo schody?" (the vote) |
+| 31-35 | Your own door closes by itself, long fingers round its edge. From inside, in YOUR voice | "To jsem já. Otevři mi." (leads to part 4) |
+
+Claude's idea, not yet confirmed: in part 2 Klekánice **still wears Kuba's face**: his small smiling head on her own endless body. Her own face is saved for part 3.
+
 ## Czech, decided
 
 - The user, listening to the sample, said the Czech sounds natural. Voices: Supertonic 3 (open model, OpenRAIL-M licence, 44.1 kHz, `lang='cs'`). You: `M5`, turned into a whisper with
@@ -73,7 +90,9 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
 - **Step 6, the final video** (`out/part1/neotvirej_1_final_1080x1920.mp4`, 33.5 s, 6 samples at 360x640, about 40 minutes in three processes): made and sent. **Part 1 is finished.**
   - Told the user for posting: a Czech account of its own, 20:00-21:00, five hashtags, cover at 0:14, AI label on, no music added. Pinned vote: open the door, or wake the brother, 48 hours.
     A few hours later the clue: "Koukněte se znovu na věšák a botník (0:08). Něco tam chybí" (Kuba's jacket and shoes are gone, so he really is outside). Never answer which brother is real.
-- **Next**: the user brings the result of the vote, then the story of part 2 is written from it. Do not start it before that.
+- **Part 2, step 2, stills** (`out/part2/step2_*.png`, all on one sheet: `step2_prehled.png`): sent on 27 December, waiting for the user's OK. New: the front door really opens and has a chain
+  (`flat.OPEN`), Kuba covered in snow, `src/klekanice.py` (her whole body and poses), `src/scena2.py` (the scene, the stills, `check`: what goes through what). There is no step 1, the places exist.
+- **Next**: step 3, the movement test of part 2: she unfolds, comes through the door, you run, the door closes.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the
@@ -82,5 +101,6 @@ intercom hangs mum's note "Kubo, doma v 6! Máma": the rule, before anyone knows
 The characters:
 - **Kuba**: seven, 1.18 m, red puffy jacket, blue bobble hat, yellow scarf, mittens. A small red dot in the snow, easy to find on a phone.
 - **You**: yellow hoodie with the hood up, dark hair, face half in shadow, could be a boy or a girl (the hoodie is approved). Only ever seen in the mirror, and in part 4 in the window.
-- **Klekánice**: not seen in part 1 (lesson: no monster before the story has earned it). Her arm is built and saved for part 2: 5 m long, too many elbows, thin bones, grey skin, a torn sleeve, fingers far too long. It comes out from under Kuba's blanket, through the door, along
+- **Klekánice**, part 2: a child's head (Kuba's face, grinning) on a thin neck as long as an arm, Kuba's pyjama top torn over her ribs, grey skin, ribs and backbone, a black skirt of rags, bare feet, too many elbows. About
+  3.5 m long: she has to bend under every ceiling. Not seen in part 1 (lesson: no monster before the story has earned it). Her arm is built and saved for part 2: 5 m long, too many elbows, thin bones, grey skin, a torn sleeve, fingers far too long. It comes out from under Kuba's blanket, through the door, along
   the ceiling, and hangs down beside your hood. The hair on the pillow does not move at all. She is never fully lit: the hall lamp is nearly dead by then, street light falls in through the kitchen.

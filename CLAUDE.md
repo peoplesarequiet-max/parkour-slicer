@@ -4,7 +4,7 @@ This repository holds four separate things:
 
 - `parkour slicer/`: a Roblox game.
 - `vent_horror/`: a series of PS1-style vertical horror shorts made in Blender with Python (English, finished).
-- `neotvirej/`: a new horror series in Czech, made with the same tools (in progress, part 1 is finished). **Read `neotvirej/SERIES.md` first.**
+- `neotvirej/`: a new horror series in Czech, made with the same tools (in progress: part 1 is finished, part 2 is being made). **Read `neotvirej/SERIES.md` first.**
 - `tancuj/`: one funny Czech dance short (a monster eats everybody who dances badly), same tools. **Read `tancuj/PROJEKT.md` first.**
 
 **For anything about the English horror series (the creature, the bedroom, the narrator, the vent), read
