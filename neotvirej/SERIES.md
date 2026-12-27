@@ -90,9 +90,13 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
 - **Step 6, the final video** (`out/part1/neotvirej_1_final_1080x1920.mp4`, 33.5 s, 6 samples at 360x640, about 40 minutes in three processes): made and sent. **Part 1 is finished.**
   - Told the user for posting: a Czech account of its own, 20:00-21:00, five hashtags, cover at 0:14, AI label on, no music added. Pinned vote: open the door, or wake the brother, 48 hours.
     A few hours later the clue: "Koukněte se znovu na věšák a botník (0:08). Něco tam chybí" (Kuba's jacket and shoes are gone, so he really is outside). Never answer which brother is real.
-- **Part 2, step 2, stills** (`out/part2/step2_*.png`, all on one sheet: `step2_prehled.png`): sent on 27 December, waiting for the user's OK. New: the front door really opens and has a chain
+- **Part 2, step 2, stills** (`out/part2/step2_*.png`, all on one sheet: `step2_prehled.png`): approved. New: the front door really opens and has a chain
   (`flat.OPEN`), Kuba covered in snow, `src/klekanice.py` (her whole body and poses), `src/scena2.py` (the scene, the stills, `check`: what goes through what). There is no step 1, the places exist.
-- **Next**: step 3, the movement test of part 2: she unfolds, comes through the door, you run, the door closes.
+- **Part 2, step 3, movement test** (`out/part2/step3_pohyb.mp4`, `src/film2.py`, 18.0-35.2 s of the film, no sound): sent on 27 December, waiting for the user's OK.
+  - 18.0 the one in bed: neutral, a small smile (18.95), a big one (19.35). 20.2 from the hall: only the neck grows, in two bursts (20.75, 21.65), the lamp flickers each time. 22.60 four dark frames; then she is out
+    of the bed on her hands. 23.05 she stands up, 24.12 the head tilts, 24.55 under the lintel, 25.42 up to the ceiling of the hall, 26.38 her face drops to yours. Between the bursts nothing moves at all.
+  - 27.0 you run out behind Kuba; 28.3 the landing: he looks at the lift, the stairs, you. 31.2 your door: slowly almost shut (32.55), the fingers slip away (32.95), bang (33.26). 33.95 the peephole goes dark.
+- **Next**: step 4, the whole part 2 as a preview with sound (0-18 s is timed in `film2.py`, not rendered yet; the first shot is made in part 1's own scene, with the mirror).
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the

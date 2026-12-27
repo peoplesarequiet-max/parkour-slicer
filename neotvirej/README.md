@@ -13,6 +13,8 @@ Needs Python with `bpy numpy pillow scipy` and `ffmpeg`. Run in this folder:
     python src/plan.py                            # floor plan
     python src/hlasy.py MODELDIR voice            # the Czech lines (already made, in voice/)
     python src/scena2.py 16                       # part 2: stills of the characters (or only some: scena2.py 16 dvere; scena2.py check: what goes through what)
+    python src/film2.py check                      # part 2: planted feet and hands, what goes through what
+    python src/film2.py render RAWDIR 3 480 540:1056 # part 2: frames; then motion.py RAWDIR OUT.mp4 film2
 
 - `src/klekanice.py`: Klekánice, whole, and her poses. `src/scena2.py`: the scene of part 2, in which the front door opens.
 - `src/flat.py`: the flat, the landing with the lift, the yard. The mirror is a second copy of the flat behind a hole in the wall, as PS1 games did it.
