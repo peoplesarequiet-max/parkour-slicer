@@ -92,11 +92,17 @@ steps are done: 1 rooms, 2 characters, 3 movement test, 4 preview with sound, 5 
     A few hours later the clue: "Koukněte se znovu na věšák a botník (0:08). Něco tam chybí" (Kuba's jacket and shoes are gone, so he really is outside). Never answer which brother is real.
 - **Part 2, step 2, stills** (`out/part2/step2_*.png`, all on one sheet: `step2_prehled.png`): approved. New: the front door really opens and has a chain
   (`flat.OPEN`), Kuba covered in snow, `src/klekanice.py` (her whole body and poses), `src/scena2.py` (the scene, the stills, `check`: what goes through what). There is no step 1, the places exist.
-- **Part 2, step 3, movement test** (`out/part2/step3_pohyb.mp4`, `src/film2.py`, 18.0-35.2 s of the film, no sound): sent on 27 December, waiting for the user's OK.
+- **Part 2, step 3, movement test** (`out/part2/step3_pohyb.mp4`, `src/film2.py`, 18.0-35.2 s of the film, no sound): approved.
   - 18.0 the one in bed: neutral, a small smile (18.95), a big one (19.35). 20.2 from the hall: only the neck grows, in two bursts (20.75, 21.65), the lamp flickers each time. 22.60 four dark frames; then she is out
     of the bed on her hands. 23.05 she stands up, 24.12 the head tilts, 24.55 under the lintel, 25.42 up to the ceiling of the hall, 26.38 her face drops to yours. Between the bursts nothing moves at all.
   - 27.0 you run out behind Kuba; 28.3 the landing: he looks at the lift, the stairs, you. 31.2 your door: slowly almost shut (32.55), the fingers slip away (32.95), bang (33.26). 33.95 the peephole goes dark.
-- **Next**: step 4, the whole part 2 as a preview with sound (0-18 s is timed in `film2.py`, not rendered yet; the first shot is made in part 1's own scene, with the mirror).
+- **Part 2, step 4, preview with sound** (`out/part2/step4_nahled.mp4`, 36.6 s, 540x960): sent on 27 December, waiting for the user's OK. New: `src/zrcadlo2.py` (the mirror shot, in part 1's scene), `src/zvuk2.py` (sound),
+  the `p2_*` lines in `src/hlasy.py` and `voice/`, the texts in `src/film2.py`; `konec.py` and `motion.py` take `film2` as their last argument.
+  - Shots: 0 mirror (the view closes in on him, the light flickers at 1.72, then his head is tilted) | 2.8 the door flies open to the chain, Kuba looks at you, then past you | 6.7 bed "Nepouštěj ho. To nejsem já." |
+    9.6 you ask, looking at Kuba | 11.9 the one in bed answers first: "Alík. Jmenuje se Alík." (said twice, because on its own the name was not understood) | 14.85 Kuba: "My přece žádnýho psa nemáme." | 18.0 as in step 3.
+  - Sound: three knocks at 0.02; a clock ticks in his room and stops at the smile (18.95), then digital silence until the neck (20.75). The last line is your own whisper, from behind the door, in your white text.
+  - Kuba and the one in bed have the same yellow text on purpose. Mouths follow the loudness of the recorded lines.
+- **Next**: step 5, the voices (best takes, how they are acted), then step 6, the final render (1080x1920) and the posting instructions.
 
 The flat (3rd floor): hall with the intercom, a mirror beside the front door, coats and shoes; Kuba's room straight ahead at the end of the hall, his bed under the window; the kitchen on the
 right with the window to the yard; outside the front door the landing with the lift. In the hall his hook and his place in the shoe rack carry his name and are empty (the clue). Under the

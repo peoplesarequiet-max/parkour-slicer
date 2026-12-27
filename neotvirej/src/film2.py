@@ -22,7 +22,7 @@ SHOTS = {'zrcadlo': (0, 2.8), 'retizek': (2.8, 6.7), 'postel': (6.7, 9.6), 'otaz
 #        voice, when, how loud
 SAY = (('p2_rozhodli', .62, 1.0), ('p2_kdo', 4.40, 1.0), ('p2_nepoustej', 6.98, 1.0), ('p2_pes', 9.95, 1.0), ('p2_alik', 12.30, 1.0), ('p2_nemame', 15.30, 1.0), ('p2_volba', 29.25, 1.0), ('p2_ja', 34.25, 1.0))
 #        from, to, words, middle (0 = top), size, who. What the two of them say has one colour: you cannot tell them apart. The last line is as white as your own whisper
-TEXTS = ((0, 2.8, 'Rozhodli jste:|otevřít.', .160, 11, 'ty'), (4.36, 6.60, 'Kdo to spí|v mojí|posteli?', .190, 12, 'kuba'), (6.94, 8.20, 'Nepouštěj|ho.', .160, 13, 'kuba'), (8.20, 9.55, 'To nejsem|já.', .160, 13, 'kuba'),
+TEXTS = ((0, 2.8, 'Rozhodli|jste:|otevřít.', .190, 12, 'ty'), (4.36, 6.60, 'Kdo to spí|v mojí|posteli?', .190, 12, 'kuba'), (6.94, 8.20, 'Nepouštěj|ho.', .160, 13, 'kuba'), (8.20, 9.55, 'To nejsem|já.', .160, 13, 'kuba'),
          (9.90, 11.80, 'Jak se|jmenuje|náš pes?', .190, 12, 'ty'), (12.26, 13.05, 'Alík.', .160, 14, 'kuba'), (13.05, 14.75, 'Jmenuje se|Alík.', .160, 14, 'kuba'),
          (15.26, 17.85, 'My přece|žádnýho psa|nemáme.', .190, 12, 'kuba'), (29.20, 31.15, 'Výtah,|nebo|schody?', .200, 13, 'ty'), (34.20, LEN, 'To jsem já.|Otevři mi.', .160, 14, 'ty'))
 FADE = .16
